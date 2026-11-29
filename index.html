@@ -10989,7 +10989,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.9.4",
+    versao: "1.10.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13979,6 +13979,9 @@ canvas { display: block; }
   // Escolha do renderizador num lugar só: espalhada pelos quatro pontos que
   // desenham, bastaria esquecer um para o vídeo sair diferente da prévia.
   function criarRenderizador(canvas, item) {
+    if (item?.versiculo?.comparacao) {
+      return new RenderizadorComparacao(canvas, { versiculo: item.versiculo, config: item.config, fundo: item.fundo });
+    }
     if (item?.par) {
       return new RenderizadorPar(canvas, { par: item.par, config: item.config, fundo: item.fundo });
     }
@@ -15101,7 +15104,7 @@ canvas { display: block; }
     return livro === "Salmos" ? `Salmo ${cap}, ${versos}` : `${ord}${livro}, capítulo ${cap}, ${versos}`;
   }
   function textoParaNarrar(item) {
-    if (!item || item.par || item.pergunta || item.lugar || item.passagem || item.curiosidade) return null;
+    if (!item || item.par || item.pergunta || item.lugar || item.passagem || item.curiosidade || item.versiculo?.comparacao) return null;
     const v = item.versiculo;
     if (!v?.texto) return null;
     return `${v.texto.trim()}\n\n${referenciaFalada(v.referencia)}.`;
@@ -15176,6 +15179,7 @@ canvas { display: block; }
     promessa: { rotulo: "Promessas bíblicas", categorias: ["promessas", "protecao"], config: { gancho: true, estiloAbertura: "promessa", encerramento: "amem" } },
     encorajamento: { rotulo: "Encorajamento", categorias: ["coragem", "esperanca", "perseveranca", "ansiedade"], config: { gancho: true, estiloAbertura: "situacao", encerramento: "compartilhe" } },
     sequencia: { rotulo: "Sequência temática", config: {} },
+    comparacao: { rotulo: "Comparação de passagens", config: {} },
     oracao: { rotulo: "Orações da Bíblia", config: {} }
   };
   var MODOS_CRIATIVOS = Object.keys(PRESETS_FORMATO);
@@ -15219,6 +15223,26 @@ canvas { display: block; }
       botao.innerHTML = "<span>Abrindo a Bíblia…</span>";
     }
     try {
+      if (p.modo === "comparacao") {
+        const vs = await montarComparacoes(p);
+        if (!vs.length) return avisar("Não consegui ler as passagens na Bíblia.", "erro");
+        await garantirFundos(p, botao, vs);
+        const formato = FORMATOS.find((f) => f.id === p.formato) || FORMATOS[0];
+        const fundos = fundoEscolhido() ? vs.map(() => fundoEscolhido()) : distribuirPorAfinidade(obterFundos(), vs);
+        const musicas = distribuir2(vs.length);
+        const itens = vs.map((versiculo, i) => ({
+          id: `${versiculo.id}-${Date.now()}-${i}`,
+          versiculo,
+          fundo: fundos[i],
+          musica: musicas[i],
+          config: { ...p, rotuloLote: preset.rotulo, duracao: duracaoDaComparacao(versiculo.comparacao), largura: formato.largura, altura: formato.altura }
+        }));
+        definirLote(itens);
+        registrarLote(itens);
+        avisar(`${itens.length} comparação(ões) pronta(s).`, "ok");
+        irPara("videos");
+        return;
+      }
       if (p.modo === "oracao") {
         const doc = await carregar2();
         const recentes = new Set(p.evitarRepetidos ? idsRecentes() : []);
@@ -15277,6 +15301,206 @@ canvas { display: block; }
     }
   }
 
+  // js/render/comparacao.js — v1.10.0: Comparação de passagens.
+  //
+  // Dois textos na mesma tela (Antigo em cima, Novo embaixo), com as palavras
+  // que aparecem nos DOIS em dourado. Os pares são citações diretas que o
+  // próprio Novo Testamento faz — a ligação está no texto, não é interpretação
+  // do app. O texto de cada lado vem da Almeida carregada.
+  var COMPARACOES = [
+    { id: "pao", titulo: "Jesus cita Deuteronômio", a: "Deuteronômio 8:3", b: "Mateus 4:4" },
+    { id: "tentar", titulo: "Jesus cita Deuteronômio", a: "Deuteronômio 6:16", b: "Mateus 4:7" },
+    { id: "adorar", titulo: "Jesus cita Deuteronômio", a: "Deuteronômio 6:13", b: "Mateus 4:10" },
+    { id: "amaras", titulo: "O maior mandamento", a: "Deuteronômio 6:5", b: "Mateus 22:37" },
+    { id: "proximo", titulo: "Amarás o teu próximo", a: "Levítico 19:18", b: "Mateus 22:39" },
+    { id: "justo-fe", titulo: "Paulo cita Habacuque", a: "Habacuque 2:4", b: "Romanos 1:17" },
+    { id: "abraao", titulo: "Paulo cita Gênesis", a: "Gênesis 15:6", b: "Romanos 4:3" },
+    { id: "invocar", titulo: "Paulo cita Joel", a: "Joel 2:32", b: "Romanos 10:13" },
+    { id: "palavra", titulo: "Pedro cita Isaías", a: "Isaías 40:8", b: "1 Pedro 1:25" },
+    { id: "pedra", titulo: "Jesus cita o Salmo 118", a: "Salmos 118:22", b: "Mateus 21:42" },
+    { id: "senhor-direita", titulo: "Jesus cita o Salmo 110", a: "Salmos 110:1", b: "Mateus 22:44" },
+    { id: "espirito", titulo: "Jesus lê Isaías na sinagoga", a: "Isaías 61:1", b: "Lucas 4:18" },
+    { id: "uma-carne", titulo: "Jesus cita Gênesis", a: "Gênesis 2:24", b: "Mateus 19:5" },
+    { id: "honra", titulo: "Paulo cita o mandamento", a: "Êxodo 20:12", b: "Efésios 6:2" },
+    { id: "misericordia", titulo: "Jesus cita Oséias", a: "Oséias 6:6", b: "Mateus 9:13" },
+    { id: "labios", titulo: "Jesus cita Isaías", a: "Isaías 29:13", b: "Mateus 15:8" },
+    { id: "ensinados", titulo: "Jesus cita os profetas", a: "Isaías 54:13", b: "João 6:45" },
+    { id: "corrige", titulo: "Hebreus cita Provérbios", a: "Provérbios 3:12", b: "Hebreus 12:6" },
+    { id: "principio", titulo: "Dois textos que começam igual", a: "Gênesis 1:1", b: "João 1:1" }
+  ];
+  function testamentoDe(livro, doc) {
+    // A Almeida vem na ordem canônica: os 39 primeiros livros são o AT.
+    const i = (doc?.livros || []).findIndex((l) => l.n === livro);
+    return i >= 0 && i < 39 ? "ANTIGO TESTAMENTO" : i >= 39 ? "NOVO TESTAMENTO" : "";
+  }
+  function duracaoDaComparacao(c) {
+    const palavras = (t) => String(t || "").split(/\s+/).filter(Boolean).length;
+    const total = 2.6 + (palavras(c.a.texto) / 2.6 + 1.2) + (palavras(c.b.texto) / 2.6 + 1.2) + 3 + 0.8;
+    return Math.round(Math.min(45, Math.max(14, total)));
+  }
+  var RenderizadorComparacao = class {
+    constructor(canvas, opcoes) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.definirOpcoes(opcoes);
+    }
+    definirOpcoes({ versiculo, config, fundo }) {
+      this.comp = versiculo.comparacao;
+      this.versiculo = versiculo;
+      this.config = config;
+      this.fundo = fundo;
+      this.cena = new RenderizadorVersiculo(this.canvas, {
+        config: { ...config, gancho: false, encerramento: "nenhum", revelarEmPartes: false },
+        fundo,
+        versiculo: { id: versiculo.id, texto: "", referencia: "" }
+      });
+      const A = palavrasDe(this.comp.a.texto);
+      const B = palavrasDe(this.comp.b.texto);
+      this.comuns = [...A].filter((w) => B.has(w));
+      this._layouts = /* @__PURE__ */ new Map();
+    }
+    marcos(d) {
+      const pal = (t) => String(t).split(/\s+/).length;
+      const fimG = 2.6;
+      const entraB = fimG + Math.min((d - fimG) * 0.45, pal(this.comp.a.texto) / 2.6 + 1.2);
+      const fimCta = duracaoDoEncerramento(this.config) && d - entraB > 6 ? d - 3 : d;
+      return { fimG, entraB, fimCta };
+    }
+    desenhar(tempo, duracao) {
+      const { ctx, canvas, cena } = this;
+      const L = canvas.width;
+      const A = canvas.height;
+      cena._tempoAtual = tempo;
+      cena._duracaoAtual = duracao;
+      ctx.save();
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, L, A);
+      const cam = cameraDoVideo(tempo, duracao, this.config?.camera, this.versiculo?.id);
+      cena._camDesloc = cam?.desloc || null;
+      cena._desenharFundo(cam ? cam.escala : escalaFundo(tempo, duracao));
+      cena._aplicarEstilo();
+      cena._desenharVeu();
+      const m = this.marcos(duracao);
+      if (tempo < m.fimG) {
+        cena._desenharFrase(this.comp.titulo, tempo, m.fimG, { tamanho: 0.08, piso: 0.6 });
+        this._subtitulo("Compare os dois textos", tempo, m.fimG, L, A);
+      } else if (tempo >= m.fimCta) {
+        const tipo = this.config?.encerramento;
+        const texto = tipo === "pergunta" ? "Você já tinha percebido essa ligação?" : textoDoEncerramento(this.config, this.versiculo);
+        cena._desenharFrase(texto, tempo - m.fimCta, duracao - m.fimCta, { tamanho: 0.07, filete: true });
+      } else {
+        const saida = limitar((m.fimCta - tempo) / 0.5);
+        this._painel("a", A * 0.13, A * 0.405, limitar((tempo - m.fimG) / 0.6) * saida);
+        this._painel("b", A * 0.555, A * 0.405, limitar((tempo - m.entraB) / 0.6) * saida);
+      }
+      if (this.config.marcaDagua) cena._desenharMarca(tempo, duracao);
+      const op = opacidadeCena(tempo, duracao);
+      if (op < 1) {
+        ctx.fillStyle = `rgba(0,0,0,${1 - op})`;
+        ctx.fillRect(0, 0, L, A);
+      }
+      ctx.restore();
+    }
+    _subtitulo(texto, tempo, dur, L, A) {
+      const { ctx } = this;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.6, limitar(tempo / 0.35)) * limitar((dur - tempo) / 0.4) * 0.9;
+      ctx.font = `600 ${L * 0.032}px Sora, sans-serif`;
+      ctx.fillStyle = "#E7B84B";
+      ctx.textBaseline = "middle";
+      this.cena._textoEspacado(texto.toUpperCase(), L / 2, A * 0.62, L * 0.006);
+      ctx.restore();
+    }
+    /** Mede uma vez: fonte que cabe na caixa e as linhas quebradas. */
+    _layout(lado, largura, altura) {
+      const chave = `${lado}|${largura}|${altura}`;
+      if (this._layouts.has(chave)) return this._layouts.get(chave);
+      const { ctx } = this;
+      const L = this.canvas.width;
+      const texto = this.comp[lado].texto;
+      let tam = L * 0.062;
+      let linhas = [];
+      for (let k = 0; k < 14; k++) {
+        ctx.font = `500 ${tam}px Fraunces, Georgia, serif`;
+        linhas = this.cena._quebrarLinhas(texto, largura);
+        if (linhas.length * tam * 1.32 <= altura) break;
+        tam *= 0.92;
+      }
+      const r = { tam, linhas };
+      this._layouts.set(chave, r);
+      return r;
+    }
+    _painel(lado, y, h, alfa) {
+      if (alfa <= 1e-3) return;
+      const { ctx, canvas } = this;
+      const L = canvas.width;
+      const x = L * 0.06;
+      const w = L * 0.88;
+      const pad = L * 0.045;
+      const lado2 = this.comp[lado];
+      // A caixa encolhe até o tamanho do texto (máximo: h).
+      const rotulo = L * 0.026;
+      const cab = pad * 0.8 + rotulo * 2;
+      const { tam, linhas } = this._layout(lado, w - pad * 2, h - cab - pad * 0.7);
+      h = Math.min(h, cab + linhas.length * tam * 1.32 + pad * 0.7);
+      ctx.save();
+      ctx.globalAlpha = alfa;
+      ctx.translate(0, (1 - alfa) * L * 0.02);
+      ctx.fillStyle = "rgba(8,11,22,0.62)";
+      ctx.strokeStyle = "rgba(231,184,75,0.35)";
+      ctx.lineWidth = Math.max(1, L * 2e-3);
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x, y, w, h, L * 0.03) : ctx.rect(x, y, w, h);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = `600 ${rotulo}px Sora, sans-serif`;
+      ctx.fillStyle = "#E7B84B";
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      ctx.fillText(`${lado2.testamento}  ·  ${lado2.referencia.toUpperCase()}`, x + pad, y + pad * 0.8);
+      const topo = y + cab;
+      ctx.font = `500 ${tam}px Fraunces, Georgia, serif`;
+      const espaco = ctx.measureText(" ").width;
+      const cor = this.config.corTexto || "#FFFFFF";
+      linhas.forEach((linha, i) => {
+        let cx = x + pad;
+        for (const palavra of linha.split(" ")) {
+          ctx.fillStyle = this.comuns.includes(normalizarPalavra(palavra)) ? "#E7B84B" : cor;
+          ctx.fillText(palavra, cx, topo + i * tam * 1.32);
+          cx += ctx.measureText(palavra).width + espaco;
+        }
+      });
+      ctx.restore();
+    }
+  };
+  async function montarComparacoes(p) {
+    const doc = await carregar2();
+    const recentes = new Set(p.evitarRepetidos ? idsRecentes() : []);
+    let lista = COMPARACOES.filter((c) => !recentes.has(`cmp-${c.id}`));
+    if (lista.length < p.quantidade) lista = COMPARACOES;
+    const escolhidas = porUso(embaralhar(lista).map((c) => ({ ...c, id: `cmp-${c.id}` }))).slice(0, p.quantidade);
+    marcarComoRecentes(escolhidas.map((c) => c.id));
+    return escolhidas.map((c) => {
+      const va = versiculoDaReferencia(doc, c.a);
+      const vb = versiculoDaReferencia(doc, c.b);
+      if (!va || !vb) return null;
+      const comparacao = {
+        titulo: c.titulo,
+        a: { texto: va.texto.replace(/[{}]/g, ""), referencia: c.a, testamento: testamentoDe(va.livro, doc) },
+        b: { texto: vb.texto.replace(/[{}]/g, ""), referencia: c.b, testamento: testamentoDe(vb.livro, doc) }
+      };
+      return {
+        id: c.id,
+        texto: `${va.texto} — ${vb.texto}`,
+        referencia: `${c.a} e ${c.b}`,
+        livro: vb.livro,
+        tema: "Comparação",
+        origem: "biblia",
+        comparacao
+      };
+    }).filter(Boolean);
+  }
+
   // js/ui/studio.js
   var canvasPrevia = null;
   var renderizador = null;
@@ -15298,7 +15522,8 @@ canvas { display: block; }
     promessa: "Promessas e proteção de Deus, com abertura de promessa e chamada para o Amém.",
     encorajamento: "Coragem, esperança e perseverança, com chamada para enviar a quem precisa.",
     sequencia: "Três versículos do mesmo assunto, de livros diferentes, num vídeo só.",
-    oracao: "Orações que estão na própria Bíblia (Pai Nosso, bênção de Arão, Salmos…), lidas verso a verso."
+    oracao: "Orações que estão na própria Bíblia (Pai Nosso, bênção de Arão, Salmos…), lidas verso a verso.",
+    comparacao: "Um texto do Antigo e um do Novo Testamento na mesma tela, quando o Novo cita o Antigo. As palavras em comum ficam em dourado."
   };
   var ROTULOS_GERAR = {
     pares: "Gerar pares",
@@ -15311,11 +15536,12 @@ canvas { display: block; }
     promessa: "Gerar promessas",
     encorajamento: "Gerar encorajamento",
     sequencia: "Gerar sequências",
-    oracao: "Gerar orações"
+    oracao: "Gerar orações",
+    comparacao: "Gerar comparações"
   };
   var rotuloGerar = (modo) => `${icone("raio", { tamanho: 20 })}<span>${ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao"];
 
   function montarEstudio() {
     const raiz = document.getElementById("tela-estudio");
@@ -15930,7 +16156,7 @@ canvas { display: block; }
     if (dica && (MODOS_CRIATIVOS.includes(p.modo) || p.modo === "versiculo" && p.categorias?.length)) {
       const preset = PRESETS_FORMATO[p.modo];
       const cats = (preset?.categorias || p.categorias || []).map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
-      const origem = p.modo === "diario" ? "um por dia, de todas as categorias" : p.modo === "oracao" ? `${ORACOES.length} orações da Bíblia` : cats.length ? `combinando ${cats.join(" + ")}` : `tema ${p.tema}`;
+      const origem = p.modo === "diario" ? "um por dia, de todas as categorias" : p.modo === "oracao" ? `${ORACOES.length} orações da Bíblia` : p.modo === "comparacao" ? `${COMPARACOES.length} pares em que o Novo Testamento cita o Antigo` : cats.length ? `combinando ${cats.join(" + ")}` : `tema ${p.tema}`;
       dica.textContent = `${p.modo === "diario" ? 1 : p.quantidade} vídeo(s) · ${preset?.rotulo || "Versículo"} · ${origem} · prioriza versículos nunca usados e livros diferentes.`;
       return;
     }
