@@ -10989,7 +10989,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.9.3",
+    versao: "1.9.4",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -11292,6 +11292,7 @@ canvas { display: block; }
     globalThis.SemearAuditoria?.carimbarLote(itens);
     estado.lote = itens;
     emit(EVENTOS.loteGerado, itens);
+    salvarSessao(itens);
   }
   var obterLote = () => estado.lote;
   function definirFundos(lista) {
@@ -14337,6 +14338,7 @@ canvas { display: block; }
       nome: `${consulta} · ${video.user?.name || "Pexels"}`,
       credito: { autor: video.user?.name || "Pexels", link: video.url, tema },
       url: url2,
+      link: arquivo.link,
       elemento,
       duracao: video.duration || 0,
       // Sinaliza para a UI que a exportação pode falhar por contaminação do canvas.
@@ -14369,12 +14371,14 @@ canvas { display: block; }
       blob: arquivo,
       url: URL.createObjectURL(arquivo)
     }));
+    salvarMusicasNoAparelho();
     return trilhas.musicas;
   }
   function removerMusica(id) {
     const alvo = trilhas.musicas.find((m) => m.id === id);
     if (alvo?.url) URL.revokeObjectURL(alvo.url);
     trilhas.musicas = trilhas.musicas.filter((m) => m.id !== id);
+    salvarMusicasNoAparelho();
     return trilhas.musicas;
   }
   function definirVolume({ musica }) {
@@ -21323,6 +21327,135 @@ ${linhas.join("\n")}`;
     return String(texto).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   }
 
+  // js/data/sessao.js — v1.9.4
+  //
+  // No celular, o Android encerra o app instalado quando ele fica em segundo
+  // plano e precisa de memória. Ao voltar, a página recarrega do zero. Aqui o
+  // app guarda o que importa para retomar de onde parou:
+  //  - a tela aberta e o último lote (texto + configurações), no localStorage;
+  //  - as músicas enviadas, no IndexedDB (são arquivos, não cabem no localStorage);
+  //  - as paisagens do Pexels voltam pelo link original (download sem gastar cota).
+  // MP4 enviado do aparelho não é guardado (pesado demais): volta como gradiente.
+  var CHAVE_SESSAO = "sessao";
+  var VALIDADE_SESSAO_MS = 24 * 3600e3;
+  function abrirBanco() {
+    return new Promise((ok, falha) => {
+      if (typeof indexedDB === "undefined") return falha(new Error("sem IndexedDB"));
+      const req = indexedDB.open("semear", 1);
+      req.onupgradeneeded = () => req.result.createObjectStore("arquivos");
+      req.onsuccess = () => ok(req.result);
+      req.onerror = () => falha(req.error);
+    });
+  }
+  async function bancoGravar(chave, valor) {
+    const db = await abrirBanco();
+    await new Promise((ok, falha) => {
+      const tx = db.transaction("arquivos", "readwrite");
+      tx.objectStore("arquivos").put(valor, chave);
+      tx.oncomplete = ok;
+      tx.onerror = () => falha(tx.error);
+    });
+    db.close();
+  }
+  async function bancoLer(chave) {
+    const db = await abrirBanco();
+    const valor = await new Promise((ok, falha) => {
+      const req = db.transaction("arquivos").objectStore("arquivos").get(chave);
+      req.onsuccess = () => ok(req.result);
+      req.onerror = () => falha(req.error);
+    });
+    db.close();
+    return valor;
+  }
+  function salvarMusicasNoAparelho() {
+    const lista = trilhas.musicas.map((m) => ({ id: m.id, nome: m.nome, blob: m.blob }));
+    bancoGravar("musicas", lista).catch((e) => console.warn("[sessão] músicas não salvas:", e));
+  }
+  async function restaurarMusicas() {
+    if (trilhas.musicas.length) return;
+    const salvas = await bancoLer("musicas").catch(() => null);
+    if (!salvas?.length) return;
+    trilhas.musicas = salvas.filter((m) => m.blob).map((m) => ({ ...m, url: URL.createObjectURL(m.blob) }));
+    atualizarListaMusicas?.();
+  }
+  function descritorFundo(f) {
+    if (!f) return null;
+    if (f.tipo === "video") {
+      return { tipo: "video", id: f.id, link: f.link || null, nome: f.nome, credito: f.credito, duracao: f.duracao, paisagem: f.paisagem, origem: f.origem };
+    }
+    return { tipo: f.tipo, id: f.id };
+  }
+  function salvarSessao(itens) {
+    try {
+      const leves = itens.map(({ fundo, fundos, musica, ...resto }) => ({
+        ...resto,
+        fundo: descritorFundo(fundo),
+        fundos: fundos ? fundos.map(descritorFundo) : null,
+        musicaId: musica?.id || null
+      }));
+      gravar(CHAVE_SESSAO, { quando: Date.now(), itens: leves });
+    } catch (e) {
+      console.warn("[sessão] lote não salvo:", e);
+    }
+  }
+  function lembrarRota() {
+    try {
+      const atual = ler(CHAVE_SESSAO, null);
+      if (atual) gravar(CHAVE_SESSAO, { ...atual, rota: rotaAtual(), quando: Date.now() });
+      else gravar(CHAVE_SESSAO, { quando: Date.now(), itens: [], rota: rotaAtual() });
+    } catch {
+    }
+  }
+  async function reabrirFundo(d, cacheLocal) {
+    if (!d) return null;
+    if (d.tipo === "gradiente") return fundosGradiente().find((g) => g.id === d.id) || null;
+    if (d.tipo === "biblia") return fundosBiblia().find((g) => g.id === d.id) || null;
+    if (d.tipo !== "video") return null;
+    const emMemoria = obterFundos().find((f) => f.id === d.id) || cache2.get(d.id);
+    if (emMemoria) return emMemoria;
+    if (!d.link) return null;
+    if (!cacheLocal.has(d.id)) {
+      cacheLocal.set(d.id, (async () => {
+        const r = await fetch(d.link);
+        if (!r.ok) throw new Error(String(r.status));
+        const url2 = URL.createObjectURL(await r.blob());
+        const elemento = criarElementoVideo(url2);
+        await aguardarVideoPronto(elemento);
+        const fundo = { ...d, url: url2, elemento, somenteVisualizacao: false };
+        cache2.set(d.id, fundo);
+        return fundo;
+      })().catch(() => null));
+    }
+    return cacheLocal.get(d.id);
+  }
+  /** Chamado na abertura do app: volta para a tela e o lote de antes. */
+  async function restaurarSessao() {
+    const sessao = ler(CHAVE_SESSAO, null);
+    if (!sessao || Date.now() - (sessao.quando || 0) > VALIDADE_SESSAO_MS) return;
+    await restaurarMusicas();
+    const rota = sessao.rota;
+    if (sessao.itens?.length) {
+      const reserva = fundosGradiente()[0];
+      const cacheLocal = /* @__PURE__ */ new Map();
+      let perdidos = 0;
+      const itens = await Promise.all(sessao.itens.map(async ({ musicaId, ...item }) => {
+        const fundo = await reabrirFundo(item.fundo, cacheLocal);
+        if (!fundo && item.fundo) perdidos += 1;
+        const fundos = item.fundos ? (await Promise.all(item.fundos.map((d) => reabrirFundo(d, cacheLocal)))).filter(Boolean) : null;
+        return {
+          ...item,
+          fundo: fundo || reserva,
+          ...fundos && fundos.length === item.fundos.length ? { fundos } : { fundos: void 0 },
+          musica: trilhas.musicas.find((m) => m.id === musicaId) || null
+        };
+      }));
+      estado.lote = [];
+      definirLote(itens.map((i) => i.fundos === void 0 ? (({ fundos, ...r }) => r)(i) : i));
+      if (perdidos) avisar(`${perdidos} vídeo(s) voltaram com fundo em gradiente: os MP4 enviados do aparelho não ficam salvos.`, "aviso", 7e3);
+    }
+    if (rota && rota !== rotaAtual()) irPara(rota);
+  }
+
   // js/main.js
   async function iniciar() {
     const carregando2 = document.getElementById("carregando");
@@ -21339,7 +21472,10 @@ ${linhas.join("\n")}`;
       montarTemas();
       on(EVENTOS.rotaAlterada, (rota) => {
         if (rota === "estudio") retomarPrevia();
+        lembrarRota();
       });
+      // v1.9.4: o Android fecha o app em segundo plano; volta onde estava.
+      await restaurarSessao().catch((e) => console.warn("[sessão]", e));
 
       // Paisagens do Pexels são blobs em memória: somem a cada recarregamento.
       // Buscar aqui, em segundo plano, evita ter de pedir manualmente toda vez

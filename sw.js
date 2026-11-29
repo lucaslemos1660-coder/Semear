@@ -3,7 +3,7 @@
 // Página: rede primeiro (cada publicação chega na hora); sem internet, usa a última cópia.
 // Bíblia (biblia-aa.json, 3,8 MB): cache primeiro — baixa uma vez e abre na hora depois.
 // Pexels, Supabase, CDN e demais endereços externos: passam direto, sem cache.
-const VERSAO = "semear-v1";
+const VERSAO = "semear-v2";
 const base = (caminho) => new URL(caminho, self.registration.scope).href;
 const CASCA = ["./", "index.html", "manifest.webmanifest", "icone-192.png", "icone-512.png"].map(base);
 
