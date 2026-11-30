@@ -10989,7 +10989,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.11.0",
+    versao: "1.12.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -15006,7 +15006,7 @@ canvas { display: block; }
     }
     return cacheAudio.get(chave);
   }
-  async function mixarTrilha({ duracao, bufMusica, bufVoz, inicioVoz = 0, volume = 0.18 }) {
+  async function mixarTrilha({ duracao, bufMusica, vozes = [], volume = 0.18 }) {
     const off = new OfflineAudioContext(CANAIS_AUDIO, Math.ceil(duracao * TAXA_AUDIO), TAXA_AUDIO);
     const mestre = off.createDynamicsCompressor();
     mestre.threshold.value = -12;
@@ -15030,9 +15030,17 @@ canvas { display: block; }
       fade.gain.linearRampToValueAtTime(v, entrada);
       fade.gain.setValueAtTime(v, Math.max(entrada, duracao - 1.6));
       fade.gain.linearRampToValueAtTime(0, duracao);
-      if (bufVoz) {
-        const a = Math.max(0, inicioVoz);
-        const b = a + bufVoz.duration;
+      // Trechos de voz próximos (menos de 1 s entre eles) viram uma faixa só
+      // de música abaixada, para ela não subir e descer entre frases.
+      const faixas = [];
+      [...vozes].sort((x, y) => x.inicio - y.inicio).forEach((v) => {
+        const a = Math.max(0, v.inicio);
+        const b = a + v.buffer.duration;
+        const ultima = faixas[faixas.length - 1];
+        if (ultima && a - ultima.b < 1) ultima.b = Math.max(ultima.b, b);
+        else faixas.push({ a, b });
+      });
+      for (const { a, b } of faixas) {
         abaixa.gain.setValueAtTime(1, Math.max(0, a - 0.35));
         abaixa.gain.linearRampToValueAtTime(0.38, a);
         abaixa.gain.setValueAtTime(0.38, b);
@@ -15040,17 +15048,18 @@ canvas { display: block; }
       }
       fonte.start(0);
     }
-    if (bufVoz) {
+    for (const v of vozes) {
       const voz = off.createBufferSource();
-      voz.buffer = bufVoz;
+      voz.buffer = v.buffer;
       voz.connect(mestre);
-      voz.start(Math.max(0, inicioVoz));
+      voz.start(Math.max(0, v.inicio));
     }
     return off.startRendering();
   }
   /** Prepara a trilha antes de codificar o vídeo. Falhou? Devolve null e o caminho antigo assume. */
   async function prepararTrilha({ duracao, musica, narracao }) {
-    if (!musica && !narracao?.buffer || typeof OfflineAudioContext === "undefined") return null;
+    const vozes = narracao?.segmentos || [];
+    if (!musica && !vozes.length || typeof OfflineAudioContext === "undefined") return null;
     let bufMusica = null;
     if (musica?.blob) {
       try {
@@ -15059,11 +15068,10 @@ canvas { display: block; }
         console.warn("[trilha] não consegui ler a música:", e);
       }
     }
-    const bufVoz = narracao?.buffer || null;
-    if (!bufMusica && !bufVoz) return null;
+    if (!bufMusica && !vozes.length) return null;
     try {
-      const buffer = await mixarTrilha({ duracao, bufMusica, bufVoz, inicioVoz: narracao?.inicio || 0, volume: trilhas.volumeMusica });
-      return { buffer, musica: Boolean(bufMusica), voz: Boolean(bufVoz) };
+      const buffer = await mixarTrilha({ duracao, bufMusica, vozes, volume: trilhas.volumeMusica });
+      return { buffer, musica: Boolean(bufMusica), voz: vozes.length > 0 };
     } catch (e) {
       console.warn("[trilha] mixagem falhou:", e);
       return null;
@@ -15179,22 +15187,78 @@ canvas { display: block; }
     pedido.catch(() => cacheNarracao.delete(chave));
     return pedido;
   }
-  /** Gera (ou reaproveita) a voz do item e estica o vídeo se a fala não couber. */
+  /**
+   * Trechos a narrar e quando cada um começa, seguindo a linha do tempo do
+   * próprio formato. `janela` é quanto tempo o texto fica na tela.
+   */
+  function segmentosDeNarracao(item, d) {
+    const cfg = item.config;
+    const comRef = (t, r) => `${String(t).trim()}\n\n${referenciaFalada(r)}.`;
+    if (item.lugar) return [];
+    if (item.versiculo?.comparacao) {
+      const m = new RenderizadorComparacao(document.createElement("canvas"), { versiculo: item.versiculo, config: cfg, fundo: null }).marcos(d);
+      const c = item.versiculo.comparacao;
+      return [
+        { texto: comRef(c.a.texto, c.a.referencia), inicio: m.fimG + 0.3, janela: m.entraB - m.fimG - 0.6 },
+        { texto: comRef(c.b.texto, c.b.referencia), inicio: m.entraB + 0.3, janela: m.fimCta - m.entraB - 0.6 }
+      ];
+    }
+    if (item.par) {
+      const g = d * ROTEIRO_PAR.gancho;
+      const a = d * ROTEIRO_PAR.primeira;
+      const t = d * ROTEIRO_PAR.transicao;
+      return [
+        { texto: comRef(item.par.profecia.texto, item.par.profecia.referencia), inicio: g + 0.3, janela: a - 0.6 },
+        { texto: comRef(item.par.cumprimento.texto, item.par.cumprimento.referencia), inicio: g + a + t + 0.3, janela: d - (g + a + t) - 0.9 }
+      ];
+    }
+    if (item.pergunta) {
+      const p2 = d * ROTEIRO_PERG.pergunta;
+      const s2 = d * ROTEIRO_PERG.suspense;
+      return [
+        { texto: item.pergunta.pergunta, inicio: 0.4, janela: p2 - 0.6 },
+        { texto: comRef(item.pergunta.versiculo.texto, item.pergunta.versiculo.referencia), inicio: p2 + s2 + 0.3, janela: d - (p2 + s2) - 0.9 }
+      ];
+    }
+    if (item.passagem || item.curiosidade) {
+      const r = criarRenderizador(document.createElement("canvas"), item);
+      const fatias = r._fatias(d);
+      const leitura = item.passagem?.modo === "leitura";
+      return r.partes.map((parte, i) => ({
+        texto: parte.referencia && !leitura ? comRef(parte.texto, parte.referencia) : String(parte.texto || "").trim(),
+        inicio: fatias[i].inicio + 0.35,
+        janela: fatias[i].dur - 0.75
+      }));
+    }
+    const ini = inicioDaNarracao(cfg, item.versiculo);
+    return [{ texto: textoParaNarrar(item), inicio: ini, janela: d - ini - 1.4 - duracaoDoEncerramento(cfg) - 0.8 }];
+  }
+  /** Gera (ou reaproveita) a voz de cada trecho e estica o vídeo se a fala não couber. */
   async function prepararNarracao(item) {
-    if (!item?.config?.narracao) return null;
-    const texto = textoParaNarrar(item);
-    if (!texto) return null;
+    if (!item?.config?.narracao || item.lugar) return null;
     try {
-      const blob = await narrar(texto);
-      const buffer = await decodificarAudio(`voz:${configNarracao().voz}|${texto}`, () => blob);
-      const inicio = inicioDaNarracao(item.config, item.versiculo);
-      const precisa = Math.ceil(inicio + buffer.duration + 1.4 + duracaoDoEncerramento(item.config) + 0.8);
-      if ((Number(item.config.duracao) || 0) < precisa) {
-        item.config = { ...item.config, duracao: Math.min(59, precisa) };
-        const rot = document.querySelector(`[data-item="${item.id}"] .card__duracao`);
-        if (rot) rot.textContent = `${item.config.duracao}s`;
+      let d = Number(item.config.duracao) || 15;
+      let segs = segmentosDeNarracao(item, d).filter((s) => s.texto);
+      if (!segs.length) return null;
+      const vozes = [];
+      // Um pedido por vez: o plano grátis da ElevenLabs limita pedidos simultâneos.
+      for (const s of segs) {
+        const blob = await narrar(s.texto);
+        const buffer = await decodificarAudio(`voz:${configNarracao().voz}|${s.texto}`, () => blob);
+        vozes.push({ blob, buffer });
       }
-      return { blob, buffer, inicio };
+      for (let k = 0; k < 4; k++) {
+        const fator = Math.max(1, ...segs.map((s, i) => (vozes[i].buffer.duration + 0.5) / Math.max(0.5, s.janela)));
+        if (fator <= 1.001) break;
+        d = Math.min(90, Math.ceil(d * fator + 0.5));
+        segs = segmentosDeNarracao(item, d).filter((s) => s.texto);
+      }
+      if (d !== Number(item.config.duracao)) {
+        item.config = { ...item.config, duracao: d };
+        const rot = document.querySelector(`[data-item="${item.id}"] .card__duracao`);
+        if (rot) rot.textContent = `${d}s`;
+      }
+      return { segmentos: segs.map((s, i) => ({ blob: vozes[i].blob, buffer: vozes[i].buffer, inicio: s.inicio })) };
     } catch (e) {
       avisar(`Narração indisponível (${e.message}). O vídeo segue sem voz.`, "aviso", 8e3);
       return null;
@@ -20065,7 +20129,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
 
     // No quiz, a PERGUNTA vai na legenda também: quem passa o dedo rápido não
     // lê a tela, mas lê a legenda — e é dali que sai o comentário.
-    const corpo = opcoes.formato === "lugar"
+    let corpo = opcoes.formato === "lugar"
       ? [
         sortear2(ABERTURAS_PAISAGEM),
         "",
@@ -20116,6 +20180,8 @@ If you want to offset all timestamps of a track such that the first one is zero,
         "",
         sortear2(CHAMADAS)
       ].join("\n");
+    // v1.12: com encerramento ligado, a legenda termina com a MESMA chamada do vídeo.
+    if (opcoes.pergunta && opcoes.formato !== "pergunta") corpo = corpo.replace(/[^\n]*$/, `${opcoes.pergunta} 👇`);
     return {
       legenda: corpo,
       hashtags: tags,
@@ -20210,6 +20276,7 @@ ${tags.join(" ")}`
       titulo = `${TITULO_POR_TEMA[v.tema] || "Versículo do dia"}: ${v.referencia}`;
       corpo = [sortear2(ABERTURAS), "", ...citacao, "", sortear2(CHAMADAS)];
     }
+    if (opcoes.pergunta && formato !== "pergunta") corpo[corpo.length - 1] = opcoes.pergunta;
     const tags = hashtagsYouTube(v, opcoes);
     return { titulo: cortarTitulo(titulo), descricao: [...corpo, "", tags.join(" ")].join("\n"), hashtags: tags };
   }
@@ -20395,7 +20462,7 @@ ${tags.join(" ")}`
     await manterTelaAcesa();
     try {
       let narracao = null;
-      if (item.config.narracao && textoParaNarrar(item)) {
+      if (item.config.narracao && !item.lugar) {
         legenda2.textContent = "Gerando a narração…";
         narracao = await prepararNarracao(item);
       }
@@ -20597,6 +20664,13 @@ ${linhas.join("\n")}`;
       URL.revokeObjectURL(url2);
     }, 3e5);
   }
+  function perguntaDaLegenda(item) {
+    const cfg = item?.config;
+    if (!cfg?.encerramento || cfg.encerramento === "nenhum") return null;
+    if (item.versiculo?.comparacao) return cfg.encerramento === "pergunta" ? "Você já tinha percebido essa ligação?" : textoDoEncerramento(cfg, item.versiculo);
+    if (item.par || item.pergunta || item.lugar || item.passagem || item.curiosidade) return null;
+    return textoDoEncerramento(cfg, item.versiculo);
+  }
   function abrirLegenda(item) {
     // O formato muda as hashtags: um quiz pede termos diferentes de um
     // versículo avulso, e a categoria da pergunta guia a de intenção.
@@ -20607,6 +20681,7 @@ ${linhas.join("\n")}`;
       : item.curiosidade ? "curiosidade"
       : "versiculo";
     const opcoesLegenda = {
+      pergunta: perguntaDaLegenda(item),
       formato,
       livro: item.passagem?.livro,
       categoria: item.pergunta?.categoria,
@@ -20681,9 +20756,11 @@ ${linhas.join("\n")}`;
   }
   // v1.9.0: prévia do resultado final — mesmo renderizador do arquivo, com
   // pausa, linha do tempo e som (música e narração mixadas como no MP4).
+  // v1.9.0: prévia do resultado final — mesmo renderizador do arquivo, com
+  // pausa, linha do tempo e som (música e narração mixadas como no MP4).
   function abrirPrevia(item) {
     fecharPrevia();
-    const temSom = Boolean(item.musica || item.config.narracao && textoParaNarrar(item));
+    const temSom = Boolean(item.musica || item.config.narracao && !item.lugar);
     const modal = document.createElement("div");
     modal.className = "modal";
     modal.innerHTML = `
@@ -20713,7 +20790,8 @@ ${linhas.join("\n")}`;
     let pausadoEm = null;
     let ativo = true;
     let ultimo = 0;
-    const som = { ligado: false, musica: null, voz: null, vozInicio: 0, vozTocou: false };
+    // v1.12: a narração pode ter vários trechos (par, pergunta, passagem…).
+    const som = { ligado: false, musica: null, vozes: [] };
     const linha = modal.querySelector("[data-linha]");
     const rotuloTempo = modal.querySelector("[data-tempo]");
     const botaoTocar = modal.querySelector("[data-tocar]");
@@ -20721,7 +20799,7 @@ ${linhas.join("\n")}`;
     const tempoAtual = () => pausadoEm != null ? pausadoEm : (performance.now() - inicio) / 1e3 % (duracao + 0.5);
     const pararSom = () => {
       som.musica?.pause();
-      som.voz?.pause();
+      som.vozes.forEach((v) => v.audio.pause());
     };
     const sincronizarSom = (t, reiniciar) => {
       if (!som.ligado || pausadoEm != null) return;
@@ -20733,22 +20811,22 @@ ${linhas.join("\n")}`;
         if (som.musica.paused && t < duracao) som.musica.play().catch(() => {
         });
         const fade = Math.min(1, t / 1.2, Math.max(0, duracao - t) / 1.6);
-        const falando = som.voz && !som.voz.paused;
+        const falando = som.vozes.some((v) => !v.audio.paused);
         som.musica.volume = Math.max(0, Math.min(1, trilhas.volumeMusica * fade * (falando ? 0.38 : 1)));
       }
-      if (som.voz) {
+      for (const v of som.vozes) {
         if (reiniciar) {
-          som.voz.pause();
-          som.vozTocou = t > som.vozInicio + (som.voz.duration || 0);
+          v.audio.pause();
+          v.tocou = t > v.inicio + (v.audio.duration || 0);
         }
-        if (!som.vozTocou && t >= som.vozInicio) {
+        if (!v.tocou && t >= v.inicio) {
           try {
-            som.voz.currentTime = Math.max(0, t - som.vozInicio);
+            v.audio.currentTime = Math.max(0, t - v.inicio);
           } catch {
           }
-          som.voz.play().catch(() => {
+          v.audio.play().catch(() => {
           });
-          som.vozTocou = true;
+          v.tocou = true;
         }
       }
     };
@@ -20802,17 +20880,16 @@ ${linhas.join("\n")}`;
         som.musica = new Audio(item.musica.url);
         som.musica.loop = true;
       }
-      if (item.config.narracao && !som.voz) {
+      if (item.config.narracao && !som.vozes.length) {
         const n = await prepararNarracao(item);
         if (n && ativo) {
-          som.voz = new Audio(URL.createObjectURL(n.blob));
-          som.vozInicio = n.inicio;
+          som.vozes = n.segmentos.map((g) => ({ audio: new Audio(URL.createObjectURL(g.blob)), inicio: g.inicio, tocou: false }));
           duracao = Number(item.config.duracao) || duracao;
           modal.querySelector("[data-dur]").textContent = duracao;
         }
       }
       botaoSom.disabled = false;
-      som.ligado = Boolean(som.musica || som.voz);
+      som.ligado = Boolean(som.musica || som.vozes.length);
       botaoSom.textContent = som.ligado ? "Sem som" : "Ouvir com som";
       if (!som.ligado) avisar("Este vídeo ficou sem música e sem narração.", "info");
       sincronizarSom(tempoAtual(), true);
@@ -20820,7 +20897,7 @@ ${linhas.join("\n")}`;
     previaModal = { elemento: modal, parar: () => {
       ativo = false;
       pararSom();
-      if (som.voz?.src) URL.revokeObjectURL(som.voz.src);
+      som.vozes.forEach((v) => URL.revokeObjectURL(v.audio.src));
     } };
     modal.querySelectorAll("[data-fechar]").forEach((el) => el.addEventListener("click", fecharPrevia));
     document.addEventListener("keydown", aoPressionarEsc);
