@@ -10989,7 +10989,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.12.1",
+    versao: "1.13.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13969,6 +13969,30 @@ canvas { display: block; }
   // Dois segundos: tempo de ler uma frase curta sem atrasar o versículo.
   var DURACAO_GANCHO = 2;
 
+  // v1.13.0 — categorias sem tema-base caíam nos 3 ganchos gerais e repetiam
+  // muito. Cada uma ganha os seus. Frase curta (cabe em 2–3 s), sem promessa
+  // que o versículo não faz. Provérbios usam as aberturas de provérbio.
+  var GANCHOS_POR_CATEGORIA = {
+    coragem: ["Quando o medo fala mais alto", "Antes de recuar, lê isso", "Para quem tem medo do amanhã"],
+    oracao: ["Se você acha que Deus não ouviu", "Antes de desistir de orar", "Para quem não sabe o que pedir"],
+    obediencia: ["Quando obedecer custa caro", "Antes de fazer do seu jeito", "Se Deus já falou com você"],
+    arrependimento: ["Se você acha que foi longe demais", "Para quem quer recomeçar", "Ainda dá tempo de voltar"],
+    salvacao: ["Se você acha que não merece", "A pergunta mais importante da vida", "Para quem procura um caminho"],
+    promessas: ["Quando parece que Deus esqueceu", "Para quem precisa de uma certeza", "Guarda isso para os dias difíceis"],
+    protecao: ["Para quem dorme preocupado", "Quando você se sente desprotegido", "Antes de sair de casa hoje"],
+    proposito: ["Se você se sente sem rumo", "Para quem acha que não serve para nada", "Quando a vida parece sem sentido"],
+    perseveranca: ["Se você está pensando em desistir", "Para quem está cansado de esperar", "Quando o esforço parece em vão"],
+    batalhas: ["Quando a luta não se vê", "Para quem está cansado de lutar", "Se a batalha parece grande demais"],
+    justica: ["Quando a injustiça dói", "Se você foi tratado injustamente", "Para quem quer fazer o que é certo"],
+    misericordia: ["Se você acha que errou demais", "Para quem não consegue se perdoar", "Quando a culpa pesa"],
+    jesus: ["Um momento da vida de Jesus", "Leia este momento com calma", "Olha o que Jesus fez"],
+    parabolas: ["Uma história que Jesus contou", "Jesus explicou assim", "Uma parábola para hoje"],
+    milagres: ["Está escrito na Bíblia", "Um milagre registrado na Bíblia", "Quando Deus fez o impossível"],
+    profecias: ["Escrito muito antes de acontecer", "Uma profecia da Bíblia", "Leia o que foi anunciado"],
+    segunda: ["Jesus prometeu voltar", "Sobre a volta de Jesus", "Uma promessa que ainda vai se cumprir"],
+    apocalipse: ["Uma promessa do último livro da Bíblia", "O Apocalipse também traz esperança", "Leia o que o Apocalipse promete"]
+  };
+
   var GANCHOS_GERAIS = [
     "Se ninguém te disse isso hoje",
     "Lê até o fim",
@@ -14896,23 +14920,34 @@ canvas { display: block; }
   var PROVERBIO_ABERTURA = ["Um provérbio da Bíblia", "Esse ditado está na Bíblia", "Sabedoria antiga para hoje", "Leia até o fim", "Um conselho de Provérbios"];
   var PROMESSAS_ABERTURA = ["Existe uma promessa neste versículo", "Uma promessa para guardar hoje", "Guarde esta promessa no coração", "Deus fez esta promessa"];
   var PERGUNTAS_FINAIS = {
-    fe: ["Em que área você precisa confiar mais em Deus?"],
-    esperanca: ["O que você ainda espera de Deus?"],
-    paz: ["O que você precisa entregar para ter paz?"],
-    gratidao: ["Pelo que você é grato hoje?"],
-    amor: ["Existe alguém que você precisa perdoar?"],
-    familia: ["Por quem da sua família você está orando?"],
-    ansiedade: ["O que você precisa entregar a Deus hoje?"],
-    sabedoria: ["Que decisão você está entregando a Deus?"],
-    coragem: ["Qual medo você vai enfrentar com Deus?"],
-    oracao: ["Qual pedido você quer deixar nos comentários?"],
-    proposito: ["O que você acredita que Deus te chamou para fazer?"],
-    parabolas: ["O que esta parábola ensina para você hoje?"],
-    profecias: ["Você já conhecia esta profecia?"],
-    milagres: ["Você já viu Deus agir na sua vida?"],
-    jesus: ["O que este momento da vida de Jesus te ensina?"],
-    segunda: ["Como esta promessa muda o seu dia de hoje?"],
-    apocalipse: ["Qual promessa deste texto mais te consola?"],
+    fe: ["Em que área você precisa confiar mais em Deus?", "Qual oração você está esperando Deus responder?"],
+    esperanca: ["O que você ainda espera de Deus?", "O que mantém a sua esperança de pé?"],
+    paz: ["O que você precisa entregar para ter paz?", "O que tem tirado o seu sono?"],
+    gratidao: ["Pelo que você é grato hoje?", "Escreva uma bênção que você recebeu hoje."],
+    amor: ["Existe alguém que você precisa perdoar?", "Quem precisa saber desse amor hoje?"],
+    familia: ["Por quem da sua família você está orando?", "Escreva o nome de quem você entrega a Deus."],
+    ansiedade: ["O que você precisa entregar a Deus hoje?", "Qual preocupação você vai deixar nas mãos de Deus?"],
+    sabedoria: ["Que decisão você está entregando a Deus?", "Qual foi o melhor conselho que você já recebeu?"],
+    coragem: ["Qual medo você vai enfrentar com Deus?", "Quem você quer encorajar com este versículo?"],
+    oracao: ["Qual pedido você quer deixar nos comentários?", "Por quem você está orando hoje?"],
+    proposito: ["O que você acredita que Deus te chamou para fazer?", "Você já descobriu o seu chamado?"],
+    parabolas: ["O que esta parábola ensina para você hoje?", "Com quem desta parábola você se parece?"],
+    profecias: ["Você já conhecia esta profecia?", "Qual profecia da Bíblia mais te impressiona?"],
+    milagres: ["Você já viu Deus agir na sua vida?", "Qual milagre da Bíblia você mais gosta?"],
+    jesus: ["O que este momento da vida de Jesus te ensina?", "Qual momento da vida de Jesus mais te marca?"],
+    segunda: ["Como esta promessa muda o seu dia de hoje?", "O que você quer estar fazendo quando Jesus voltar?"],
+    apocalipse: ["Qual promessa deste texto mais te consola?", "Você já leu o Apocalipse inteiro?"],
+    cura: ["Por quem você está orando por cura?", "Escreva o nome de quem precisa de oração."],
+    provisao: ["O que você está confiando a Deus hoje?", "Qual necessidade você está entregando a Deus?"],
+    obediencia: ["Qual passo de obediência você vai dar hoje?", "O que Deus já te pediu e você ainda não fez?"],
+    arrependimento: ["O que você quer deixar para trás hoje?", "Você acredita que Deus perdoa de verdade?"],
+    salvacao: ["Você já entregou a sua vida a Jesus?", "Quem você quer que conheça esta verdade?"],
+    promessas: ["Qual promessa de Deus você está segurando?", "Qual promessa você precisava lembrar hoje?"],
+    protecao: ["Por quem você quer pedir proteção hoje?", "Quem você coloca nas mãos de Deus hoje?"],
+    perseveranca: ["Em que você não vai desistir?", "O que você está esperando há muito tempo?"],
+    batalhas: ["Qual batalha você está entregando a Deus?", "Você já venceu uma luta com a ajuda de Deus?"],
+    justica: ["Como você pode praticar a justiça hoje?", "Você já viu Deus fazer justiça?"],
+    misericordia: ["Você já experimentou a misericórdia de Deus?", "Com quem você pode ser misericordioso hoje?"],
     "pv-palavras": ["Qual palavra você precisa segurar hoje?", "Você conhece alguém assim?"],
     "pv-trabalho": ["Qual dos dois você tem sido?", "Concorda? Comente."],
     "pv-dinheiro": ["Esse conselho vale para hoje?", "Concorda? Comente."],
@@ -14923,7 +14958,7 @@ canvas { display: block; }
     "pv-sabedoria": ["Qual dos dois caminhos você tem seguido?", "Concorda? Comente."]
   };
   var ENCERRAMENTOS = {
-    pergunta: ["Qual parte deste versículo falou com você?", "O que Deus está te mostrando com isso?", "Como você vai viver isso hoje?"],
+    pergunta: ["Qual parte deste versículo falou com você?", "O que Deus está te mostrando com isso?", "Como você vai viver isso hoje?", "Resuma este versículo em uma palavra.", "Você precisava ler isso hoje?"],
     compartilhe: ["Envie para alguém que precisa ler isso hoje", "Compartilhe com quem está passando por isso", "Alguém precisa ler isso hoje. Compartilhe."],
     amem: ["Se você recebe esta palavra, escreva: Amém", "Salve para ler de novo amanhã", "Guarde este versículo no coração"]
   };
@@ -14941,7 +14976,10 @@ canvas { display: block; }
     if (estilo === "promessa") return escolher(PROMESSAS_ABERTURA, s);
     if (estilo === "proverbio") return escolher(PROVERBIO_ABERTURA, s);
     const base = cat?.base || v?.tema;
-    return escolher(GANCHOS_POR_TEMA[base] || GANCHOS_GERAIS, s);
+    if (GANCHOS_POR_TEMA[base]) return escolher(GANCHOS_POR_TEMA[base], s);
+    if (cat && GANCHOS_POR_CATEGORIA[cat.id]) return escolher(GANCHOS_POR_CATEGORIA[cat.id], s);
+    if (cat?.grupo === "proverbios") return escolher(PROVERBIO_ABERTURA, s);
+    return escolher(GANCHOS_GERAIS, s);
   }
   /** Tempo de leitura da abertura: frase curta 2 s, pergunta longa até 3,4 s. */
   function duracaoDoGancho(config, v) {
@@ -19969,8 +20007,8 @@ If you want to offset all timestamps of a track such that the first one is zero,
     "Esperança": ["#esperança", "#esperançanodeus", "#novotempo", "#nãodesista", "#renovo"],
     "Paz": ["#paz", "#pazdedeus", "#calmaria", "#serenidade", "#descanso"],
     "Gratidão": ["#gratidão", "#graçasadeus", "#sougrato", "#agradecer", "#bênçãos"],
-    "Amor": ["#amor", "#amordedeus", "#ágape", "#amaiuosaosoutros", "#coração"],
-    "Família": ["#família", "#familiaabençoada", "#lar", "#filhos", "#casaeuemeucasa"],
+    "Amor": ["#amor", "#amordedeus", "#ágape", "#amaiunsaosoutros", "#coração"],
+    "Família": ["#família", "#familiaabençoada", "#lar", "#filhos", "#eueminhacasa"],
     "Cura": ["#cura", "#curadivina", "#saúde", "#restauração", "#milagre"],
     "Ansiedade": ["#ansiedade", "#calma", "#pazinterior", "#saudemental", "#descanseemdeus"],
     "Prosperidade": ["#prosperidade", "#bênção", "#provisão", "#semeadura", "#colheita"],
@@ -19993,7 +20031,11 @@ If you want to offset all timestamps of a track such that the first one is zero,
     'Comenta um "amém" se isso falou com você.',
     "Compartilha com quem precisa ouvir.",
     "Segue para receber um versículo por dia.",
-    "Salva e volta quando o dia apertar."
+    "Salva e volta quando o dia apertar.",
+    'Escreva "eu recebo" se essa palavra é para você.',
+    "Qual parte desse versículo mais falou com você?",
+    "Marca alguém que precisa ler isso hoje.",
+    "Comenta de qual cidade você está lendo."
   ];
   var sortear2 = (lista) => lista[Math.floor(Math.random() * lista.length)];
   /**
@@ -20028,6 +20070,24 @@ If you want to offset all timestamps of a track such that the first one is zero,
     "Prosperidade": "#prosperidade",
     "Sabedoria": "#sabedoria"
   };
+
+  // v1.13.0 — antes só os 10 temas-base tinham hashtag de intenção; as outras
+  // categorias (e até "Fé e confiança", que não é "Fé") caíam no #biblia.
+  var INTENCAO_POR_CATEGORIA_VERSO = {
+    coragem: "#naotemas", oracao: "#oracao", obediencia: "#obediencia",
+    arrependimento: "#arrependimento", salvacao: "#salvacao", promessas: "#promessasdedeus",
+    protecao: "#protecaodivina", proposito: "#proposito", perseveranca: "#naodesista",
+    batalhas: "#batalhaespiritual", justica: "#justicadedeus", misericordia: "#misericordia",
+    jesus: "#jesus", parabolas: "#parabolas", milagres: "#milagres", profecias: "#profeciabiblica",
+    segunda: "#voltadejesus", apocalipse: "#apocalipse"
+  };
+  function intencaoDoTema(tema) {
+    if (INTENCAO_POR_TEMA[tema]) return INTENCAO_POR_TEMA[tema];
+    const cat = categoriaDeTema(tema);
+    if (!cat) return "#biblia";
+    if (cat.grupo === "proverbios") return "#proverbios";
+    return INTENCAO_POR_CATEGORIA_VERSO[cat.id] || INTENCAO_POR_TEMA[cat.base] || "#biblia";
+  }
 
   // Categorias das perguntas seguem a mesma lógica.
   var INTENCAO_POR_CATEGORIA = {
@@ -20085,7 +20145,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
       : null;
     const intencao = tagLivro ? tagLivro : formato === "pergunta"
       ? INTENCAO_POR_CATEGORIA[categoria] || "#biblia"
-      : INTENCAO_POR_TEMA[versiculo?.tema] || "#biblia";
+      : intencaoDoTema(versiculo?.tema);
 
     const escolhidas = [
       nicho[formato] || nicho.versiculo,   // nicho primeiro: relevância pesa mais que volume
@@ -20225,6 +20285,21 @@ ${tags.join(" ")}`
     "Prosperidade": "Versículo de prosperidade",
     "Sabedoria": "Versículo de sabedoria"
   };
+  var TITULO_POR_CATEGORIA = {
+    coragem: "Versículo contra o medo", oracao: "Versículo sobre oração", obediencia: "Versículo sobre obediência",
+    arrependimento: "Versículo sobre arrependimento", salvacao: "Versículo sobre salvação", promessas: "Promessa de Deus",
+    protecao: "Versículo de proteção", proposito: "Versículo sobre propósito", perseveranca: "Versículo para não desistir",
+    batalhas: "Versículo sobre batalha espiritual", justica: "Versículo sobre justiça", misericordia: "Versículo sobre misericórdia",
+    jesus: "A vida de Jesus", parabolas: "Parábola de Jesus", milagres: "Milagre da Bíblia", profecias: "Profecia bíblica",
+    segunda: "A volta de Jesus", apocalipse: "Promessa do Apocalipse"
+  };
+  function tituloDoTema(tema) {
+    if (TITULO_POR_TEMA[tema]) return TITULO_POR_TEMA[tema];
+    const cat = categoriaDeTema(tema);
+    if (!cat) return "Versículo do dia";
+    if (cat.grupo === "proverbios") return `Provérbio sobre ${cat.nome.toLowerCase()}`;
+    return TITULO_POR_CATEGORIA[cat.id] || TITULO_POR_TEMA[cat.base] || "Versículo do dia";
+  }
   var NICHO_YOUTUBE = {
     versiculo: "#versiculododia",
     pares: "#profeciabiblica",
@@ -20260,7 +20335,7 @@ ${tags.join(" ")}`
     const intencao = tagLivro ? tagLivro : formato === "pergunta"
       ? INTENCAO_POR_CATEGORIA[opcoes.categoria] || "#biblia"
       : formato === "curiosidade" ? "#vocesabia"
-      : INTENCAO_POR_TEMA[versiculo?.tema] || "#biblia";
+      : intencaoDoTema(versiculo?.tema);
     return [...new Set([intencao, NICHO_YOUTUBE[formato] || NICHO_YOUTUBE.versiculo, MARCA_TAG])];
   }
   function legendaYouTube(versiculo, opcoes = {}) {
@@ -20290,7 +20365,7 @@ ${tags.join(" ")}`
       titulo = `Profecia e cumprimento: ${nome}`;
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS)];
     } else {
-      titulo = `${TITULO_POR_TEMA[v.tema] || "Versículo do dia"}: ${v.referencia}`;
+      titulo = `${tituloDoTema(v.tema)}: ${v.referencia}`;
       corpo = [sortear2(ABERTURAS), "", ...citacao, "", sortear2(CHAMADAS)];
     }
     if (opcoes.pergunta && formato !== "pergunta") corpo[corpo.length - 1] = opcoes.pergunta;
