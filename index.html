@@ -11310,7 +11310,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.14.0",
+    versao: "1.15.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -14297,6 +14297,9 @@ canvas { display: block; }
   // muito. Cada uma ganha os seus. Frase curta (cabe em 2–3 s), sem promessa
   // que o versículo não faz. Provérbios usam as aberturas de provérbio.
   var GANCHOS_POR_CATEGORIA = {
+    natal: ["O verdadeiro sentido do Natal", "O Natal contado pela Bíblia", "Neste Natal, lembre-se disto"],
+    filho: ["Quem é Jesus?", "O que a Bíblia diz sobre Jesus", "Para quem quer conhecer Jesus"],
+    cruz: ["Ele fez isso por você", "A cruz não foi o fim", "Leia devagar o que Jesus fez"],
     coragem: ["Quando o medo fala mais alto", "Antes de recuar, lê isso", "Para quem tem medo do amanhã"],
     oracao: ["Se você acha que Deus não ouviu", "Antes de desistir de orar", "Para quem não sabe o que pedir"],
     obediencia: ["Quando obedecer custa caro", "Antes de fazer do seu jeito", "Se Deus já falou com você"],
@@ -14808,7 +14811,9 @@ canvas { display: block; }
   // exibido vem sempre da Almeida carregada (biblia-aa.json), na hora de gerar.
   // Referência inexistente cai fora sozinha — a categoria nunca "inventa" texto.
   // `base` puxa também os versículos curados do tema equivalente da base.
+  // `sazonal` = meses (1-12) em que a categoria entra no Versículo do dia.
   var CATEGORIAS = [
+    { id: "natal", nome: "Natal", sazonal: [12], paisagem: ["ceu", "campos"], refs: "Isaías 7:14|Isaías 9:2|Isaías 9:6|Miquéias 5:2|Mateus 1:20|Mateus 1:21|Mateus 1:22-23|Mateus 2:1-2|Mateus 2:9|Mateus 2:10|Lucas 1:30-31|Lucas 1:32|Lucas 1:35|Lucas 1:37|Lucas 1:46-47|Lucas 2:4-5|Lucas 2:6-7|Lucas 2:8-9|Lucas 2:10-11|Lucas 2:12|Lucas 2:13-14|Lucas 2:15|Lucas 2:16|Lucas 2:19|Lucas 2:20|Lucas 2:30-32|João 1:9|João 1:14|João 3:16|Gálatas 4:4-5|1 João 4:9|1 João 4:14|2 Coríntios 8:9|2 Coríntios 9:15|1 Timóteo 1:15|Tito 2:11" },
     { id: "fe", nome: "Fé e confiança", base: "Fé", paisagem: ["montanhas", "sol"], refs: "Provérbios 3:5-6|Salmos 37:5|Isaías 26:3|Hebreus 11:6|Romanos 10:17|2 Coríntios 5:7|Jeremias 17:7|Salmos 125:1|Mateus 21:22" },
     { id: "esperanca", nome: "Esperança", base: "Esperança", paisagem: ["sol", "campos"], refs: "Romanos 15:13|Lamentações 3:22-23|Jeremias 29:11|Salmos 42:11|Romanos 5:5|Isaías 40:31|Hebreus 6:19|Salmos 130:5|1 Pedro 1:3" },
     { id: "paz", nome: "Paz", base: "Paz", paisagem: ["aguas", "campos"], refs: "João 16:33|Isaías 26:3|Romanos 5:1|Números 6:26|Salmos 29:11|Colossenses 3:15|João 14:27" },
@@ -14831,9 +14836,11 @@ canvas { display: block; }
     { id: "batalhas", nome: "Batalhas espirituais", paisagem: ["montanhas", "ceu"], refs: "Efésios 6:11|2 Coríntios 10:4|Tiago 4:7|1 Pedro 5:8-9|1 João 4:4|Romanos 8:37|2 Crônicas 20:15|Êxodo 14:14|Romanos 12:21|Zacarias 4:6" },
     { id: "justica", nome: "Justiça", paisagem: ["montanhas", "cidades"], refs: "Miquéias 6:8|Amós 5:24|Mateus 5:6|Salmos 89:14|Isaías 1:17|Provérbios 21:3|Romanos 12:19|Salmos 37:6|Salmos 11:7" },
     { id: "misericordia", nome: "Misericórdia", paisagem: ["sol", "aguas"], refs: "Mateus 5:7|Salmos 103:8|Miquéias 7:18|Efésios 2:4-5|Lucas 6:36|Hebreus 4:16|Salmos 86:5|Salmos 145:9|Lamentações 3:22-23" },
-    { id: "jesus", nome: "Vida de Jesus", paisagem: ["aguas", "cidades"], refs: "Lucas 2:11|Mateus 3:16-17|João 1:14|Lucas 2:52|Mateus 4:23|Marcos 10:45|João 11:35|Lucas 19:10|João 19:30|Lucas 24:6|Atos 1:9|Filipenses 2:8" },
+    { id: "jesus", nome: "Vida de Jesus", paisagem: ["aguas", "cidades"], refs: "Lucas 2:11|Mateus 3:16-17|João 1:14|Lucas 2:52|Mateus 4:23|Marcos 10:45|João 11:35|Lucas 19:10|João 19:30|Lucas 24:6|Atos 1:9|Filipenses 2:8|Lucas 2:40|Lucas 2:46-47|Lucas 2:49|Mateus 4:4|Mateus 4:19|Lucas 4:18-19|Marcos 1:35|Mateus 9:36|Mateus 11:28|Marcos 10:14|Lucas 19:5|João 13:5|João 13:14-15|Mateus 21:9|Lucas 22:19|Atos 10:38|João 21:25|Hebreus 4:15" },
+    { id: "filho", nome: "Jesus, o Filho de Deus", paisagem: ["sol", "ceu"], refs: "João 6:48|João 8:12|João 10:11|João 11:25|João 14:6|João 15:5|João 8:58|João 4:25-26|João 4:14|Mateus 16:15-16|João 14:9|João 10:30|João 1:1|João 1:29|João 6:68|João 20:28|Colossenses 1:17|Filipenses 2:9-10|Hebreus 13:8|Atos 4:12" },
+    { id: "cruz", nome: "Cruz e ressurreição", paisagem: ["sol", "montanhas"], refs: "João 19:17-18|Lucas 23:34|Lucas 23:43|João 19:26-27|João 19:30|Lucas 23:46|Mateus 28:5-6|Lucas 24:6|João 20:19|João 20:29|Lucas 24:32|Atos 1:9|Isaías 53:5|Romanos 5:8|Romanos 6:9|1 Coríntios 15:3-4|1 Coríntios 15:20|1 Pedro 2:24|João 15:13|Apocalipse 1:18" },
     { id: "parabolas", nome: "Parábolas", paisagem: ["campos", "cidades"], refs: "Lucas 15:4|Lucas 15:20|Mateus 13:31|Mateus 13:44|Mateus 13:45-46|Lucas 10:33-34|Lucas 15:8|Mateus 13:3|Mateus 25:21|Lucas 18:13|Mateus 13:33" },
-    { id: "milagres", nome: "Milagres", paisagem: ["aguas", "desertos"], refs: "Marcos 4:39|Mateus 14:29|Marcos 10:52|João 6:11|Mateus 8:3|Marcos 5:34|Lucas 5:6|João 9:25|Mateus 14:20|Êxodo 14:21|1 Reis 18:38|Daniel 6:22" },
+    { id: "milagres", nome: "Milagres", paisagem: ["aguas", "desertos"], refs: "Marcos 4:39|Mateus 14:29|Marcos 10:52|João 6:11|Mateus 8:3|Marcos 5:34|Lucas 5:6|João 9:25|Mateus 14:20|Êxodo 14:21|1 Reis 18:38|Daniel 6:22|João 2:11|João 4:50|João 5:8-9|João 11:43-44|Mateus 8:13|Mateus 11:5|Mateus 14:31|Mateus 15:30|Marcos 5:41-42|Marcos 7:37|Lucas 5:5|Lucas 7:14-15|Lucas 17:15-16" },
     { id: "profecias", nome: "Profecias", paisagem: ["desertos", "cidades"], refs: "Isaías 7:14|Miquéias 5:2|Isaías 53:5|Isaías 9:6|Zacarias 9:9|Salmos 22:18|Isaías 53:7|Salmos 16:10|Jeremias 31:33|Isaías 40:3|Malaquias 3:1|Daniel 7:14" },
     { id: "segunda", nome: "Segunda vinda de Cristo", paisagem: ["ceu", "sol"], refs: "Atos 1:11|João 14:3|1 Tessalonicenses 4:16|Mateus 24:30|Mateus 24:42|Apocalipse 22:12|Tito 2:13|Hebreus 9:28|Mateus 24:36|Filipenses 3:20|Apocalipse 1:7|Mateus 25:13" },
     { id: "pv-palavras", grupo: "proverbios", nome: "Palavras e língua", paisagem: ["aguas", "campos"], refs: "Provérbios 15:1|Provérbios 12:18|Provérbios 18:21|Provérbios 10:19|Provérbios 16:24|Provérbios 21:23|Provérbios 25:11|Provérbios 15:4|Provérbios 12:25|Provérbios 17:28|Provérbios 26:20|Provérbios 13:3" },
@@ -15199,7 +15206,8 @@ canvas { display: block; }
   var PALAVRAS_DESTAQUE = ["jesus", "cristo", "deus", "senhor", "espirito", "amor", "fe", "paz", "esperanca", "graca", "misericordia", "salvacao", "vida", "luz", "forca", "coragem", "sabedoria", "perdao", "verdade", "alegria", "eterna", "reino", "justica", "oracao"];
   var normalizarPalavra = (w) => normalizar(String(w || "")).replace(/[^a-z0-9]/g, "");
   function palavrasDestaque(texto, tema) {
-    const presentes = new Set(String(texto || "").split(/\s+/).map(normalizarPalavra));
+    // "dar à luz" fala de nascimento, não de luz: fica fora do destaque.
+    const presentes = new Set(String(texto || "").replace(/ à luz(?=[\s,.;:]|$)/gi, "").split(/\s+/).map(normalizarPalavra));
     const doTema = normalizar(String(tema || "")).split(/[^a-z]+/).filter((w) => w.length > 2 && w !== "de");
     const escolhidas = [];
     for (const w of [...doTema, ...PALAVRAS_DESTAQUE]) {
@@ -15210,6 +15218,9 @@ canvas { display: block; }
   }
 
   var PERGUNTAS_ABERTURA = {
+    natal: ["O que o Natal significa para você?", "Você já leu a história do Natal na Bíblia?"],
+    filho: ["Quem é Jesus para você?", "O que a Bíblia diz sobre quem Jesus é?"],
+    cruz: ["Você sabe o que a cruz significa?", "O que mudou com a ressurreição de Jesus?"],
     fe: ["Você já sentiu que Deus demorou a responder?", "O que fazer quando a fé parece pequena?"],
     esperanca: ["Existe esperança quando tudo parece perdido?", "Você está esperando algo há muito tempo?"],
     paz: ["O que tem tirado a sua paz?", "Dá para ter paz no meio da tempestade?"],
@@ -15244,6 +15255,9 @@ canvas { display: block; }
   var PROVERBIO_ABERTURA = ["Um provérbio da Bíblia", "Esse ditado está na Bíblia", "Sabedoria antiga para hoje", "Leia até o fim", "Um conselho de Provérbios"];
   var PROMESSAS_ABERTURA = ["Existe uma promessa neste versículo", "Uma promessa para guardar hoje", "Guarde esta promessa no coração", "Deus fez esta promessa"];
   var PERGUNTAS_FINAIS = {
+    natal: ["O que o nascimento de Jesus significa para você?", "Para quem você deseja um feliz Natal?"],
+    filho: ["Quem é Jesus para você?", "Como você contaria a alguém quem é Jesus?"],
+    cruz: ["O que a cruz significa para você?", "O que a ressurreição de Jesus muda na sua vida?"],
     fe: ["Em que área você precisa confiar mais em Deus?", "Qual oração você está esperando Deus responder?"],
     esperanca: ["O que você ainda espera de Deus?", "O que mantém a sua esperança de pé?"],
     paz: ["O que você precisa entregar para ter paz?", "O que tem tirado o seu sono?"],
@@ -15735,7 +15749,7 @@ canvas { display: block; }
       const cats = p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
         : preset.categorias || p.categorias || [];
-      const pool = await montarPool(p.modo === "diario" ? CATEGORIAS.filter((c) => !c.grupo).map((c) => c.id) : cats, p.tema);
+      const pool = await montarPool(p.modo === "diario" ? CATEGORIAS.filter((c) => !c.grupo && (!c.sazonal || c.sazonal.includes((/* @__PURE__ */ new Date()).getMonth() + 1))).map((c) => c.id) : cats, p.tema);
       if (!pool.length) return avisar("Nenhum versículo encontrado para essa seleção.", "erro");
       if (p.modo === "sequencia") {
         const quantos = Math.min(p.quantidade, 5);
@@ -20398,6 +20412,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
   // v1.13.0 — antes só os 10 temas-base tinham hashtag de intenção; as outras
   // categorias (e até "Fé e confiança", que não é "Fé") caíam no #biblia.
   var INTENCAO_POR_CATEGORIA_VERSO = {
+    natal: "#natal", filho: "#jesuscristo", cruz: "#ressurreicao",
     coragem: "#naotemas", oracao: "#oracao", obediencia: "#obediencia",
     arrependimento: "#arrependimento", salvacao: "#salvacao", promessas: "#promessasdedeus",
     protecao: "#protecaodivina", proposito: "#proposito", perseveranca: "#naodesista",
@@ -20617,6 +20632,7 @@ ${tags.join(" ")}`
     "Sabedoria": "Versículo de sabedoria"
   };
   var TITULO_POR_CATEGORIA = {
+    natal: "Versículo de Natal", filho: "Quem é Jesus", cruz: "Cruz e ressurreição de Jesus",
     coragem: "Versículo contra o medo", oracao: "Versículo sobre oração", obediencia: "Versículo sobre obediência",
     arrependimento: "Versículo sobre arrependimento", salvacao: "Versículo sobre salvação", promessas: "Promessa de Deus",
     protecao: "Versículo de proteção", proposito: "Versículo sobre propósito", perseveranca: "Versículo para não desistir",
