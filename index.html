@@ -509,6 +509,13 @@ canvas { display: block; }
 .legenda-rotulo b { font-weight: 500; }
 .legenda-texto--titulo { font-weight: 600; color: var(--vellum); }
 
+/* Legendas do lote (v1.17.0) */
+.modal__caixa--legendas { grid-template-rows: auto auto auto minmax(0, 1fr); overflow: hidden; }
+.legendas-lote { display: grid; gap: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.legendas-lote__item { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--filete); }
+.legendas-lote__item h4 { margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ouro-suave); }
+.modal__caixa--texto .modal__fechar { top: 10px; right: 10px; }
+
 .opcao { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); padding: 5px 0; cursor: pointer; }
 .opcao input { width: 17px; height: 17px; accent-color: var(--ouro); cursor: pointer; }
 
@@ -1016,6 +1023,12 @@ canvas { display: block; }
 .escolha__item { align-items: flex-start; padding: 9px 4px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
 .escolha__item input { margin-top: 2px !important; }
 .escolha__item small { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--neutro); }
+.plano-semana { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.plano-semana li { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 8px 2px; border-bottom: 1px solid rgba(255, 255, 255, .05); font-size: var(--t-sm); }
+.plano-semana li:last-child { border-bottom: 0; }
+.plano-semana span { color: var(--neutro); font-variant-numeric: tabular-nums; }
+.plano-semana em { font-style: normal; color: var(--ouro-suave); }
+.card__dia { font-size: var(--t-xs); color: var(--ouro-suave); }
 .resultados { display: grid; gap: 14px; margin-bottom: 18px; }
 .resultados h4 { margin: 0 0 6px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--neutro); }
 .resultados table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
@@ -11334,7 +11347,7 @@ form.modal__caixa { justify-items: stretch; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.16.0",
+    versao: "1.17.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -11384,6 +11397,9 @@ form.modal__caixa { justify-items: stretch; }
     estreita: 0.64, // largura do texto que desce ao lado deles
     selo: 0.145     // altura dos selos e rótulos do alto
   };
+  // Referência na tela: no mínimo este corpo (fração da largura), em qualquer
+  // formato. Quem assiste pelo celular precisa ler onde está o versículo.
+  var REF_MINIMA = 0.038;
   var CORES_TEXTO = [
     "#FFFFFF",
     "#F2ECE1",
@@ -11628,6 +11644,7 @@ form.modal__caixa { justify-items: stretch; }
       // v1.16.0 — para saber depois o que funcionou: formato e abertura.
       formato: rotuloDoFormato(item),
       gancho: aberturaDoItem(item),
+      ...item.dia ? { para: item.dia.rotulo } : {},
       criadoEm: agora,
       config: { ...item.config }
     }));
@@ -11972,6 +11989,9 @@ form.modal__caixa { justify-items: stretch; }
     const area = document.getElementById("area-conteudo");
     if (typeof area?.scrollTo === "function") area.scrollTo({ top: 0, behavior: "instant" });
     else if (area) area.scrollTop = 0;
+    // Quem rola é a página: sem isto, "Gerar" no fim do Estúdio abria os
+    // vídeos já no meio da lista.
+    window.scrollTo?.({ top: 0, behavior: "instant" });
     emit(EVENTOS.rotaAlterada, atual);
   }
   function alternarGaveta(abrir) {
@@ -12799,6 +12819,18 @@ form.modal__caixa { justify-items: stretch; }
       const altura = layout.linhas.length * layout.alturaLinha + layout.espacoRef + layout.tamanhoRef;
       return Math.max(A * this._inicioLivre(), Math.min(A * ancora - altura / 2, A * AREA.base - altura));
     }
+    /**
+     * Corpo da referência. Era sempre 42% do texto: em versículo longo caía a
+     * pouco mais de 20 px num quadro de 1080. Agora tem piso, e só o nome de
+     * livro comprido encolhe, até caber ao lado dos botões.
+     */
+    _tamanhoDaRef(fonte, tamanhoFonte, L) {
+      const { ctx } = this;
+      const tamanho = Math.max(Math.round(tamanhoFonte * 0.42), Math.round(L * REF_MINIMA));
+      ctx.font = `${fonte.pesoRef} ${tamanho}px ${fonte.familia}, sans-serif`;
+      const largura = [...(this.versiculo?.referencia || "").toUpperCase()].reduce((soma, c) => soma + ctx.measureText(c).width + tamanho * 0.16, 0);
+      return largura > L * AREA.estreita ? Math.floor(tamanho * L * AREA.estreita / largura) : tamanho;
+    }
     _layoutTexto(fonte, L, A, ancora = 0.46) {
       const virada = this.config?.corteNaVirada ? pontoDaVirada(this.versiculo.texto.trim()) : -1;
       const chave = `${L}x${A}|${fonte.id}|${this.versiculo.id}|${virada}|${ancora}|${this._inicioLivre()}`;
@@ -12813,12 +12845,16 @@ form.modal__caixa { justify-items: stretch; }
       const montar = (larguraMax) => {
         let tamanhoFonte = Math.round(L * fator);
         let linhas = [];
+        let tamanhoRef;
+        let espacoRef;
         for (let tentativa = 0; tentativa < 12; tentativa++) {
+          tamanhoRef = this._tamanhoDaRef(fonte, tamanhoFonte, L);
+          espacoRef = Math.max(tamanhoFonte * 1.1, tamanhoRef * 1.75);
           ctx.font = `${fonte.peso} ${tamanhoFonte}px ${fonte.familia}, sans-serif`;
           linhas = virada > 0
             ? [...this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax), ...this._quebrarLinhas(texto.slice(virada).trim(), larguraMax)]
             : this._quebrarLinhas(texto, larguraMax);
-          const cabeNaAltura = linhas.length * tamanhoFonte * 1.32 + tamanhoFonte * 1.52 <= A * (AREA.base - this._inicioLivre());
+          const cabeNaAltura = linhas.length * tamanhoFonte * 1.32 + espacoRef + tamanhoRef <= A * (AREA.base - this._inicioLivre());
           // Palavra comprida em corpo grande não quebra: também precisa caber.
           if (cabeNaAltura && linhas.every((l) => ctx.measureText(l).width <= larguraMax)) break;
           tamanhoFonte = Math.round(tamanhoFonte * 0.93);
@@ -12829,8 +12865,8 @@ form.modal__caixa { justify-items: stretch; }
           corte: virada > 0 ? this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax).length : null,
           tamanhoFonte,
           alturaLinha: tamanhoFonte * 1.32,
-          tamanhoRef: Math.round(tamanhoFonte * 0.42),
-          espacoRef: tamanhoFonte * 1.1
+          tamanhoRef,
+          espacoRef
         };
       };
       // Bloco que termina acima dos botões usa a largura toda; o que desce ao
@@ -13367,7 +13403,7 @@ form.modal__caixa { justify-items: stretch; }
         // A referência fecha, discreta, embaixo das alternativas.
         if (this.item.versiculo) {
           const fim = base + 4 * A * (ROTEIRO_PERG.item + ROTEIRO_PERG.vao) + A * 0.02;
-          ctx.font = `600 ${L * 0.034}px Sora, sans-serif`;
+          ctx.font = `600 ${L * REF_MINIMA}px Sora, sans-serif`;
           ctx.fillStyle = "#E7B84B";
           ctx.textAlign = "center";
           ctx.shadowColor = "rgba(0,0,0,0.8)";
@@ -13402,7 +13438,7 @@ form.modal__caixa { justify-items: stretch; }
         const inicio = topo + linhas.length * tamanho * 1.25 + tv * 1.6;
         const vl = this._quebrar(this.item.versiculo.texto, L * AREA.estreita, tv).slice(0, 6);
         vl.forEach((linha2, i) => ctx.fillText(linha2, L / 2, inicio + i * tv * 1.45));
-        ctx.font = `600 ${tv * 0.8}px Sora, sans-serif`;
+        ctx.font = `600 ${L * REF_MINIMA}px Sora, sans-serif`;
         ctx.fillStyle = "#E7B84B";
         ctx.fillText(this.item.versiculo.referencia.toUpperCase(), L / 2,
                      inicio + vl.length * tv * 1.45 + tv * 0.9);
@@ -14129,7 +14165,7 @@ form.modal__caixa { justify-items: stretch; }
 
       const entrelinha = tamanho * 1.36;
       const alturaTexto = linhas.length * entrelinha;
-      const tr = L * 0.036;
+      const tr = L * REF_MINIMA;
       const comRef = ehVersiculo && parte.referencia;
       const alturaRef = comRef ? tr * 3.2 : 0;
       const margem = Math.ceil(tamanho * 0.9);
@@ -16209,7 +16245,9 @@ form.modal__caixa { justify-items: stretch; }
     oracao: { rotulo: "Orações da Bíblia", config: {} }
   };
   var MODOS_CRIATIVOS = Object.keys(PRESETS_FORMATO);
-  function criarLoteDeLeituras(leituras, p, rotulo) {
+  // `soMontar`: devolve os itens sem trocar o lote da tela. É como a Semana
+  // pronta junta vídeos de formatos diferentes num lote só.
+  function criarLoteDeLeituras(leituras, p, rotulo, { soMontar = false } = {}) {
     const formato = FORMATOS.find((f) => f.id === p.formato) || FORMATOS[0];
     const escolhido = fundoEscolhido();
     const fundos = escolhido ? Array.from({ length: leituras.length }, () => escolhido) : distribuirPorAfinidade(obterFundos(), leituras.map((l) => ({ texto: l.partes.map((x) => x.texto).join(" "), tema: l.tema })));
@@ -16222,6 +16260,7 @@ form.modal__caixa { justify-items: stretch; }
       musica: musicas[i],
       config: { ...p, rotuloLote: rotulo, duracao: duracaoDaLeitura(passagem), largura: formato.largura, altura: formato.altura }
     }));
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} vídeo(s) de ${rotulo.toLowerCase()} pronto(s).`, "ok");
@@ -16240,7 +16279,7 @@ form.modal__caixa { justify-items: stretch; }
       tema
     };
   }
-  async function gerarLoteCriativo(p, botao) {
+  async function gerarLoteCriativo(p, botao, opcoes = {}) {
     // Modo versículo com categorias combinadas: sem roteiro de formato.
     const preset = PRESETS_FORMATO[p.modo] || { rotulo: null, config: {} };
     const rotuloBotao = botao?.innerHTML;
@@ -16295,9 +16334,8 @@ form.modal__caixa { justify-items: stretch; }
         }).filter(Boolean);
         marcarComoRecentes(escolhidas.map((o) => o.id));
         if (!leituras.length) return avisar("Não consegui ler as orações na Bíblia.", "erro");
-        await garantirFundos({ ...p, tema: "Oração", categorias: ["oracao"] }, botao);
-        criarLoteDeLeituras(leituras, p, preset.rotulo);
-        return;
+        if (!opcoes.soMontar) await garantirFundos({ ...p, tema: "Oração", categorias: ["oracao"] }, botao);
+        return criarLoteDeLeituras(leituras, p, preset.rotulo, opcoes);
       }
       const cats = p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
@@ -16319,7 +16357,7 @@ form.modal__caixa { justify-items: stretch; }
         return;
       }
       const nomesCats = cats.map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
-      const extra = { ...preset.config, rotuloLote: preset.rotulo || nomesCats.join(" + ") || p.tema };
+      const extra = { ...preset.config, modo: p.modo, rotuloLote: preset.rotulo || nomesCats.join(" + ") || p.tema };
       if (p.encerramento && p.encerramento !== "nenhum") delete extra.encerramento;
       let escolhidos;
       if (p.modo === "diario") {
@@ -16331,8 +16369,8 @@ form.modal__caixa { justify-items: stretch; }
       } else {
         escolhidos = sortearInteligente(pool, p.quantidade, { evitarRecentes: p.evitarRepetidos });
       }
-      await garantirFundos({ ...p, categorias: cats }, botao, escolhidos);
-      criarLoteCom(escolhidos, extra);
+      if (!opcoes.soMontar) await garantirFundos({ ...p, categorias: cats }, botao, escolhidos);
+      return criarLoteCom(escolhidos, extra, opcoes);
     } catch (e) {
       avisar(`Não deu para montar o lote: ${e.message}`, "erro", 8e3);
     } finally {
@@ -16481,13 +16519,15 @@ form.modal__caixa { justify-items: stretch; }
       const x = (L - w) / 2;
       const pad = L * 0.04;
       const lado2 = this.comp[lado];
-      // O rótulo encolhe para caber na caixa ("ANTIGO TESTAMENTO · DEUTERONÔMIO 8:3").
-      const textoRotulo = `${lado2.testamento}  ·  ${lado2.referencia.toUpperCase()}`;
-      let rotulo = L * 0.026;
-      ctx.font = `600 ${rotulo}px Sora, sans-serif`;
-      rotulo *= Math.min(1, (w - pad * 2) / ctx.measureText(textoRotulo).width);
+      // Testamento em cima, pequeno; a referência embaixo, no corpo de sempre
+      // (encolhe só se o nome do livro não couber na caixa).
+      const rotulo = L * 0.024;
+      const textoRef = lado2.referencia.toUpperCase();
+      let tr = L * REF_MINIMA;
+      ctx.font = `600 ${tr}px Sora, sans-serif`;
+      tr *= Math.min(1, (w - pad * 2) / ctx.measureText(textoRef).width);
       // A caixa encolhe até o tamanho do texto (máximo: h).
-      const cab = pad * 0.8 + rotulo * 2;
+      const cab = pad * 0.8 + rotulo * 1.5 + tr * 1.7;
       const { tam, linhas } = this._layout(lado, w - pad * 2, h - cab - pad * 0.7);
       h = Math.min(h, cab + linhas.length * tam * 1.32 + pad * 0.7);
       ctx.save();
@@ -16500,11 +16540,15 @@ form.modal__caixa { justify-items: stretch; }
       ctx.roundRect ? ctx.roundRect(x, y, w, h, L * 0.03) : ctx.rect(x, y, w, h);
       ctx.fill();
       ctx.stroke();
-      ctx.font = `600 ${rotulo}px Sora, sans-serif`;
+      ctx.font = `600 ${tr}px Sora, sans-serif`;
       ctx.fillStyle = "#E7B84B";
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
-      ctx.fillText(textoRotulo, x + pad, y + pad * 0.8);
+      ctx.fillText(textoRef, x + pad, y + pad * 0.8 + rotulo * 1.5);
+      ctx.globalAlpha = alfa * 0.75;
+      ctx.font = `600 ${rotulo}px Sora, sans-serif`;
+      ctx.fillText(lado2.testamento, x + pad, y + pad * 0.8);
+      ctx.globalAlpha = alfa;
       const topo = y + cab;
       ctx.font = `500 ${tam}px Fraunces, Georgia, serif`;
       const espaco = ctx.measureText(" ").width;
@@ -16626,6 +16670,7 @@ form.modal__caixa { justify-items: stretch; }
   // chip liam listas diferentes, e o app aberto já em Paisagem mostrava a
   // nota dos pares.
   var NOTAS_MODO = {
+    semana: "Sete vídeos de uma vez, um para cada dia, com formatos variados. Datas especiais entram sozinhas.",
     serie31: "Um capítulo de Provérbios por dia, com o selo \"DIA 1 DE 31\" e o convite para ler o capítulo e voltar amanhã. A quantidade é quantos dias gerar de uma vez.",
     pares: "Dois versículos no mesmo vídeo: a promessa no Antigo Testamento e o cumprimento no Novo.",
     pergunta: "Pergunta na tela, três segundos de suspense e a resposta com o versículo. Formato que rende comentário.",
@@ -16642,6 +16687,7 @@ form.modal__caixa { justify-items: stretch; }
     proverbios: "Ditados de Provérbios. A primeira parte aparece, e a virada (\"mas…\") entra depois. Escolha assuntos ou deixe todos."
   };
   var ROTULOS_GERAR = {
+    semana: "Gerar a semana",
     serie31: "Gerar os dias",
     pares: "Gerar pares",
     pergunta: "Gerar perguntas",
@@ -16662,7 +16708,7 @@ form.modal__caixa { justify-items: stretch; }
     return `${icone("raio", { tamanho: 20 })}<span>${n ? `Gerar ${n} da lista` : ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
   };
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana"];
 
   function montarEstudio() {
     const raiz = document.getElementById("tela-estudio");
@@ -16673,6 +16719,7 @@ form.modal__caixa { justify-items: stretch; }
       <div class="estudio__controles">
         ${bloco("O que criar", "", `
           <div class="chips" id="campo-modo">
+            ${chip("modo", "semana", "Semana pronta", p.modo === "semana")}
             ${chip("modo", "versiculo", "Versículo", (p.modo || "versiculo") === "versiculo")}
             ${chip("modo", "pares", "Profecia e cumprimento", p.modo === "pares")}
             ${chip("modo", "pergunta", "Pergunta e resposta", p.modo === "pergunta")}
@@ -16712,6 +16759,12 @@ form.modal__caixa { justify-items: stretch; }
                                  (p.assuntoPar || "todos") === a)).join("")}
             </div>`)}
           ${blocoDaEscolha("pares")}
+        </div>
+
+        <div id="bloco-semana" ${p.modo === "semana" ? "" : "hidden"}>
+          ${bloco("Começar em", "O app lembra até que dia você já gerou.", `
+            <select class="seletor" id="campo-semana" aria-label="Primeiro dia da semana">${opcoesDeInicio()}</select>
+            <ol class="plano-semana" id="plano-semana">${planoHTML()}</ol>`)}
         </div>
 
         <div id="bloco-serie" ${p.modo === "serie31" ? "" : "hidden"}>
@@ -16965,6 +17018,7 @@ form.modal__caixa { justify-items: stretch; }
     </div>
   `;
     ligarEventos(raiz);
+    mostrarQuantidade(p.modo);
     canvasPrevia = document.getElementById("canvas-previa");
     atualizarListaFundos();
     sortearVersiculoPrevia();
@@ -17061,6 +17115,8 @@ form.modal__caixa { justify-items: stretch; }
           document.getElementById("bloco-tema-passagem").hidden = valor !== "passagem";
           document.getElementById("bloco-proverbios").hidden = valor !== "proverbios";
           document.getElementById("bloco-serie").hidden = valor !== "serie31";
+          document.getElementById("bloco-semana").hidden = valor !== "semana";
+          mostrarQuantidade(valor);
           document.getElementById("bloco-categoria-curiosidade").hidden = valor !== "curiosidade";
           const nota = document.getElementById("nota-modo");
           nota.hidden = !NOTAS_MODO[valor];
@@ -17185,6 +17241,12 @@ form.modal__caixa { justify-items: stretch; }
         if (el.dataset.pref === "narracao") document.getElementById("painel-narracao").hidden = !el.checked;
         atualizarDica();
         retomarPrevia();
+        return;
+      }
+      if (e.target.id === "campo-semana") {
+        atualizarPreferencias({ semanaInicio: e.target.value });
+        atualizarPlano();
+        atualizarDica();
         return;
       }
       if (e.target.id === "campo-serie") {
@@ -17342,9 +17404,19 @@ form.modal__caixa { justify-items: stretch; }
       });
     });
   }
+  /** Na Semana pronta são sempre 7: o campo de quantidade sai da tela. */
+  function mostrarQuantidade(modo) {
+    const campo = document.getElementById("campo-quantidade")?.closest(".campo");
+    if (campo) campo.style.display = modo === "semana" ? "none" : "";
+  }
   function atualizarDica() {
     const p = obter().preferencias;
     const dica = document.getElementById("dica-gerar");
+    if (dica && p.modo === "semana") {
+      const plano = planoDaSemana(inicioDaSemana());
+      dica.textContent = `7 vídeos · de ${plano[0].rotulo} a ${plano[6].rotulo}${p.duracaoAuto ? " · duração pelo texto" : ""}.`;
+      return;
+    }
     if (dica && p.modo === "serie31") {
       const de = diaDaSerie();
       const ate = Math.min(SERIE_PROVERBIOS.dias.length, de + p.quantidade - 1);
@@ -17435,8 +17507,8 @@ form.modal__caixa { justify-items: stretch; }
    * A duração vem do próprio par, não da preferência: dois versículos precisam
    * de mais fôlego que um, e o tamanho varia bastante entre eles.
    */
-  function gerarLoteDePares(p) {
-    const lista = pegarEscolhidos("pares") || sortearPares(p.quantidade, {
+  function gerarLoteDePares(p, { soMontar = false } = {}) {
+    const lista = (soMontar ? null : pegarEscolhidos("pares")) || sortearPares(p.quantidade, {
       assunto: (p.assuntoPar || "todos") === "todos" ? null : p.assuntoPar
     });
     if (!lista.length) {
@@ -17475,6 +17547,7 @@ form.modal__caixa { justify-items: stretch; }
       }
     }));
 
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} vídeo(s) de profecia e cumprimento prontos.`, "ok");
@@ -17482,8 +17555,8 @@ form.modal__caixa { justify-items: stretch; }
   }
 
   /** Gera um lote de vídeos "pergunta e resposta". */
-  function gerarLoteDePerguntas(p) {
-    const escolhidas = pegarEscolhidos("pergunta") || sortearPerguntas(p.quantidade, {
+  function gerarLoteDePerguntas(p, { soMontar = false } = {}) {
+    const escolhidas = (soMontar ? null : pegarEscolhidos("pergunta")) || sortearPerguntas(p.quantidade, {
       categoria: (p.categoriaPerg || "todas") === "todas" ? null : p.categoriaPerg
     });
     if (!escolhidas.length) {
@@ -17519,6 +17592,7 @@ form.modal__caixa { justify-items: stretch; }
       }
     }));
 
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} pergunta(s) pronta(s).`, "ok");
@@ -17952,9 +18026,9 @@ form.modal__caixa { justify-items: stretch; }
    * A duração vem do tamanho do texto de cada passagem, não da preferência:
    * três etapas curtas não podem render o mesmo que três longas.
    */
-  function gerarLoteDePassagens(p) {
+  function gerarLoteDePassagens(p, { soMontar = false } = {}) {
     const tema = (p.temaPassagem || "todas") === "todas" ? null : p.temaPassagem;
-    const daLista = pegarEscolhidos("passagem");
+    const daLista = (soMontar ? null : pegarEscolhidos("passagem"));
     const escolhidas = daLista || sortearPassagens(p.quantidade, { tema });
     if (!escolhidas.length) {
       avisar(tema ? `Nenhuma passagem no tema ${tema}.` : "Nenhuma passagem na base.", "erro");
@@ -17994,6 +18068,7 @@ form.modal__caixa { justify-items: stretch; }
       }
     }));
 
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} passagem(ns) pronta(s).`, "ok");
@@ -18007,9 +18082,9 @@ form.modal__caixa { justify-items: stretch; }
    * prova o fato (é um versículo de verdade, então histórico e favoritos
    * continuam fazendo sentido) e `tema` leva a categoria.
    */
-  function gerarLoteDeCuriosidades(p) {
+  function gerarLoteDeCuriosidades(p, { soMontar = false } = {}) {
     const categoria = (p.categoriaCuriosidade || "todas") === "todas" ? null : p.categoriaCuriosidade;
-    const daLista = pegarEscolhidos("curiosidade");
+    const daLista = (soMontar ? null : pegarEscolhidos("curiosidade"));
     const escolhidas = daLista || sortearCuriosidades(p.quantidade, { categoria });
     if (!escolhidas.length) {
       avisar("Nenhuma curiosidade nesta categoria.", "erro");
@@ -18043,6 +18118,7 @@ form.modal__caixa { justify-items: stretch; }
         altura: formato.altura
       }
     }));
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} curiosidade(s) pronta(s).`, "ok");
@@ -18075,6 +18151,10 @@ form.modal__caixa { justify-items: stretch; }
       }
     }
 
+    if (p.modo === "semana") {
+      await gerarSemana(p, botao);
+      return;
+    }
     // Cada formato tem roteiro e duração próprios.
     if (p.modo === "pares") {
       await garantirFundos(p, botao);
@@ -18117,7 +18197,7 @@ form.modal__caixa { justify-items: stretch; }
     await garantirFundos(p, botao, escolhidos);
     criarLoteCom(escolhidos);
   }
-  function criarLoteCom(versiculos, extra = {}) {
+  function criarLoteCom(versiculos, extra = {}, { soMontar = false, usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() } } = {}) {
     if (!versiculos?.length) return;
     const p = { ...obter().preferencias, ...extra };
     const formato = FORMATOS.find((f) => f.id === p.formato) || FORMATOS[0];
@@ -18127,7 +18207,6 @@ form.modal__caixa { justify-items: stretch; }
     const fundos = escolhido ? Array.from({ length: versiculos.length }, () => escolhido) : distribuirPorAfinidade(pool, versiculos);
     const musicas = distribuir2(versiculos.length);
     let esticados = 0;
-    const usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
     const itens = versiculos.map((versiculo, i) => {
       const config = { ...p, largura: formato.largura, altura: formato.altura };
       if (p.encerramento === "serie" && versiculos.length > 1) config.episodio = { n: i + 1, total: versiculos.length };
@@ -18154,11 +18233,168 @@ form.modal__caixa { justify-items: stretch; }
         config
       };
     });
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} vídeo(s) prontos para prévia e download.`, "ok");
     if (esticados) avisar(`${esticados} vídeo(s) ganharam alguns segundos para o texto ficar tempo suficiente na tela.`, "info", 6e3);
     irPara("videos");
+  }
+
+  // js/ui/semana.js — v1.17.0: a semana inteira num toque.
+  //
+  // Sete vídeos, um por dia. Alternam o que costuma alcançar gente nova (quiz,
+  // curiosidade, profecia) com o que cria vínculo (versículo, história, oração),
+  // e cada dia da semana tem sempre o mesmo tipo: quem segue aprende a esperar.
+  // Data especial troca o vídeo daquele dia.
+  var DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+  // Do domingo ao sábado.
+  var PLANO_POR_DIA = [
+    { tipo: "Oração da Bíblia", modo: "oracao" },
+    { tipo: "Quiz bíblico", modo: "pergunta", ajustes: { categoriaPerg: "todas" } },
+    { tipo: "Versículo de ânimo", modo: "encorajamento" },
+    { tipo: "Curiosidade bíblica", modo: "curiosidade", ajustes: { categoriaCuriosidade: "naodiz" } },
+    { tipo: "História da Bíblia", modo: "passagem", ajustes: { temaPassagem: "todas" } },
+    { tipo: "Isso está na Bíblia?", modo: "curiosidade", ajustes: { categoriaCuriosidade: "estanabiblia" } },
+    { tipo: "Profecia e cumprimento", modo: "pares", ajustes: { assuntoPar: "todos" } }
+  ];
+  // A curiosidade de quarta muda de assunto a cada semana.
+  var CURIOSIDADES_DE_QUARTA = ["naodiz", "personagens", "milagres", "numeros"];
+  var REFS_CRUZ = "João 19:17-18|Lucas 23:34|Lucas 23:43|João 19:26-27|João 19:30|Lucas 23:46|Isaías 53:5|Romanos 5:8|1 Pedro 2:24|João 15:13";
+  var REFS_PASCOA = "Mateus 28:5-6|Lucas 24:6|João 20:19|João 20:29|Lucas 24:32|Romanos 6:9|1 Coríntios 15:3-4|1 Coríntios 15:20|Apocalipse 1:18";
+  var REFS_MAES = "Provérbios 31:28-29|Provérbios 31:26|Provérbios 31:25|Isaías 66:13|1 Samuel 1:27|Provérbios 23:25";
+  var REFS_PAIS = "Salmos 103:13|Provérbios 20:7|Provérbios 17:6|Lucas 15:20|Provérbios 23:24|Efésios 6:4";
+  /** Domingo de Páscoa (cálculo gregoriano). */
+  function domingoDePascoa(ano) {
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100;
+    const d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+    const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    return new Date(ano, Math.floor(n / 31) - 1, n % 31 + 1);
+  }
+  var somarDias = (data, n) => new Date(data.getFullYear(), data.getMonth(), data.getDate() + n);
+  var diaISO = (data) => `${data.getFullYear()}-${String(data.getMonth() + 1).padStart(2, "0")}-${String(data.getDate()).padStart(2, "0")}`;
+  var rotuloDoDia = (data) => `${DIAS_CURTOS[data.getDay()]} ${String(data.getDate()).padStart(2, "0")}/${String(data.getMonth() + 1).padStart(2, "0")}`;
+  function dataEspecial(data) {
+    const dia = data.getDate();
+    const mes = data.getMonth() + 1;
+    const refsDe = (id) => CATEGORIAS.find((c) => c.id === id).refs;
+    if (mes === 12 && (dia === 24 || dia === 25)) return { tipo: "Natal", tema: "Natal", refs: refsDe("natal") };
+    if (mes === 12 && dia === 31 || mes === 1 && dia === 1) return { tipo: "Ano Novo", tema: "Ano Novo", refs: refsDe("anonovo") };
+    const pascoa = domingoDePascoa(data.getFullYear());
+    if (diaISO(data) === diaISO(somarDias(pascoa, -2))) return { tipo: "Sexta-feira Santa", busca: "Versículo para a Sexta-feira Santa", tema: "Cruz e ressurreição", refs: REFS_CRUZ };
+    if (diaISO(data) === diaISO(pascoa)) return { tipo: "Páscoa", busca: "Versículo de Páscoa", tema: "Cruz e ressurreição", refs: REFS_PASCOA };
+    // Segundo domingo de maio e de agosto.
+    if (data.getDay() === 0 && dia >= 8 && dia <= 14) {
+      if (mes === 5) return { tipo: "Dia das Mães", busca: "Versículo para o Dia das Mães", tema: "Família e casamento", refs: REFS_MAES, gancho: "Um versículo para a sua mãe" };
+      if (mes === 8) return { tipo: "Dia dos Pais", busca: "Versículo para o Dia dos Pais", tema: "Família e casamento", refs: REFS_PAIS, gancho: "Um versículo para o seu pai" };
+    }
+    return null;
+  }
+  function planoDaSemana(inicio) {
+    return Array.from({ length: 7 }, (_, i) => {
+      const data = somarDias(inicio, i);
+      const especial = dataEspecial(data);
+      const base = PLANO_POR_DIA[data.getDay()];
+      const plano = especial ? { ...especial, modo: "versiculo", especial: true } : { ...base };
+      if (!especial && data.getDay() === 3) {
+        const semana = Math.floor(Date.UTC(data.getFullYear(), data.getMonth(), data.getDate()) / 6048e5);
+        plano.ajustes = { categoriaCuriosidade: CURIOSIDADES_DE_QUARTA[semana % CURIOSIDADES_DE_QUARTA.length] };
+      }
+      return { ...plano, data: diaISO(data), rotulo: rotuloDoDia(data) };
+    });
+  }
+  /** Primeiro dia ainda sem vídeo: o seguinte à última semana gerada, ou hoje. */
+  function inicioDaSemana(hoje = /* @__PURE__ */ new Date()) {
+    const { semanaInicio, semanaAte } = obter().preferencias;
+    const deHoje = somarDias(hoje, 0);
+    const ler2 = (iso) => {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+      return m ? new Date(+m[1], m[2] - 1, +m[3]) : null;
+    };
+    const escolhido = ler2(semanaInicio);
+    if (escolhido && escolhido >= deHoje) return escolhido;
+    const ate = ler2(semanaAte);
+    return ate && ate >= deHoje ? somarDias(ate, 1) : deHoje;
+  }
+  function opcoesDeInicio() {
+    const hoje = somarDias(/* @__PURE__ */ new Date(), 0);
+    const inicio = inicioDaSemana();
+    const atual = diaISO(inicio);
+    // Quem gera várias semanas de uma vez passa dos 28 dias da lista.
+    const dias = Math.max(28, Math.round((inicio - hoje) / 864e5) + 7);
+    return Array.from({ length: dias }, (_, i) => {
+      const data = somarDias(hoje, i);
+      const iso = diaISO(data);
+      return `<option value="${iso}" ${iso === atual ? "selected" : ""}>${i === 0 ? "Hoje, " : i === 1 ? "Amanhã, " : ""}${rotuloDoDia(data)}</option>`;
+    }).join("");
+  }
+  var planoHTML = () => planoDaSemana(inicioDaSemana()).map((dia) => `<li><span>${dia.rotulo}</span>${dia.especial ? `<em>${dia.tipo}</em>` : dia.tipo}</li>`).join("");
+  function atualizarPlano() {
+    const lista = document.getElementById("plano-semana");
+    if (lista) lista.innerHTML = planoHTML();
+    const campo = document.getElementById("campo-semana");
+    if (campo) campo.innerHTML = opcoesDeInicio();
+  }
+  /** Um vídeo do tipo pedido, sem mexer no lote da tela nem nas listas marcadas. */
+  async function itemDoDia(dia, p, usadas) {
+    const q = { ...p, ...dia.ajustes || {}, modo: dia.modo, quantidade: 1, categorias: [] };
+    // `usadas`: aberturas e perguntas finais já escolhidas para os outros dias.
+    const montar = { soMontar: true, usadas };
+    if (dia.refs) {
+      const doc = await carregar2();
+      const pool = dia.refs.split("|").map((ref) => versiculoDaReferencia(doc, ref)).filter(Boolean).map(({ partes, ...v }) => ({ ...v, tema: dia.tema, ...dia.busca ? { busca: dia.busca } : {} }));
+      const extra = { modo: "versiculo", rotuloLote: dia.tipo, ...dia.gancho ? { gancho: true, textoGancho: dia.gancho } : {} };
+      return criarLoteCom(sortearInteligente(pool, 1), extra, montar);
+    }
+    if (dia.modo === "pergunta") return gerarLoteDePerguntas(q, montar);
+    if (dia.modo === "curiosidade") return gerarLoteDeCuriosidades(q, montar);
+    if (dia.modo === "pares") return gerarLoteDePares(q, montar);
+    if (dia.modo === "passagem") return gerarLoteDePassagens(q, montar);
+    return gerarLoteCriativo(q, null, montar);
+  }
+  async function gerarSemana(p, botao) {
+    const rotuloBotao = botao?.innerHTML;
+    try {
+      await garantirFundos({ ...p, quantidade: 6, tema: null, categorias: [] }, botao);
+      if (botao) {
+        botao.disabled = true;
+        botao.innerHTML = "<span>Montando a semana…</span>";
+      }
+      const plano = planoDaSemana(inicioDaSemana());
+      const itens = [];
+      const usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
+      for (const dia of plano) {
+        const item = (await itemDoDia(dia, p, usadas))?.[0];
+        if (item) itens.push({ ...item, dia: { data: dia.data, rotulo: dia.rotulo, tipo: dia.tipo, n: itens.length + 1 } });
+      }
+      if (!itens.length) return avisar("Não consegui montar a semana.", "erro");
+      // Montados um a um, todos pegariam a primeira paisagem e a primeira
+      // música: aqui elas são distribuídas pela semana inteira.
+      const pool = obterFundos();
+      const escolhido = fundoEscolhido();
+      const fundos = escolhido ? itens.map(() => escolhido) : distribuirPorAfinidade(pool, itens.map((i) => i.versiculo));
+      const musicas = distribuir2(itens.length);
+      const semana = `Semana de ${itens[0].dia.rotulo} a ${itens[itens.length - 1].dia.rotulo}`;
+      const prontos = itens.map(({ fundos: _, ...item }, i) => {
+        const segunda = !escolhido && item.config.transicao && formatoDoItem(item) === "versiculo" ? segundaCena(pool, fundos[i], i) : null;
+        return { ...item, fundo: fundos[i], ...segunda ? { fundos: [fundos[i], segunda] } : {}, musica: musicas[i], config: { ...item.config, rotuloLote: semana } };
+      });
+      definirLote(prontos);
+      registrarLote(prontos);
+      atualizarPreferencias({ semanaAte: plano[plano.length - 1].data, semanaInicio: null });
+      atualizarPlano();
+      avisar(prontos.length === 7 ? "Semana pronta: 7 vídeos, um por dia." : `Saíram ${prontos.length} dos 7 vídeos: faltou texto para os outros dias.`, prontos.length === 7 ? "ok" : "aviso", 6e3);
+      irPara("videos");
+    } catch (e) {
+      avisar(`Não deu para montar a semana: ${e.message}`, "erro", 8e3);
+    } finally {
+      if (botao) {
+        botao.disabled = false;
+        botao.innerHTML = rotuloBotao;
+      }
+    }
   }
 
   // js/ui/dashboard.js
@@ -18188,6 +18424,9 @@ form.modal__caixa { justify-items: stretch; }
         <button type="button" class="botao botao--principal" id="painel-criar-dia">
           ${icone("raio", { tamanho: 18 })}<span>Criar lote com este tema</span>
         </button>
+        <button type="button" class="botao botao--fantasma" id="painel-semana">
+          ${icone("raio", { tamanho: 16 })}<span>Semana pronta (7 vídeos)</span>
+        </button>
         <button type="button" class="botao botao--fantasma" id="painel-um-video">
           Criar só este versículo
         </button>
@@ -18216,7 +18455,7 @@ form.modal__caixa { justify-items: stretch; }
           <ul class="ranking">
             ${ranking.map((r) => `
               <li class="ranking__item">
-                <span class="ranking__nome">${r.tema}</span>
+                <span class="ranking__nome">${temaDoRegistro(r)}</span>
                 <span class="ranking__barra"><i style="width:${Math.round(r.total / maiorTotal * 100)}%"></i></span>
                 <span class="ranking__valor">${r.total}</span>
               </li>`).join("")}
@@ -18234,7 +18473,7 @@ form.modal__caixa { justify-items: stretch; }
             ${historico.slice(0, 6).map((h) => `
               <li>
                 <span class="lista-simples__ref">${h.referencia}</span>
-                <span class="lista-simples__tema">${h.tema}</span>
+                <span class="lista-simples__tema">${temaDoRegistro(h)}</span>
                 <span class="lista-simples__data">${dataCurta(h.criadoEm)}</span>
               </li>`).join("")}
           </ul>` : `<p class="cartao__vazio">Nada por aqui ainda.</p>`}
@@ -18244,6 +18483,12 @@ form.modal__caixa { justify-items: stretch; }
     raiz.querySelector("#painel-criar-dia")?.addEventListener("click", () => {
       if (!dia) return;
       atualizarPreferencias({ tema: dia.tema });
+      irPara("estudio");
+    });
+    raiz.querySelector("#painel-semana")?.addEventListener("click", () => {
+      // Abre no Estúdio com o plano à mostra: dá para mudar o dia antes de gerar.
+      atualizarPreferencias({ modo: "semana" });
+      montarEstudio();
       irPara("estudio");
     });
     raiz.querySelector("#painel-um-video")?.addEventListener("click", () => {
@@ -21028,13 +21273,16 @@ If you want to offset all timestamps of a track such that the first one is zero,
     const nomes2 = ["entrada.webm", "saida.mp4", ...plano?.arquivos.map((a) => a.nome) || []];
     await Promise.allSettled(nomes2.map((n) => ffmpeg.deleteFile(n)));
   }
-  function nomeArquivo(versiculo, extensao) {
+  function nomeArquivo(versiculo, extensao, doDia = null) {
     // Campo ausente não pode derrubar o download: vídeos de par não têm tema,
     // e qualquer origem nova traria o mesmo risco.
     const limpo = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     // Na série, o número do dia vem antes da referência: os arquivos ficam em ordem.
     const dia = versiculo?.serie ? `dia-${String(versiculo.serie.n).padStart(2, "0")}` : "";
-    const partes = ["semear", limpo(versiculo?.tema), dia, limpo(versiculo?.referencia)].filter(Boolean);
+    // Na Semana pronta, a data abre o nome: na galeria e no computador os
+    // arquivos ficam na ordem de postar.
+    const data = doDia ? `${doDia.data}-${limpo(doDia.tipo)}` : limpo(versiculo?.tema);
+    const partes = ["semear", data, dia, limpo(versiculo?.referencia)].filter(Boolean);
     return `${partes.join("-") || "semear-video"}.${extensao}`;
   }
   function baixar(blob, nome) {
@@ -21084,6 +21332,13 @@ If you want to offset all timestamps of a track such that the first one is zero,
     "Qual parte desse versículo mais falou com você?",
     "Marca alguém que precisa ler isso hoje.",
     "Comenta de qual cidade você está lendo."
+  ];
+  // Profecia e cumprimento é estudo: "eu recebo" não combina com trinta moedas.
+  var CHAMADAS_PARES = [
+    "Você já conhecia essa ligação? Comenta aqui.",
+    "Qual outra profecia você quer ver por aqui?",
+    "Salva para ler os dois textos na sua Bíblia.",
+    "Manda para quem gosta de estudar a Bíblia."
   ];
   var sortear2 = (lista) => lista[Math.floor(Math.random() * lista.length)];
   /**
@@ -21323,7 +21578,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
         "",
         // Série diária: convida a ler o capítulo e a voltar amanhã.
         ...versiculo.serie ? [conviteDaSerie(versiculo.serie), ""] : [],
-        sortear2(CHAMADAS)
+        sortear2(opcoes.formato === "pares" ? CHAMADAS_PARES : CHAMADAS)
       ].join("\n");
     // v1.12: com encerramento ligado, a legenda termina com a MESMA chamada do vídeo.
     if (opcoes.pergunta && opcoes.formato !== "pergunta") corpo = corpo.replace(/[^\n]*$/, `${opcoes.pergunta} 👇`);
@@ -21386,7 +21641,8 @@ ${tags.join(" ")}`
     if (formato === "leitura") return `${nome} | Leitura bíblica`;
     if (formato === "passagem") return `${nome} | História bíblica`;
     if (formato === "pares") return `Profecia e cumprimento: ${nome}`;
-    return `${tituloDoTema(v.tema)}: ${v.referencia}`;
+    // Data especial da Semana pronta tem a própria busca ("Dia das Mães").
+    return `${v.busca || tituloDoTema(v.tema)}: ${v.referencia}`;
   }
   var NICHO_YOUTUBE = {
     versiculo: "#versiculododia",
@@ -21451,7 +21707,7 @@ ${tags.join(" ")}`
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS_PASSAGEM)];
     } else if (formato === "pares") {
       titulo = tituloDeBusca(v, formato);
-      corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS)];
+      corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS_PARES)];
     } else {
       titulo = tituloDeBusca(v, formato);
       corpo = [opcoes.gancho || sortear2(ABERTURAS), "", ...citacao, "", ...v.serie ? [conviteDaSerie(v.serie), ""] : [], sortear2(CHAMADAS)];
@@ -21523,6 +21779,7 @@ ${tags.join(" ")}`
       </div>
       <div class="barra-lote__acoes">
         <button type="button" class="botao botao--fantasma" id="botao-regerar">Gerar outro lote</button>
+        <button type="button" class="botao botao--fantasma" id="botao-legendas">Legendas</button>
         <button type="button" class="botao botao--principal" id="botao-baixar-todos">
           ${icone("baixar", { tamanho: 18 })}<span>Baixar todos</span>
         </button>
@@ -21530,6 +21787,7 @@ ${tags.join(" ")}`
     </div>
     <div class="grade-cards">${itens.map(cardHTML).join("")}</div>`;
     raiz.querySelector("#botao-regerar").addEventListener("click", () => irPara("estudio"));
+    raiz.querySelector("#botao-legendas").addEventListener("click", () => abrirLegendas(itens));
     raiz.querySelector("#botao-baixar-todos").addEventListener("click", () => baixarTodos(itens));
     itens.forEach((item) => {
       desenharMiniatura(item);
@@ -21550,6 +21808,7 @@ ${tags.join(" ")}`
     </div>
 
     <div class="card__corpo">
+      ${item.dia ? `<p class="card__dia">${item.dia.rotulo} · ${item.dia.tipo}</p>` : ""}
       <p class="card__texto">${item.passagem?.titulo || item.curiosidade?.titulo || v.texto}</p>
       <p class="card__ref">${v.referencia}</p>
       ${globalThis.SemearAuditoria?.seloHTML(item) || ""}
@@ -21686,7 +21945,7 @@ ${tags.join(" ")}`
         );
       }
       barra.style.width = "100%";
-      const nome = nomeArquivo(item.versiculo, final.extensao);
+      const nome = nomeArquivo(item.versiculo, final.extensao, item.dia);
       if (!final.blob || final.blob.size === 0) {
         throw new Error("O arquivo saiu vazio (0 byte). A gravação não produziu dados.");
       }
@@ -21755,7 +22014,7 @@ FFmpeg: ${ffmpegMotivoFalha}` : "");
     const botao = document.getElementById("botao-baixar-todos");
     const rotulo = botao.innerHTML;
     botao.disabled = true;
-    const segundos = itens.length * (Number(itens[0].config.duracao) || 15);
+    const segundos = itens.reduce((soma, i) => soma + (Number(i.config.duracao) || 15), 0);
     avisar(`Gravando ${itens.length} vídeos — cerca de ${Math.ceil(segundos / 60)} min. Mantenha a aba aberta.`, "info", 6e3);
     // Uma trava só para o lote inteiro: entre um vídeo e outro a tela não
     // pode ter chance de apagar.
@@ -21861,11 +22120,11 @@ ${linhas.join("\n")}`;
       : item.curiosidade ? "curiosidade"
       : "versiculo";
   }
-  function abrirLegenda(item) {
+  function opcoesDaLegenda(item) {
     // O formato muda as hashtags: um quiz pede termos diferentes de um
     // versículo avulso, e a categoria da pergunta guia a de intenção.
     const formato = formatoDoItem(item);
-    const opcoesLegenda = {
+    return {
       pergunta: perguntaDaLegenda(item),
       formato,
       gancho: formato === "versiculo" && item.config?.gancho ? item.versiculo.serie?.gancho || ganchoProprio(item.versiculo) : null,
@@ -21874,6 +22133,98 @@ ${linhas.join("\n")}`;
       categoria: item.pergunta?.categoria || item.curiosidade?.categoria,
       continente: item.lugar?.continente
     };
+  }
+  /** Textos de todos os vídeos do lote, na ordem dos cartões. */
+  function legendasDoLote(itens) {
+    return itens.map((item, i) => {
+      const opcoes = opcoesDaLegenda(item);
+      const yt = legendaYouTube(item.versiculo, opcoes);
+      const nome = item.dia ? `${item.dia.rotulo} · ${item.dia.tipo}` : `Vídeo ${i + 1}`;
+      return {
+        // A referência é o que casa a legenda com o nome do arquivo baixado.
+        nome: `${nome} · ${item.versiculo.referencia}`,
+        tiktok: legenda(item.versiculo, opcoes).texto,
+        titulo: yt.titulo,
+        descricao: yt.descricao
+      };
+    });
+  }
+  function textoDasLegendas(lista, rede) {
+    return lista.map((l) => `▶ ${l.nome.toUpperCase()}
+
+${rede === "youtube" ? `Título:
+${l.titulo}
+
+Descrição:
+${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n");
+  }
+  function abrirLegendas(itens) {
+    // Sorteadas uma vez só: o que está na tela é o que vai ser copiado.
+    const lista = legendasDoLote(itens);
+    const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+    let rede = ler("legenda-rede", "tiktok") === "youtube" ? "youtube" : "tiktok";
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="modal__fundo" data-fechar></div>
+    <div class="modal__caixa modal__caixa--texto modal__caixa--legendas" role="dialog" aria-modal="true" aria-label="Legendas do lote">
+      <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">${icone("fechar")}</button>
+      <h3 class="modal__titulo">Legendas · ${lista.length} vídeo${lista.length > 1 ? "s" : ""}</h3>
+      <div class="chips legenda-redes" role="group" aria-label="Rede">
+        <button type="button" class="chip" data-rede="tiktok">TikTok e Reels</button>
+        <button type="button" class="chip" data-rede="youtube">YouTube</button>
+      </div>
+      <button type="button" class="botao botao--principal botao--bloco" data-copiar="todas">Copiar todas</button>
+      <div class="legendas-lote"></div>
+    </div>`;
+    document.body.appendChild(modal);
+    document.body.classList.add("sem-rolagem");
+    const mostrar = () => {
+      modal.querySelectorAll("[data-rede]").forEach((b) => {
+        const ativo = b.dataset.rede === rede;
+        b.classList.toggle("chip--ativo", ativo);
+        b.setAttribute("aria-pressed", ativo ? "true" : "false");
+      });
+      modal.querySelector(".legendas-lote").innerHTML = lista.map((l, i) => `
+        <section class="legendas-lote__item">
+          <h4>${esc(l.nome)}</h4>
+          ${rede === "youtube" ? `
+          <pre class="legenda-texto legenda-texto--titulo">${esc(l.titulo)}</pre>
+          <pre class="legenda-texto">${esc(l.descricao)}</pre>
+          <div class="modal__acoes">
+            <button type="button" class="botao botao--fantasma botao--pequeno" data-copiar="titulo" data-i="${i}">Copiar título</button>
+            <button type="button" class="botao botao--fantasma botao--pequeno" data-copiar="descricao" data-i="${i}">Copiar descrição</button>
+          </div>` : `
+          <pre class="legenda-texto">${esc(l.tiktok)}</pre>
+          <div class="modal__acoes">
+            <button type="button" class="botao botao--fantasma botao--pequeno" data-copiar="tiktok" data-i="${i}">Copiar esta</button>
+          </div>`}
+        </section>`).join("");
+    };
+    mostrar();
+    modal.addEventListener("click", async (e) => {
+      if (e.target.closest("[data-fechar]")) {
+        modal.remove();
+        document.body.classList.remove("sem-rolagem");
+        return;
+      }
+      const chipRede = e.target.closest("[data-rede]");
+      if (chipRede) {
+        rede = chipRede.dataset.rede;
+        gravar("legenda-rede", rede);
+        mostrar();
+        modal.querySelector(".legendas-lote").scrollTop = 0;
+        return;
+      }
+      const botao = e.target.closest("[data-copiar]");
+      if (!botao) return;
+      const todas = botao.dataset.copiar === "todas";
+      const deuCerto = await copiar(todas ? textoDasLegendas(lista, rede) : lista[botao.dataset.i][botao.dataset.copiar]);
+      avisar(deuCerto ? todas ? `${lista.length} legenda(s) copiada(s), na ordem dos vídeos.` : "Copiado." : "Não consegui copiar — selecione o texto na tela.", deuCerto ? "ok" : "aviso");
+    });
+  }
+  function abrirLegenda(item) {
+    const opcoesLegenda = opcoesDaLegenda(item);
     const { legenda: legenda2, hashtags: hashtags2, texto } = legenda(item.versiculo, opcoesLegenda);
     // v1.7.0: o mesmo vídeo vai para o YouTube, que pede título e descrição.
     const yt = legendaYouTube(item.versiculo, opcoesLegenda);
@@ -22498,7 +22849,7 @@ ${linhas.join("\n")}`;
             <p class="linha-versiculo__texto">${titulo ? escapar2(titulo) : h.texto}</p>
             <p class="linha-versiculo__meta">
               <strong>${h.referencia}</strong> · ${formatoDoRegistro(h)} · ${temaDoRegistro(h)} ·
-              ${h.config?.duracao ?? "—"}s · ${dataCurta2(h.criadoEm)}
+              ${h.config?.duracao ?? "—"}s · ${h.para ? `para ${h.para}` : dataCurta2(h.criadoEm)}
             </p>
             ${linhaDoResultado(h.resultado)}
           </div>
@@ -23313,6 +23664,7 @@ ${linhas.join("\n")}`;
       on(EVENTOS.rotaAlterada, (rota) => {
         if (rota === "estudio") {
           retomarPrevia();
+          atualizarPlano();
           Object.keys(marcacoes).forEach((modo) => atualizarEscolha(modo));
           const btn = document.getElementById("botao-gerar");
           if (btn && !btn.disabled) btn.innerHTML = rotuloGerar(obter().preferencias.modo);
