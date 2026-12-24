@@ -1007,6 +1007,28 @@ canvas { display: block; }
 .campo--dobra:not([open]) > summary h3::after { content: " ▸"; }
 .chips--categorias { max-height: 196px; overflow-y: auto; padding-bottom: 2px; }
 .chip--limpar { opacity: .7; }
+
+/* v1.16.0 — escolher da lista, anotar resultado */
+.escolha > summary h3 { display: inline; font-size: var(--t-sm); font-weight: 600; }
+.escolha__conta { margin-left: 8px; font-size: var(--t-xs); color: var(--ouro-suave); }
+.escolha__corpo { display: grid; gap: 8px; margin-top: 10px; }
+.escolha__lista { display: grid; gap: 2px; max-height: 296px; overflow-y: auto; }
+.escolha__item { align-items: flex-start; padding: 9px 4px; border-bottom: 1px solid rgba(255, 255, 255, .05); }
+.escolha__item input { margin-top: 2px !important; }
+.escolha__item small { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--neutro); }
+.resultados { display: grid; gap: 14px; margin-bottom: 18px; }
+.resultados h4 { margin: 0 0 6px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--neutro); }
+.resultados table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+.resultados th { font-size: var(--t-xs); font-weight: 500; color: var(--neutro); text-align: right; padding: 0 0 5px 8px; }
+.resultados td { padding: 7px 0 7px 8px; border-top: 1px solid rgba(255, 255, 255, .06); text-align: right; white-space: nowrap; }
+.resultados th:first-child, .resultados td:first-child { text-align: left; padding-left: 0; white-space: normal; }
+.resultados td small { color: var(--neutro); }
+.linha-versiculo__resultado { margin-top: 5px; font-size: var(--t-xs); color: var(--ok); }
+.form-resultado { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-resultado label { display: grid; gap: 5px; font-size: var(--t-xs); color: var(--neutro); }
+.form-resultado .entrada { min-width: 0; width: 100%; font-size: 16px; color: var(--vellum); }
+.form-resultado__larga { grid-column: 1 / -1; }
+form.modal__caixa { justify-items: stretch; }
 .campo .opcao input { width: 17px; height: 17px; flex: 0 0 17px; padding: 0; margin: 0; }
 .opcao span { flex: 1; }
 .chip--ativo:hover { background: rgba(231, 184, 75, .12); border-color: rgba(231, 184, 75, .55); color: var(--ouro-suave); }
@@ -10975,7 +10997,9 @@ canvas { display: block; }
       texto: function (ref) {
         var m = /^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/.exec(String(ref || "").trim());
         if (!m) return null;
-        var caps = livros[m[1]], cap = +m[2], v1 = +m[3], v2 = m[4] ? +m[4] : v1;
+        // Nesta edição o livro se chama "Lamentações de Jeremias": com o nome
+        // curto, a auditoria acusava "referência inexistente" a cada lote.
+        var caps = livros[m[1]] || livros[m[1] + " de Jeremias"], cap = +m[2], v1 = +m[3], v2 = m[4] ? +m[4] : v1;
         if (!caps || cap < 1 || cap > caps.length || v1 < 1 || v2 < v1 || v2 > caps[cap - 1].length) return null;
         return caps[cap - 1].slice(v1 - 1, v2).map(function (t) { return t.trim(); }).join(" ");
       },
@@ -11310,7 +11334,7 @@ canvas { display: block; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.15.0",
+    versao: "1.16.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -11344,9 +11368,22 @@ canvas { display: block; }
   ];
   var POSICOES = [
     { id: "superior", rotulo: "Superior", ancora: 0.28 },
-    { id: "centro", rotulo: "Centro", ancora: 0.5 },
+    { id: "centro", rotulo: "Centro", ancora: 0.46 },
     { id: "inferior", rotulo: "Inferior", ancora: 0.72 }
   ];
+  // v1.16.0 — o que TikTok, Reels e Shorts desenham POR CIMA do vídeo: as abas
+  // no alto, a coluna de curtir/comentar à direita (da metade para baixo) e a
+  // legenda embaixo. Medidas em fração do quadro 9:16, com base na área segura
+  // publicada pelo TikTok; a coluna conta também o corte lateral que o celular
+  // comprido faz. Texto de TODOS os formatos precisa ficar dentro disto.
+  var AREA = {
+    topo: 0.125,    // abaixo das abas "Seguindo / Para você"
+    botoes: 0.4375, // daqui para baixo existe a coluna de botões
+    base: 0.78,     // acima do nome e da legenda
+    larga: 0.78,    // largura do texto que fica todo acima dos botões
+    estreita: 0.64, // largura do texto que desce ao lado deles
+    selo: 0.145     // altura dos selos e rótulos do alto
+  };
   var CORES_TEXTO = [
     "#FFFFFF",
     "#F2ECE1",
@@ -11407,7 +11444,8 @@ canvas { display: block; }
     volumeMusica: 0.18,
     qualidade: "auto",
     modo: "versiculo",
-    gancho: false,
+    // v1.16.0 — gancho, pergunta final e duração pelo texto já vêm ligados.
+    gancho: true,
     revelarEmPartes: false,
     assuntoPar: "todos",
     categoriaPerg: "todas",
@@ -11425,10 +11463,12 @@ canvas { display: block; }
     transicao: false,
     ritmo: "normal",
     destaque: true,
-    duracaoAuto: false,
+    duracaoAuto: true,
     estiloAbertura: "situacao",
-    encerramento: "nenhum",
-    narracao: false
+    encerramento: "pergunta",
+    narracao: false,
+    // Versão dos padrões já aplicada neste aparelho (ver atualizarPadroes).
+    padroes: 2
   };
 
   // js/core/portao.js
@@ -11535,9 +11575,24 @@ canvas { display: block; }
   };
 
   // js/core/state.js
+  // v1.16.0 — quem já usava o app tem as preferências salvas com o gancho e a
+  // pergunta final desligados, e um padrão novo não chegaria até elas. A troca
+  // acontece UMA vez por aparelho; depois vale o que estiver marcado no Estúdio.
+  function atualizarPadroes(salvas) {
+    if (!salvas || (salvas.padroes || 1) >= 2) return salvas || {};
+    const novas = { ...salvas, gancho: true, duracaoAuto: true, padroes: 2 };
+    if (!novas.encerramento || novas.encerramento === "nenhum") novas.encerramento = "pergunta";
+    gravar(CHAVES.preferencias, novas);
+    return novas;
+  }
+  // Cada registro do histórico ganha um identificador próprio: o `id` é o do
+  // versículo e se repete quando ele é criado de novo.
+  function comIdentificador(historico) {
+    return (Array.isArray(historico) ? historico : []).map((h, i) => h.uid ? h : { ...h, uid: `${h.id}-${h.criadoEm || ""}-${i}` });
+  }
   var estado = {
-    preferencias: { ...PREFERENCIAS_PADRAO, ...ler(CHAVES.preferencias) || {} },
-    historico: ler(CHAVES.historico, []),
+    preferencias: { ...PREFERENCIAS_PADRAO, ...atualizarPadroes(ler(CHAVES.preferencias)) },
+    historico: comIdentificador(ler(CHAVES.historico, [])),
     // [{id, referencia, texto, tema, criadoEm, config}]
     favoritos: ler(CHAVES.favoritos, []),
     // [{id, referencia, texto, tema, salvoEm}]
@@ -11564,14 +11619,19 @@ canvas { display: block; }
   function registrarLote(itens) {
     const agora = (/* @__PURE__ */ new Date()).toISOString();
     const registros = itens.map((item) => ({
+      uid: item.id,
       id: item.versiculo.id,
       referencia: item.versiculo.referencia,
       texto: item.versiculo.texto,
       tema: item.versiculo.tema,
+      titulo: item.versiculo.titulo || null,
+      // v1.16.0 — para saber depois o que funcionou: formato e abertura.
+      formato: rotuloDoFormato(item),
+      gancho: aberturaDoItem(item),
       criadoEm: agora,
       config: { ...item.config }
     }));
-    estado.historico = [...registros, ...estado.historico].slice(0, 300);
+    estado.historico = limitarHistorico([...registros, ...estado.historico]);
     estado.contadores.videosCriados += itens.length;
     estado.contadores.lotes += 1;
     itens.forEach(({ versiculo }) => {
@@ -11588,8 +11648,22 @@ canvas { display: block; }
     gravar(CHAVES.contadores, estado.contadores);
     emit(EVENTOS.estadoAtualizado, estado);
   }
+  /** Guarda os 300 mais novos — e todos os que têm resultado anotado. */
+  function limitarHistorico(lista) {
+    return lista.filter((h, i) => i < 300 || h.resultado);
+  }
+  function anotarResultado(uid, resultado) {
+    const registro = estado.historico.find((h) => h.uid === uid);
+    if (!registro) return false;
+    if (resultado) registro.resultado = resultado;
+    else delete registro.resultado;
+    const salvou = gravar(CHAVES.historico, estado.historico);
+    emit(EVENTOS.historicoAtualizado, estado.historico);
+    return salvou;
+  }
   function limparHistorico() {
-    estado.historico = [];
+    // Os vídeos com resultado ficam: é o que ensina o que publicar.
+    estado.historico = estado.historico.filter((h) => h.resultado);
     gravar(CHAVES.historico, estado.historico);
     emit(EVENTOS.historicoAtualizado, estado.historico);
     emit(EVENTOS.estadoAtualizado, estado);
@@ -11921,10 +11995,11 @@ canvas { display: block; }
     // feed. Com fade a partir do preto, a capa de todo vídeo era o instante
     // mais escuro dele — miniaturas quase pretas, que ninguém toca.
     //
-    // A entrada agora parte de 55% de opacidade em vez de zero: ainda há uma
-    // aparição suave, mas a capa já nasce legível.
+    // A entrada parte de 88% de opacidade (v1.16.0; eram 55%, e somados ao fade
+    // do próprio texto a capa ainda saía apagada): há uma aparição suave, mas o
+    // primeiro quadro já se lê.
     const bruta = limitar(tempo / ANIMACAO.fadeIn);
-    const entrada = 0.55 + 0.45 * easeOutCubic(bruta);
+    const entrada = 0.88 + 0.12 * easeOutCubic(bruta);
     const saida = limitar((duracao - tempo) / ANIMACAO.fadeOut);
     return Math.min(1, entrada) * easeOutCubic(saida);
   }
@@ -11962,11 +12037,12 @@ canvas { display: block; }
     return { opacidade: bruta * saida, deslocamentoY: (1 - entrada) * 0.022 };
   }
 
-  function animacaoLinha(tempo, duracao, indice2) {
+  function animacaoLinha(tempo, duracao, indice2, piso = 0) {
     // Atraso menor por linha: com o anterior, a capa pegava o versículo
     // ainda invisível e a miniatura saía sem texto nenhum.
+    // `piso`: opacidade no primeiro quadro, quando o versículo abre o vídeo.
     const atraso = ANIMACAO.fadeIn * 0.12 + indice2 * (ANIMACAO.atrasoPorLinha * 0.6);
-    const entrada = easeOutQuint(limitar((tempo - atraso) / 0.85));
+    const entrada = Math.max(piso, easeOutQuint(limitar((tempo - atraso) / 0.85)));
     const saida = easeOutCubic(limitar((duracao - tempo) / ANIMACAO.fadeOut));
     return {
       opacidade: entrada * saida,
@@ -12372,7 +12448,7 @@ canvas { display: block; }
       }
       return Boolean(this._foto);
     }
-    /** Frase grande centralizada (abertura e encerramento), até três linhas. */
+    /** Frase grande centralizada (abertura e encerramento), até quatro linhas. */
     _desenharFrase(texto, tempo, dur, { tamanho: fator = 0.085, filete = false, piso = 0 } = {}) {
       if (!texto) return;
       const { ctx, canvas } = this;
@@ -12384,18 +12460,22 @@ canvas { display: block; }
       ctx.globalAlpha = Math.min(entrada, saida);
       let tamanho = L * fator;
       let linhas = [texto];
-      for (let k = 0; k < 6; k++) {
+      const limite = L * AREA.estreita;
+      // Texto com quebra própria ("\n"): encolhe até cada parte caber numa linha.
+      const partes = String(texto).split("\n");
+      const teto = (k) => partes.length > 1 ? partes.length : k < 2 ? 3 : 4;
+      for (let k = 0; k < 9; k++) {
         ctx.font = `600 ${tamanho}px Fraunces, Georgia, serif`;
-        linhas = this._quebrarLinhas(texto, L * 0.84);
-        if (linhas.length <= 3) break;
-        tamanho *= 0.9;
+        linhas = partes.flatMap((parte) => this._quebrarLinhas(parte, limite));
+        if (linhas.length <= teto(k) && linhas.every((l) => ctx.measureText(l).width <= limite)) break;
+        tamanho *= 0.94;
       }
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillStyle = this.config.corTexto || "#FFFFFF";
       ctx.shadowColor = "rgba(0,0,0,0.85)";
       ctx.shadowBlur = tamanho * 0.42;
-      const y0 = A * 0.47;
+      const y0 = A * 0.45;
       linhas.forEach((l, i) => ctx.fillText(l, L / 2, y0 + (i - (linhas.length - 1) / 2) * tamanho * 1.26));
       if (filete) {
         ctx.shadowBlur = 0;
@@ -12409,7 +12489,7 @@ canvas { display: block; }
       }
       ctx.restore();
     }
-    /** Selo "PARTE n DE N" no topo, nos lotes em série. */
+    /** Selo "PARTE n DE N" (ou "DIA n DE 31") no topo, nos lotes em série. */
     _desenharEpisodio() {
       const ep = this.principal && this.config?.encerramento === "serie" && this.config?.episodio;
       if (!ep) return;
@@ -12423,7 +12503,7 @@ canvas { display: block; }
       ctx.textBaseline = "alphabetic";
       ctx.shadowColor = "rgba(0,0,0,0.7)";
       ctx.shadowBlur = tamanho * 0.5;
-      this._textoEspacado(`PARTE ${ep.n} DE ${ep.total}`, L / 2, canvas.height * 0.085, tamanho * 0.22);
+      this._textoEspacado(`${ep.rotulo || "PARTE"} ${ep.n} DE ${ep.total}`, L / 2, canvas.height * AREA.selo, tamanho * 0.22);
       ctx.restore();
     }
     _destaques() {
@@ -12445,8 +12525,8 @@ canvas { display: block; }
     /** A frase de abertura, grande e centralizada. */
     _desenharGanchoAbertura(tempo, duracaoGancho, L, A) {
       // v1.9.0: estilos de abertura (situação, pergunta, reflexão, promessa)
-      // com até três linhas. Parte de 60%: o primeiro quadro é a capa.
-      this._desenharFrase(textoDaAbertura(this.config, this.versiculo), tempo, duracaoGancho, { tamanho: 0.085, piso: 0.6 });
+      // com até quatro linhas. Já nasce legível: o primeiro quadro é a capa.
+      this._desenharFrase(textoDaAbertura(this.config, this.versiculo), tempo, duracaoGancho, { tamanho: 0.085, piso: 0.95 });
     }
     _desenharGanchoAntigo(tempo, duracaoGancho, L, A) {
       const { ctx } = this;
@@ -12572,10 +12652,8 @@ canvas { display: block; }
       const fonte = FONTES.find((f) => f.id === this.config.fonte) || FONTES[0];
       const posicao = POSICOES.find((p) => p.id === this.config.posicao) || POSICOES[1];
       const cor = this.config.corTexto || "#FFFFFF";
-      const layout = this._layoutTexto(fonte, L, A);
-      const alturaBloco = layout.linhas.length * layout.alturaLinha + layout.espacoRef + layout.tamanhoRef;
-      let topo = A * posicao.ancora - alturaBloco / 2;
-      topo = Math.max(A * 0.1, Math.min(topo, A - alturaBloco - A * 0.12));
+      const layout = this._layoutTexto(fonte, L, A, posicao.ancora);
+      const topo = this._topoDoBloco(layout, A, posicao.ancora);
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
 
@@ -12600,6 +12678,8 @@ canvas { display: block; }
       const ritmo = this.config?.ritmo;
       const atrasos = ritmo === "calmo" && !partir ? atrasosDeLeitura(layout.linhas, duracao) : null;
 
+      // Sem gancho, é o próprio versículo que faz a capa do vídeo.
+      const abre = this.principal && !this.config?.gancho;
       layout.linhas.forEach((linha2, i) => {
         const { opacidade, deslocamentoY } = partir
           ? animacaoComAtraso(
@@ -12611,13 +12691,13 @@ canvas { display: block; }
               : instanteDaRevelacao(duracao) + (i - corte) * 0.08,
             // Só a primeira parte tem piso: a segunda precisa entrar do zero,
             // senão apareceria junto e não haveria revelação nenhuma.
-            i < corte ? 0.62 : 0,
+            i < corte ? (abre ? 0.85 : this.principal ? 0.62 : 0) : 0,
           )
           : atrasos
             ? animacaoComAtraso(tempo, duracao, atrasos[i], i === 0 ? 0.62 : 0)
             : ritmo === "dinamico"
               ? animacaoComAtraso(tempo, duracao, i * 0.04, i === 0 ? 0.62 : 0)
-              : animacaoLinha(tempo, duracao, i);
+              : animacaoLinha(tempo, duracao, i, abre ? 0.85 : 0);
         if (opacidade <= 1e-3) return;
         const pronta = cacheLinhas[i];
         if (!pronta) return;
@@ -12710,38 +12790,56 @@ canvas { display: block; }
      * Versículos longos recebem corpo menor para caber sem estourar a tela —
      * o cálculo é feito em fração da largura, então vale para prévia e 1080p.
      */
-    _layoutTexto(fonte, L, A) {
+    /** Onde o texto pode começar: mais baixo quando há selo ou rótulo no alto. */
+    _inicioLivre() {
+      if (this.topoMinimo) return this.topoMinimo;
+      return this.principal && this.config?.encerramento === "serie" && this.config?.episodio ? 0.18 : AREA.topo;
+    }
+    _topoDoBloco(layout, A, ancora) {
+      const altura = layout.linhas.length * layout.alturaLinha + layout.espacoRef + layout.tamanhoRef;
+      return Math.max(A * this._inicioLivre(), Math.min(A * ancora - altura / 2, A * AREA.base - altura));
+    }
+    _layoutTexto(fonte, L, A, ancora = 0.46) {
       const virada = this.config?.corteNaVirada ? pontoDaVirada(this.versiculo.texto.trim()) : -1;
-      const chave = `${L}x${A}|${fonte.id}|${this.versiculo.id}|${virada}`;
+      const chave = `${L}x${A}|${fonte.id}|${this.versiculo.id}|${virada}|${ancora}|${this._inicioLivre()}`;
       if (this._cacheLinhas?.chave === chave) return this._cacheLinhas;
       const { ctx } = this;
-      const larguraMax = L * 0.82;
       const texto = this.versiculo.texto.trim();
       const comprimento = texto.length;
       let fator = 0.075;
       if (comprimento > 90) fator = 0.066;
       if (comprimento > 130) fator = 0.058;
       if (comprimento > 180) fator = 0.05;
-      let tamanhoFonte = Math.round(L * fator);
-      let linhas = [];
-      for (let tentativa = 0; tentativa < 12; tentativa++) {
-        ctx.font = `${fonte.peso} ${tamanhoFonte}px ${fonte.familia}, sans-serif`;
-        linhas = virada > 0
-          ? [...this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax), ...this._quebrarLinhas(texto.slice(virada).trim(), larguraMax)]
-          : this._quebrarLinhas(texto, larguraMax);
-        if (linhas.length * tamanhoFonte * 1.32 <= A * 0.62) break;
-        tamanhoFonte = Math.round(tamanhoFonte * 0.93);
-      }
-      this._cacheLinhas = {
-        chave,
-        linhas,
-        corte: virada > 0 ? this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax).length : null,
-        tamanhoFonte,
-        alturaLinha: tamanhoFonte * 1.32,
-        tamanhoRef: Math.round(tamanhoFonte * 0.42),
-        espacoRef: tamanhoFonte * 1.1
+      const montar = (larguraMax) => {
+        let tamanhoFonte = Math.round(L * fator);
+        let linhas = [];
+        for (let tentativa = 0; tentativa < 12; tentativa++) {
+          ctx.font = `${fonte.peso} ${tamanhoFonte}px ${fonte.familia}, sans-serif`;
+          linhas = virada > 0
+            ? [...this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax), ...this._quebrarLinhas(texto.slice(virada).trim(), larguraMax)]
+            : this._quebrarLinhas(texto, larguraMax);
+          const cabeNaAltura = linhas.length * tamanhoFonte * 1.32 + tamanhoFonte * 1.52 <= A * (AREA.base - this._inicioLivre());
+          // Palavra comprida em corpo grande não quebra: também precisa caber.
+          if (cabeNaAltura && linhas.every((l) => ctx.measureText(l).width <= larguraMax)) break;
+          tamanhoFonte = Math.round(tamanhoFonte * 0.93);
+        }
+        return {
+          chave,
+          linhas,
+          corte: virada > 0 ? this._quebrarLinhas(texto.slice(0, virada).trim(), larguraMax).length : null,
+          tamanhoFonte,
+          alturaLinha: tamanhoFonte * 1.32,
+          tamanhoRef: Math.round(tamanhoFonte * 0.42),
+          espacoRef: tamanhoFonte * 1.1
+        };
       };
-      return this._cacheLinhas;
+      // Bloco que termina acima dos botões usa a largura toda; o que desce ao
+      // lado deles fica mais estreito.
+      let layout = montar(L * AREA.larga);
+      const fim = this._topoDoBloco(layout, A, ancora) + layout.linhas.length * layout.alturaLinha;
+      if (fim > A * AREA.botoes) layout = montar(L * AREA.estreita);
+      this._cacheLinhas = layout;
+      return layout;
     }
     /** Quebra o texto em linhas respeitando a largura máxima. */
     _quebrarLinhas(texto, larguraMax) {
@@ -12853,6 +12951,9 @@ canvas { display: block; }
       this.config = config;
       this.fundo = fundo;
       const comum = { config, fundo };
+      // Fundo da abertura, sem versículo: com "revelar em duas partes" ligado,
+      // a primeira metade da profecia aparecia por trás do título.
+      this.abertura = new RenderizadorVersiculo(this.canvas, { ...comum, versiculo: { texto: "", referencia: "" } });
       this.cenaA = new RenderizadorVersiculo(this.canvas, {
         ...comum,
         versiculo: { texto: par.profecia.texto, referencia: par.profecia.referencia }
@@ -12861,6 +12962,9 @@ canvas { display: block; }
         ...comum,
         versiculo: { texto: par.cumprimento.texto, referencia: par.cumprimento.referencia }
       });
+      // O rótulo ("A PROMESSA") fica no alto: o versículo começa abaixo dele.
+      this.cenaA.topoMinimo = 0.185;
+      this.cenaB.topoMinimo = 0.185;
     }
     marcos(duracao) {
       const g = duracao * ROTEIRO_PAR.gancho;
@@ -12904,41 +13008,41 @@ canvas { display: block; }
       // O título cria a pergunta antes de qualquer versículo. Sem ele, o vídeo
       // abre com um texto do Antigo Testamento sem contexto.
       const { ctx } = this;
-      this.cenaA.desenhar(0, duracaoGancho * 8);
+      this.abertura.desenhar(ANIMACAO.fadeIn, duracaoGancho * 8);
       ctx.fillStyle = "rgba(6,9,18,0.72)";
       ctx.fillRect(0, 0, L, A);
 
-      const entrada = suavePar(limitarPar(tempo / (duracaoGancho * 0.45)));
+      // O título já está no primeiro quadro, que é a capa no feed.
+      const entrada = Math.max(0.95, suavePar(limitarPar(tempo / (duracaoGancho * 0.45))));
       const saida = limitarPar((duracaoGancho - tempo) / (duracaoGancho * 0.3));
       ctx.globalAlpha = Math.min(entrada, suavePar(saida));
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const tamanho = L * 0.085;
+      const { linhas, tamanho } = this._quebrar(this.par.titulo, L, L * 0.085);
       ctx.font = `600 ${tamanho}px Fraunces, Georgia, serif`;
       ctx.fillStyle = "#F2E9D8";
       ctx.shadowColor = "rgba(0,0,0,0.8)";
       ctx.shadowBlur = tamanho * 0.4;
-      const linhas = this._quebrar(this.par.titulo, L, tamanho);
       linhas.forEach((linha2, i) => {
-        ctx.fillText(linha2, L / 2, A * 0.46 + (i - (linhas.length - 1) / 2) * tamanho * 1.25);
+        ctx.fillText(linha2, L / 2, A * 0.45 + (i - (linhas.length - 1) / 2) * tamanho * 1.25);
       });
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     }
-    _quebrar(titulo, L, tamanho) {
+    /** Título em até três linhas, dentro da largura livre ao lado dos botões. */
+    _quebrar(titulo, L, corpo) {
       const { ctx } = this;
-      ctx.font = `600 ${tamanho}px Fraunces, Georgia, serif`;
-      const limite = L * 0.82;
-      if (ctx.measureText(titulo).width <= limite) return [titulo];
-      const palavras = titulo.split(" ");
-      let melhor = [titulo];
-      for (let corte = 1; corte < palavras.length; corte++) {
-        const a = palavras.slice(0, corte).join(" ");
-        const b2 = palavras.slice(corte).join(" ");
-        if (ctx.measureText(a).width <= limite && ctx.measureText(b2).width <= limite) melhor = [a, b2];
+      const limite = L * AREA.estreita;
+      let tamanho = corpo;
+      let linhas = [titulo];
+      for (let k = 0; k < 8; k++) {
+        ctx.font = `600 ${tamanho}px Fraunces, Georgia, serif`;
+        linhas = this.cenaA._quebrarLinhas(titulo, limite);
+        if (linhas.length <= 3 && linhas.every((l) => ctx.measureText(l).width <= limite)) break;
+        tamanho *= 0.93;
       }
-      return melhor;
+      return { linhas, tamanho };
     }
     _rotulo(texto, tempo, duracaoCena, L, A) {
       // O selo é o que transforma dois versículos soltos numa relação: sem ele,
@@ -12956,7 +13060,7 @@ canvas { display: block; }
 
       const largura = ctx.measureText(texto).width + tamanho * 3.2;
       const altura = tamanho * 2.3;
-      const y = A * 0.085;
+      const y = A * AREA.selo;
       ctx.fillStyle = "rgba(8,11,22,0.62)";
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(L / 2 - largura / 2, y - altura / 2, largura, altura, altura / 2);
@@ -13002,7 +13106,9 @@ canvas { display: block; }
   }
 
   // js/render/renderizadorPergunta.js
-  var ROTEIRO_PERG = { pergunta: 0.34, suspense: 0.16 };
+  // Medidas do quiz com alternativas, em fração do quadro: a pergunta, a lista e
+  // a referência precisam caber entre as abas do alto e a legenda embaixo.
+  var ROTEIRO_PERG = { pergunta: 0.34, suspense: 0.16, ancora: 0.3, folga: 0.038, item: 0.064, vao: 0.013 };
 
   var RenderizadorPergunta = class {
     constructor(canvas, opcoes) {
@@ -13052,7 +13158,8 @@ canvas { display: block; }
       const { ctx } = this;
       const alternativas = this.item.alternativas;
 
-      ctx.globalAlpha = fixa ? 1 : suavePar(limitarPar(tempo / (duracaoParte * 0.3)));
+      // A pergunta já está no primeiro quadro: é ela que faz parar.
+      ctx.globalAlpha = fixa ? 1 : Math.max(0.9, suavePar(limitarPar(tempo / (duracaoParte * 0.3))));
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -13064,8 +13171,9 @@ canvas { display: block; }
       ctx.shadowColor = "rgba(0,0,0,0.85)";
       ctx.shadowBlur = tamanho * 0.42;
 
-      const linhas = this._quebrar(this.item.pergunta, L * 0.84, tamanho);
-      const ancora = alternativas ? 0.27 : (fixa ? 0.34 : 0.46);
+      // Com alternativas, a pergunta fica toda acima dos botões: largura cheia.
+      const linhas = this._quebrar(this.item.pergunta, L * (alternativas ? AREA.larga : AREA.estreita), tamanho);
+      const ancora = alternativas ? ROTEIRO_PERG.ancora : (fixa ? 0.34 : 0.45);
       const topo = A * ancora - (linhas.length - 1) * tamanho * 0.64;
       linhas.forEach((linha2, i) => ctx.fillText(linha2, L / 2, topo + i * tamanho * 1.28));
       ctx.shadowBlur = 0;
@@ -13074,7 +13182,7 @@ canvas { display: block; }
       // escolher uma letra dá motivo para comentar, e comentário é o sinal
       // que as plataformas mais leem.
       if (alternativas) {
-        const base = topo + linhas.length * tamanho * 1.28 + A * 0.045;
+        const base = topo + linhas.length * tamanho * 1.28 + A * ROTEIRO_PERG.folga;
         this._alternativas(alternativas, base, L, A, null);
       }
       ctx.globalAlpha = 1;
@@ -13083,12 +13191,14 @@ canvas { display: block; }
     /** Lista A/B/C/D. Com `certa`, destaca a correta e apaga as outras. */
     _alternativas(lista, base, L, A, certa) {
       const { ctx } = this;
-      const alturaItem = A * 0.072;
+      const alturaItem = A * ROTEIRO_PERG.item;
       const tamanho = L * 0.046;
-      const largura = L * 0.8;
+      // A caixa pode encostar nos botões; o TEXTO dela, não: ele termina em
+      // 81% da largura.
+      const largura = L * 0.72;
 
       lista.forEach((texto, i) => {
-        const y = base + i * (alturaItem + A * 0.016);
+        const y = base + i * (alturaItem + A * ROTEIRO_PERG.vao);
         const acertou = certa === i;
         const apagada = certa !== null && !acertou;
 
@@ -13129,19 +13239,19 @@ canvas { display: block; }
      * em 62%. Com alternativas, a lista ocupa essa faixa: a contagem caía em
      * cima de C e D, e na pergunta da cruz o número cobria a resposta certa
      * justamente enquanto a pessoa escolhia (v1.6.1). Agora ela fica logo
-     * acima da pergunta, fora dos 8% do topo, onde TikTok e Shorts põem abas
-     * e busca. Pergunta de 4+ linhas encolhe o círculo (piso de 5% da
-     * largura); com 5+, ele prefere entrar nessa faixa a cobrir a pergunta.
+     * acima da pergunta, abaixo das abas do alto (v1.16.0: 12,5%, era 8%).
+     * Pergunta comprida encolhe o círculo (piso de 5% da largura); mais
+     * comprida ainda, ele prefere subir para essa faixa a cobrir a pergunta.
      */
     _posicaoContagem(L, A) {
       if (!this.item.alternativas) return { raio: L * 0.085, cy: A * 0.62 };
       const tamanho = L * 0.072; // corpo da pergunta quando há alternativas
-      const linhas = this._quebrar(this.item.pergunta, L * 0.84, tamanho);
-      const topo = A * 0.27 - (linhas.length - 1) * tamanho * 0.64;
+      const linhas = this._quebrar(this.item.pergunta, L * AREA.larga, tamanho);
+      const topo = A * ROTEIRO_PERG.ancora - (linhas.length - 1) * tamanho * 0.64;
       const topoDasLetras = topo - tamanho * 0.62;
       const meioTraco = L * 0.006; // metade da espessura do traço do círculo
       const folga = A * 0.022;
-      const teto = A * 0.08;
+      const teto = A * AREA.topo;
       const livre = topoDasLetras - folga - teto;
       const raio = Math.max(L * 0.05, Math.min(L * 0.07, livre / 2 - meioTraco));
       const cy = Math.max(raio + meioTraco + A * 0.02, topoDasLetras - folga - raio - meioTraco);
@@ -13249,14 +13359,14 @@ canvas { display: block; }
         ctx.globalAlpha = op;
         this._pergunta(this.item.pergunta.length, this.item.pergunta.length, L, A, true);
 
-        const linhas = this._quebrar(this.item.pergunta, L * 0.84, L * 0.072);
-        const topo = A * 0.27 - (linhas.length - 1) * L * 0.072 * 0.64;
-        const base = topo + linhas.length * L * 0.072 * 1.28 + A * 0.045;
+        const linhas = this._quebrar(this.item.pergunta, L * AREA.larga, L * 0.072);
+        const topo = A * ROTEIRO_PERG.ancora - (linhas.length - 1) * L * 0.072 * 0.64;
+        const base = topo + linhas.length * L * 0.072 * 1.28 + A * ROTEIRO_PERG.folga;
         this._alternativas(this.item.alternativas, base, L, A, this.item.indiceCerta);
 
         // A referência fecha, discreta, embaixo das alternativas.
         if (this.item.versiculo) {
-          const fim = base + 4 * (A * 0.072 + A * 0.016) + A * 0.03;
+          const fim = base + 4 * A * (ROTEIRO_PERG.item + ROTEIRO_PERG.vao) + A * 0.02;
           ctx.font = `600 ${L * 0.034}px Sora, sans-serif`;
           ctx.fillStyle = "#E7B84B";
           ctx.textAlign = "center";
@@ -13279,8 +13389,8 @@ canvas { display: block; }
       ctx.fillStyle = "#F5D98A";
       ctx.shadowColor = "rgba(0,0,0,0.85)";
       ctx.shadowBlur = tamanho * 0.42;
-      const linhas = this._quebrar(this.item.resposta, L * 0.84, tamanho);
-      const topo = A * 0.42 - (linhas.length - 1) * tamanho * 0.625;
+      const linhas = this._quebrar(this.item.resposta, L * AREA.estreita, tamanho);
+      const topo = A * 0.38 - (linhas.length - 1) * tamanho * 0.625;
       linhas.forEach((linha2, i) => ctx.fillText(linha2, L / 2, topo + i * tamanho * 1.25));
 
       // O versículo entra menor, como prova — o destaque é a resposta.
@@ -13290,7 +13400,7 @@ canvas { display: block; }
         ctx.fillStyle = "rgba(242,233,216,0.92)";
         ctx.shadowBlur = tv * 0.5;
         const inicio = topo + linhas.length * tamanho * 1.25 + tv * 1.6;
-        const vl = this._quebrar(this.item.versiculo.texto, L * 0.8, tv).slice(0, 4);
+        const vl = this._quebrar(this.item.versiculo.texto, L * AREA.estreita, tv).slice(0, 6);
         vl.forEach((linha2, i) => ctx.fillText(linha2, L / 2, inicio + i * tv * 1.45));
         ctx.font = `600 ${tv * 0.8}px Sora, sans-serif`;
         ctx.fillStyle = "#E7B84B";
@@ -13832,10 +13942,14 @@ canvas { display: block; }
   //   - a marca d'água é pintada depois do véu escuro, senão some.
 
   // Opacidade mínima do gancho no primeiro quadro.
-  var PISO_CAPA_PASSAGEM = 0.7;
+  var PISO_CAPA_PASSAGEM = 0.95;
   // Véu sobre o fundo: o texto da passagem é mais longo que um versículo e
   // precisa de mais contraste.
   var VEU_PASSAGEM = "rgba(6,9,18,0.62)";
+  // Meio do bloco de texto e altura do marcador de progresso. O marcador ficava
+  // em 88% da altura, por baixo da legenda do TikTok: ninguém o via.
+  var MEIO_PASSAGEM = 0.45;
+  var ALTURA_MARCADOR = 0.14;
 
   var RenderizadorPassagem = class {
     constructor(canvas, opcoes) {
@@ -13924,7 +14038,7 @@ canvas { display: block; }
         ctx.drawImage(
           pronta.canvas,
           (L - pronta.canvas.width) / 2,
-          A * 0.47 - pronta.centro + (1 - entrada) * A * 0.012
+          A * MEIO_PASSAGEM - pronta.centro + (1 - entrada) * A * 0.012
         );
         ctx.globalAlpha = 1;
       }
@@ -13954,7 +14068,7 @@ canvas { display: block; }
 
       const larguraTotal = L * 0.26;
       const espaco = larguraTotal / total;
-      const y = A * 0.885;
+      const y = A * ALTURA_MARCADOR;
       const raio = L * 0.009;
       for (let i = 1; i <= total; i++) {
         const x = L / 2 - larguraTotal / 2 + (i - 0.5) * espaco;
@@ -13996,13 +14110,20 @@ canvas { display: block; }
 
       // Texto longo encolhe até caber: Ester 4:14 tem mais de 200 letras.
       let tamanho = L * (ehGancho ? 0.088 : ehVersiculo ? 0.072 : 0.066);
-      const largura = L * 0.84;
+      const largura = L * AREA.estreita;
       // Teto da altura do texto. A curiosidade baixa este teto para o texto
-      // não subir por baixo do selo dela.
-      const alturaMax = A * (ehVersiculo ? this.alturaVersiculo ?? 0.52 : this.alturaTexto ?? 0.58);
+      // não subir por baixo do selo dela; o versículo ainda leva a referência.
+      const alturaMax = A * (ehVersiculo ? this.alturaVersiculo ?? 0.52 : this.alturaTexto ?? 0.55);
+      const naoCabe = (ls, corpo) => {
+        const anterior = this.ctx.font;
+        this.ctx.font = `600 ${corpo}px Fraunces, Georgia, serif`;
+        const larga = ls.some((l) => this.ctx.measureText(l).width > largura);
+        this.ctx.font = anterior;
+        return larga || ls.length * corpo * 1.36 > alturaMax;
+      };
       let linhas = this._quebrar(parte.texto, largura, tamanho);
-      for (let i = 0; i < 10 && linhas.length * tamanho * 1.36 > alturaMax; i++) {
-        tamanho *= 0.93;
+      for (let i = 0; i < 12 && naoCabe(linhas, tamanho); i++) {
+        tamanho *= 0.94;
         linhas = this._quebrar(parte.texto, largura, tamanho);
       }
 
@@ -14039,7 +14160,7 @@ canvas { display: block; }
       }
 
       // `centro` é o meio do bloco de TEXTO, sem a referência: é ele que fica
-      // em 47% da altura da tela.
+      // em 45% da altura da tela.
       return { canvas: cv, centro: margem + alturaTexto / 2 };
     }
 
@@ -14090,7 +14211,7 @@ canvas { display: block; }
       ctx.font = `600 ${Math.round(L * 0.032)}px Sora, system-ui, sans-serif`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(`${indice} / ${total}`, L / 2, A * 0.885);
+      ctx.fillText(`${indice} / ${total}`, L / 2, A * ALTURA_MARCADOR);
       ctx.restore();
     }
   };
@@ -14163,8 +14284,8 @@ canvas { display: block; }
         fundo
       });
       this.curiosidade = curiosidade;
-      this.alturaVersiculo = 0.46;
-      this.alturaTexto = 0.5;
+      this.alturaVersiculo = 0.45;
+      this.alturaTexto = 0.45;
       this._selo = null;
       this._chaveSelo = null;
     }
@@ -14177,7 +14298,7 @@ canvas { display: block; }
       if (opacidade <= 4e-3) return;
       const selo = this._imagemSelo(L, A);
       this.ctx.globalAlpha = opacidade;
-      this.ctx.drawImage(selo, (L - selo.width) / 2, A * 0.17 - selo.height / 2);
+      this.ctx.drawImage(selo, (L - selo.width) / 2, A * 0.18 - selo.height / 2);
       this.ctx.globalAlpha = 1;
     }
     /** O selo, desenhado uma vez: letras espaçadas e um traço de cada lado. */
@@ -14241,52 +14362,102 @@ canvas { display: block; }
     "Fé": [
       "Antes de desistir, lê isso",
       "Quando você não vê saída",
-      "Se a resposta está demorando"
+      "Se a resposta está demorando",
+      "Quando orar parece não mudar nada",
+      "Para quem está sem chão",
+      "Se você perdeu a confiança",
+      "Quando só resta confiar",
+      "Para quem quer crer e tem dúvida"
     ],
     "Esperança": [
       "Se você está no fim da linha",
       "Para quem já não espera nada",
-      "Quando tudo indica que acabou"
+      "Quando tudo indica que acabou",
+      "Para quem está sem forças hoje",
+      "Quando o amanhã preocupa",
+      "Se a espera está longa",
+      "Para o dia em que nada anima",
+      "Quando a boa notícia não veio"
     ],
     "Paz": [
       "Se hoje nada está calmo",
       "Para a cabeça que não desliga",
-      "Quando a casa inteira pesa"
+      "Quando a casa inteira pesa",
+      "Para quem precisa respirar",
+      "Quando o barulho é por dentro",
+      "Se o dia foi pesado",
+      "Antes de dormir, leia isto",
+      "Para quem perdeu o sossego"
     ],
     "Gratidão": [
       "Antes de pedir, lembra disso",
       "Para quem só vê o que falta",
-      "Olha o que já foi feito"
+      "Olha o que já foi feito",
+      "Um motivo para agradecer hoje",
+      "Antes de reclamar do dia",
+      "O que você já tem e esqueceu",
+      "Quando agradecer parece difícil",
+      "Comece o dia por aqui"
     ],
     "Amor": [
       "Se você se sente deixado de lado",
       "Para quem acha que não é amado",
-      "Quando ninguém parece ver você"
+      "Quando ninguém parece ver você",
+      "Para quem foi magoado",
+      "Quando perdoar parece demais",
+      "Se o seu coração esfriou",
+      "Antes de guardar mágoa",
+      "Para quem ama e se cansou"
     ],
     "Família": [
       "Para quem está orando pela própria casa",
       "Se a sua família está dividida",
-      "Quando o filho se afasta"
+      "Quando o filho se afasta",
+      "Para pais que estão cansados",
+      "Quando falta paz dentro de casa",
+      "Antes de falar com quem você ama",
+      "Para quem quer cuidar da família",
+      "O que sustenta uma casa"
     ],
     "Cura": [
       "Se o diagnóstico assustou",
       "Para quem espera um resultado",
-      "Quando o corpo não obedece"
+      "Quando o corpo não obedece",
+      "Para quem está cuidando de alguém",
+      "Quando a dor não passa",
+      "Se hoje faltou força",
+      "Para quem ora por um doente",
+      "Nos dias de hospital"
     ],
     "Ansiedade": [
       "Se a sua mente não parou hoje",
       "Para a noite que não passa",
-      "Quando o peito aperta sem motivo"
+      "Quando o peito aperta sem motivo",
+      "Se o amanhã tira o seu sono",
+      "Para quem está sobrecarregado",
+      "Quando a preocupação não larga você",
+      "Antes de pensar no pior",
+      "Para quem carrega tudo sozinho"
     ],
     "Prosperidade": [
       "Antes de olhar a conta de novo",
       "Para quem fecha o mês no vermelho",
-      "Quando o dinheiro não alcança"
+      "Quando o dinheiro não alcança",
+      "Para quem trabalha e não vê sobrar",
+      "Quando falta o básico",
+      "O que vale mais do que ter muito",
+      "Para quem recomeça do zero",
+      "Antes de se comparar com os outros"
     ],
     "Sabedoria": [
       "Antes de tomar essa decisão",
       "Quando você não sabe o que fazer",
-      "Para a escolha que tira o seu sono"
+      "Para a escolha que tira o seu sono",
+      "Um conselho antigo que ainda vale",
+      "Antes de responder na hora",
+      "Para quem quer acertar o caminho",
+      "Quando todo mundo dá palpite",
+      "Pense nisto antes de agir"
     ]
   };
 
@@ -14297,21 +14468,22 @@ canvas { display: block; }
   // muito. Cada uma ganha os seus. Frase curta (cabe em 2–3 s), sem promessa
   // que o versículo não faz. Provérbios usam as aberturas de provérbio.
   var GANCHOS_POR_CATEGORIA = {
+    anonovo: ["Antes de começar o ano", "Para o ano que está chegando", "Um versículo para o ano novo"],
     natal: ["O verdadeiro sentido do Natal", "O Natal contado pela Bíblia", "Neste Natal, lembre-se disto"],
     filho: ["Quem é Jesus?", "O que a Bíblia diz sobre Jesus", "Para quem quer conhecer Jesus"],
     cruz: ["Ele fez isso por você", "A cruz não foi o fim", "Leia devagar o que Jesus fez"],
-    coragem: ["Quando o medo fala mais alto", "Antes de recuar, lê isso", "Para quem tem medo do amanhã"],
-    oracao: ["Se você acha que Deus não ouviu", "Antes de desistir de orar", "Para quem não sabe o que pedir"],
-    obediencia: ["Quando obedecer custa caro", "Antes de fazer do seu jeito", "Se Deus já falou com você"],
-    arrependimento: ["Se você acha que foi longe demais", "Para quem quer recomeçar", "Ainda dá tempo de voltar"],
-    salvacao: ["Se você acha que não merece", "A pergunta mais importante da vida", "Para quem procura um caminho"],
-    promessas: ["Quando parece que Deus esqueceu", "Para quem precisa de uma certeza", "Guarda isso para os dias difíceis"],
-    protecao: ["Para quem dorme preocupado", "Quando você se sente desprotegido", "Antes de sair de casa hoje"],
-    proposito: ["Se você se sente sem rumo", "Para quem acha que não serve para nada", "Quando a vida parece sem sentido"],
-    perseveranca: ["Se você está pensando em desistir", "Para quem está cansado de esperar", "Quando o esforço parece em vão"],
-    batalhas: ["Quando a luta não se vê", "Para quem está cansado de lutar", "Se a batalha parece grande demais"],
-    justica: ["Quando a injustiça dói", "Se você foi tratado injustamente", "Para quem quer fazer o que é certo"],
-    misericordia: ["Se você acha que errou demais", "Para quem não consegue se perdoar", "Quando a culpa pesa"],
+    coragem: ["Quando o medo fala mais alto", "Antes de recuar, lê isso", "Para quem tem medo do amanhã", "Se você vai enfrentar algo difícil", "Quando as pernas tremem", "Para quem se sente pequeno"],
+    oracao: ["Se você acha que Deus não ouviu", "Antes de desistir de orar", "Para quem não sabe o que pedir", "Quando faltam palavras para orar", "Para quem parou de orar", "Um minuto antes de dormir"],
+    obediencia: ["Quando obedecer custa caro", "Antes de fazer do seu jeito", "Se Deus já falou com você", "Quando você sabe e não faz", "Para quem quer viver o que crê", "Ouvir é só o começo"],
+    arrependimento: ["Se você acha que foi longe demais", "Para quem quer recomeçar", "Ainda dá tempo de voltar", "Quando o erro não sai da cabeça", "Para quem quer pedir perdão", "O primeiro passo da volta"],
+    salvacao: ["Se você acha que não merece", "A pergunta mais importante da vida", "Para quem procura um caminho", "O que ninguém consegue comprar", "Para quem tem dúvida da salvação", "Quando você tenta merecer"],
+    promessas: ["Quando parece que Deus esqueceu", "Para quem precisa de uma certeza", "Guarda isso para os dias difíceis", "Para quem está esperando", "Quando a promessa demora", "Uma palavra em que se apoiar"],
+    protecao: ["Para quem dorme preocupado", "Quando você se sente desprotegido", "Antes de sair de casa hoje", "Para quem teme por alguém", "Quando a noite assusta", "Onde se abrigar no perigo"],
+    proposito: ["Se você se sente sem rumo", "Para quem acha que não serve para nada", "Quando a vida parece sem sentido", "Para quem está mudando de caminho", "Quando você se pergunta para quê", "Para quem busca uma direção"],
+    perseveranca: ["Se você está pensando em desistir", "Para quem está cansado de esperar", "Quando o esforço parece em vão", "Para quem começou e cansou", "Quando a prova se alonga", "Só mais um passo"],
+    batalhas: ["Quando a luta não se vê", "Para quem está cansado de lutar", "Se a batalha parece grande demais", "Antes de lutar com as próprias forças", "Para quem acordou em guerra", "Quando você não sabe como vencer"],
+    justica: ["Quando a injustiça dói", "Se você foi tratado injustamente", "Para quem quer fazer o que é certo", "Quando o errado parece vencer", "Antes de pagar na mesma moeda", "O que Deus espera de nós"],
+    misericordia: ["Se você acha que errou demais", "Para quem não consegue se perdoar", "Quando a culpa pesa", "Para quem precisa de uma nova chance", "Quando você não merecia", "O tamanho da misericórdia"],
     jesus: ["Um momento da vida de Jesus", "Leia este momento com calma", "Olha o que Jesus fez"],
     parabolas: ["Uma história que Jesus contou", "Jesus explicou assim", "Uma parábola para hoje"],
     milagres: ["Está escrito na Bíblia", "Um milagre registrado na Bíblia", "Quando Deus fez o impossível"],
@@ -14811,9 +14983,11 @@ canvas { display: block; }
   // exibido vem sempre da Almeida carregada (biblia-aa.json), na hora de gerar.
   // Referência inexistente cai fora sozinha — a categoria nunca "inventa" texto.
   // `base` puxa também os versículos curados do tema equivalente da base.
-  // `sazonal` = meses (1-12) em que a categoria entra no Versículo do dia.
+  // `sazonal` = meses (1-12) em que a categoria entra no Versículo do dia e
+  // aparece no começo da lista do Estúdio (fora deles, vai para o fim).
   var CATEGORIAS = [
     { id: "natal", nome: "Natal", sazonal: [12], paisagem: ["ceu", "campos"], refs: "Isaías 7:14|Isaías 9:2|Isaías 9:6|Miquéias 5:2|Mateus 1:20|Mateus 1:21|Mateus 1:22-23|Mateus 2:1-2|Mateus 2:9|Mateus 2:10|Lucas 1:30-31|Lucas 1:32|Lucas 1:35|Lucas 1:37|Lucas 1:46-47|Lucas 2:4-5|Lucas 2:6-7|Lucas 2:8-9|Lucas 2:10-11|Lucas 2:12|Lucas 2:13-14|Lucas 2:15|Lucas 2:16|Lucas 2:19|Lucas 2:20|Lucas 2:30-32|João 1:9|João 1:14|João 3:16|Gálatas 4:4-5|1 João 4:9|1 João 4:14|2 Coríntios 8:9|2 Coríntios 9:15|1 Timóteo 1:15|Tito 2:11" },
+    { id: "anonovo", nome: "Ano Novo", sazonal: [12, 1], paisagem: ["sol", "ceu"], refs: "1 Samuel 7:12|Salmos 90:12|Salmos 90:14|Salmos 90:17|Lamentações 3:22-23|Isaías 43:18-19|2 Coríntios 5:17|Ezequiel 36:26|Filipenses 3:13-14|Provérbios 16:9|Provérbios 16:3|Provérbios 19:21|Provérbios 3:5-6|Jeremias 29:11|Josué 1:9|Deuteronômio 31:8|Salmos 121:7-8|Êxodo 33:14|Números 6:24-26|Salmos 37:5|Mateus 6:33|Mateus 6:34|Tiago 4:14-15|Efésios 5:15-16|Salmos 32:8|Salmos 23:6|Filipenses 1:6|Salmos 103:2|Salmos 126:3|Isaías 41:10|Salmos 143:8|Salmos 119:105|Isaías 58:11|Isaías 40:31|Eclesiastes 3:1|Gálatas 6:9|1 Tessalonicenses 5:18|Hebreus 13:8|Salmos 31:15|Salmos 118:24" },
     { id: "fe", nome: "Fé e confiança", base: "Fé", paisagem: ["montanhas", "sol"], refs: "Provérbios 3:5-6|Salmos 37:5|Isaías 26:3|Hebreus 11:6|Romanos 10:17|2 Coríntios 5:7|Jeremias 17:7|Salmos 125:1|Mateus 21:22" },
     { id: "esperanca", nome: "Esperança", base: "Esperança", paisagem: ["sol", "campos"], refs: "Romanos 15:13|Lamentações 3:22-23|Jeremias 29:11|Salmos 42:11|Romanos 5:5|Isaías 40:31|Hebreus 6:19|Salmos 130:5|1 Pedro 1:3" },
     { id: "paz", nome: "Paz", base: "Paz", paisagem: ["aguas", "campos"], refs: "João 16:33|Isaías 26:3|Romanos 5:1|Números 6:26|Salmos 29:11|Colossenses 3:15|João 14:27" },
@@ -14877,6 +15051,11 @@ canvas { display: block; }
     return h;
   };
   var escolher = (lista, semente = 0) => lista[semente % lista.length];
+  /** Categorias do Estúdio: as da época primeiro, as fora de época no fim. */
+  function categoriasDoEstudio(mes = (/* @__PURE__ */ new Date()).getMonth() + 1) {
+    const peso = (c) => !c.sazonal ? 1 : c.sazonal.includes(mes) ? 0 : 2;
+    return CATEGORIAS.filter((c) => !c.grupo).sort((a, b) => peso(a) - peso(b));
+  }
   function categoriaDeTema(tema) {
     return CATEGORIAS.find((c) => c.nome === tema || c.base === tema || c.id === tema) || null;
   }
@@ -15034,6 +15213,256 @@ canvas { display: block; }
     }
     marcarComoRecentes(escolhidos.map((v) => v.id));
     return escolhidos;
+  }
+
+  // js/data/ganchosProprios.js — v1.16.0: abertura escrita para CADA versículo.
+  //
+  // Três frases por categoria repetiam no mesmo lote e serviam para qualquer
+  // texto. Aqui cada referência tem a sua, tirada do próprio versículo (ou do
+  // trecho em volta dele) e conferida na Almeida. A chave é a categoria: o
+  // mesmo versículo pode sair no Natal e em Profecias com aberturas diferentes.
+  var GANCHOS_PROPRIOS = {
+    natal: {
+      "Isaías 7:14": "O sinal seria um menino",
+      "Isaías 9:2": "Luz para quem andava no escuro",
+      "Isaías 9:6": "Quatro nomes para um menino",
+      "Miquéias 5:2": "A cidade pequena da promessa",
+      "Mateus 1:20": "O que o anjo disse a José",
+      "Mateus 1:21": "Por que o nome dele é Jesus",
+      "Mateus 1:22-23": "O que significa Emanuel",
+      "Mateus 2:1-2": "Uma estrela e uma pergunta",
+      "Mateus 2:9": "A estrela foi na frente",
+      "Mateus 2:10": "O que eles sentiram ao ver a estrela",
+      "Lucas 1:30-31": "A notícia que Maria recebeu",
+      "Lucas 1:32": "O que foi dito antes de Ele nascer",
+      "Lucas 1:35": "Maria perguntou. O anjo respondeu",
+      "Lucas 1:37": "Quando parece impossível",
+      "Lucas 1:46-47": "O cântico de Maria começa assim",
+      "Lucas 2:4-5": "A viagem antes do nascimento",
+      "Lucas 2:6-7": "Não havia lugar para eles",
+      "Lucas 2:8-9": "Naquela noite, no campo",
+      "Lucas 2:10-11": "Uma notícia para todo o povo",
+      "Lucas 2:12": "O sinal estava numa manjedoura",
+      "Lucas 2:13-14": "O que os anjos disseram naquela noite",
+      "Lucas 2:15": "Eles não deixaram para depois",
+      "Lucas 2:16": "O que os pastores encontraram",
+      "Lucas 2:19": "O que Maria guardou no coração",
+      "Lucas 2:20": "Como os pastores voltaram",
+      "Lucas 2:30-32": "O que Simeão viu naquele menino",
+      "João 1:9": "A luz estava chegando",
+      "João 1:14": "Ele veio morar entre nós",
+      "João 3:16": "O presente que Deus deu",
+      "Gálatas 4:4-5": "Chegou o tempo certo",
+      "1 João 4:9": "Como Deus mostrou o seu amor",
+      "1 João 4:14": "Quem viu contou",
+      "2 Coríntios 8:9": "Ele era rico e se fez pobre",
+      "2 Coríntios 9:15": "O presente que não cabe em palavras",
+      "1 Timóteo 1:15": "Por que Jesus veio ao mundo",
+      "Tito 2:11": "Quando a graça se manifestou"
+    },
+    anonovo: {
+      "1 Samuel 7:12": "Você chegou até aqui",
+      "Salmos 90:12": "Antes de contar mais um ano",
+      "Salmos 90:14": "Um pedido para todas as manhãs",
+      "Salmos 90:17": "Uma oração para o ano que começa",
+      "Lamentações 3:22-23": "Toda manhã começa de novo",
+      "Isaías 43:18-19": "Um caminho no meio do deserto",
+      "2 Coríntios 5:17": "Novo de verdade, e não só no calendário",
+      "Ezequiel 36:26": "Mais do que ano novo: coração novo",
+      "Filipenses 3:13-14": "O que deixar para trás",
+      "Provérbios 16:9": "Seus planos para o ano novo",
+      "Provérbios 16:3": "Antes de começar qualquer projeto",
+      "Provérbios 19:21": "Quando os seus planos mudam",
+      "Provérbios 3:5-6": "Quando você não entende o caminho",
+      "Jeremias 29:11": "Uma palavra sobre futuro e esperança",
+      "Josué 1:9": "Para quem tem medo do que vem",
+      "Deuteronômio 31:8": "Quem vai na sua frente",
+      "Salmos 121:7-8": "Na saída de um ano e na entrada de outro",
+      "Êxodo 33:14": "Quem vai com você este ano?",
+      "Números 6:24-26": "Uma bênção para o seu ano",
+      "Salmos 37:5": "O que você vai entregar este ano?",
+      "Mateus 6:33": "O que vem primeiro na sua lista?",
+      "Mateus 6:34": "Um dia de cada vez",
+      "Tiago 4:14-15": "Antes de dizer \"este ano eu vou\"",
+      "Efésios 5:15-16": "O que fazer com o tempo que vem",
+      "Salmos 32:8": "Para quem não sabe que caminho seguir",
+      "Salmos 23:6": "O que acompanha você todos os dias",
+      "Filipenses 1:6": "O que Deus começou em você",
+      "Salmos 103:2": "Olhe para trás e agradeça",
+      "Salmos 126:3": "O que o Senhor fez por você este ano?",
+      "Isaías 41:10": "Se o ano novo assusta",
+      "Salmos 143:8": "Um pedido para a primeira manhã",
+      "Salmos 119:105": "Luz para o próximo passo",
+      "Isaías 58:11": "Até nos lugares secos",
+      "Isaías 40:31": "Quando a força acabar",
+      "Eclesiastes 3:1": "Cada coisa no seu tempo",
+      "Gálatas 6:9": "Não pare agora",
+      "1 Tessalonicenses 5:18": "Dá para agradecer por este ano?",
+      "Hebreus 13:8": "O ano muda. Ele não",
+      "Salmos 31:15": "Nas mãos de quem estão os seus dias",
+      "Salmos 118:24": "Quem fez o dia de hoje"
+    },
+    jesus: {
+      "Lucas 2:11": "O dia em que Ele nasceu",
+      "Mateus 3:16-17": "A voz que veio do céu",
+      "João 1:14": "Ele veio morar entre nós",
+      "Lucas 2:52": "Jesus também cresceu",
+      "Mateus 4:23": "O que Jesus fazia pela Galileia",
+      "Marcos 10:45": "Ele não veio para ser servido",
+      "João 11:35": "O dia em que Jesus chorou",
+      "Lucas 19:10": "Quem Jesus veio buscar",
+      "João 19:30": "O que Ele disse antes de morrer",
+      "Lucas 24:6": "O túmulo estava vazio",
+      "Atos 1:9": "Enquanto eles olhavam",
+      "Filipenses 2:8": "Até onde Ele foi por obediência",
+      "Lucas 2:40": "Jesus quando era menino",
+      "Lucas 2:46-47": "Aos doze anos, no templo",
+      "Lucas 2:49": "A resposta de Jesus menino",
+      "Mateus 4:4": "O que Jesus respondeu na tentação",
+      "Mateus 4:19": "O convite feito a pescadores",
+      "Lucas 4:18-19": "O que Jesus leu na sinagoga",
+      "Marcos 1:35": "O que Jesus fazia de madrugada",
+      "Mateus 9:36": "O que Jesus sentiu pela multidão",
+      "Mateus 11:28": "Se você está cansado",
+      "Marcos 10:14": "O que deixou Jesus indignado",
+      "Lucas 19:5": "Jesus chamou pelo nome",
+      "João 13:5": "O Mestre lavou os pés deles",
+      "João 13:14-15": "O exemplo que Ele deixou",
+      "Mateus 21:9": "O que a multidão gritava",
+      "Lucas 22:19": "O pão da última ceia",
+      "Atos 10:38": "Um resumo da vida de Jesus",
+      "João 21:25": "O que não coube nos livros",
+      "Hebreus 4:15": "Ele sabe o que é ser tentado"
+    },
+    filho: {
+      "João 6:48": "Jesus se comparou a pão",
+      "João 8:12": "Para quem anda no escuro",
+      "João 10:11": "O que faz um bom pastor",
+      "João 11:25": "O que Jesus disse diante da morte",
+      "João 14:6": "Existe um caminho",
+      "João 15:5": "Como dar fruto",
+      "João 8:58": "Antes de Abraão existir",
+      "João 4:25-26": "Ela falava com Ele sem saber",
+      "João 4:14": "A sede que sempre volta",
+      "Mateus 16:15-16": "E você, quem diz que Ele é?",
+      "João 14:9": "Quem viu Jesus viu o Pai",
+      "João 10:30": "Seis palavras de Jesus",
+      "João 1:1": "Antes de tudo, Ele já era",
+      "João 1:29": "O que João disse ao ver Jesus",
+      "João 6:68": "Para quem iremos nós?",
+      "João 20:28": "O que Tomé disse ao ver Jesus",
+      "Colossenses 1:17": "O que mantém tudo de pé",
+      "Filipenses 2:9-10": "O nome acima de todo nome",
+      "Hebreus 13:8": "Tudo muda. Ele não",
+      "Atos 4:12": "Um só nome"
+    },
+    cruz: {
+      "João 19:17-18": "O caminho até o Gólgota",
+      "Lucas 23:34": "O que Ele pediu por quem o feria",
+      "Lucas 23:43": "A promessa feita na cruz",
+      "João 19:26-27": "Na cruz, Ele cuidou da mãe",
+      "João 19:30": "O que Ele disse antes de morrer",
+      "Lucas 23:46": "Nas mãos do Pai",
+      "Mateus 28:5-6": "O que o anjo disse às mulheres",
+      "Lucas 24:6": "O túmulo estava vazio",
+      "João 20:19": "Portas fechadas, e Ele entrou",
+      "João 20:29": "Para quem crê sem ver",
+      "Lucas 24:32": "O coração deles ardia",
+      "Atos 1:9": "Enquanto eles olhavam",
+      "Isaías 53:5": "Escrito séculos antes da cruz",
+      "Romanos 5:8": "Ele não esperou você melhorar",
+      "Romanos 6:9": "A morte não manda mais nele",
+      "1 Coríntios 15:3-4": "O evangelho em poucas palavras",
+      "1 Coríntios 15:20": "Há esperança depois da morte",
+      "1 Pedro 2:24": "O que Ele levou na cruz",
+      "João 15:13": "O maior amor que existe",
+      "Apocalipse 1:18": "Ele esteve morto e está vivo"
+    },
+    milagres: {
+      "Marcos 4:39": "O vento obedeceu",
+      "Mateus 14:29": "Pedro saiu do barco",
+      "Marcos 10:52": "Ele não enxergava. Até este dia",
+      "João 6:11": "Cinco pães e uma multidão",
+      "Mateus 8:3": "Jesus tocou no leproso",
+      "Marcos 5:34": "Ela só tocou na roupa dele",
+      "Lucas 5:6": "As redes se rompiam de tão cheias",
+      "João 9:25": "A única coisa que ele sabia",
+      "Mateus 14:20": "Sobraram doze cestos",
+      "Êxodo 14:21": "A noite em que o mar se abriu",
+      "1 Reis 18:38": "O fogo que veio do Senhor",
+      "Daniel 6:22": "Uma noite na cova dos leões",
+      "João 2:11": "O primeiro sinal de Jesus",
+      "João 4:50": "Ele creu antes de ver",
+      "João 5:8-9": "Enfermo havia trinta e oito anos",
+      "João 11:43-44": "Jesus chamou um morto pelo nome",
+      "Mateus 8:13": "Uma cura à distância",
+      "Mateus 11:5": "A resposta de Jesus a João",
+      "Mateus 14:31": "Quando Pedro começou a afundar",
+      "Mateus 15:30": "Levaram os doentes até Ele",
+      "Marcos 5:41-42": "Disseram que a menina tinha morrido",
+      "Marcos 7:37": "O que diziam de Jesus",
+      "Lucas 5:5": "A noite toda sem pescar nada",
+      "Lucas 7:14-15": "Jesus parou um enterro",
+      "Lucas 17:15-16": "Dez curados. Um voltou"
+    },
+    profecias: {
+      "Isaías 7:14": "O sinal seria um menino",
+      "Miquéias 5:2": "A cidade já estava escrita",
+      "Isaías 53:5": "Escrito séculos antes da cruz",
+      "Isaías 9:6": "Quatro nomes para um menino",
+      "Zacarias 9:9": "O rei que viria num jumentinho",
+      "Salmos 22:18": "Roupas repartidas, sorte lançada",
+      "Isaías 53:7": "Ele não abriu a boca",
+      "Salmos 16:10": "O salmo que Pedro citou",
+      "Jeremias 31:33": "Uma lei escrita no coração",
+      "Isaías 40:3": "A voz que prepara o caminho",
+      "Malaquias 3:1": "Um mensageiro viria antes",
+      "Daniel 7:14": "Um reino que não acaba"
+    },
+    parabolas: {
+      "Lucas 15:4": "Ele tinha cem e foi atrás de uma",
+      "Lucas 15:20": "O pai viu de longe",
+      "Mateus 13:31": "Começa do tamanho de um grão",
+      "Mateus 13:44": "Ele vendeu tudo por um campo",
+      "Mateus 13:45-46": "Uma pérola valia tudo",
+      "Lucas 10:33-34": "Quem parou para ajudar",
+      "Lucas 15:8": "Faltava uma moeda",
+      "Mateus 13:3": "Uma história sobre sementes",
+      "Mateus 25:21": "O que o servo fiel ouviu",
+      "Lucas 18:13": "Ele nem levantou os olhos",
+      "Mateus 13:33": "Um pouco de fermento"
+    },
+    segunda: {
+      "Atos 1:11": "Por que vocês olham para o céu?",
+      "João 14:3": "A promessa de voltar",
+      "1 Tessalonicenses 4:16": "Ao som da trombeta",
+      "Mateus 24:30": "O sinal no céu",
+      "Mateus 24:42": "Ninguém sabe o dia",
+      "Apocalipse 22:12": "Ele disse que vem",
+      "Tito 2:13": "O que a igreja aguarda",
+      "Hebreus 9:28": "Ele virá pela segunda vez",
+      "Mateus 24:36": "Nem os anjos sabem",
+      "Filipenses 3:20": "Onde fica a nossa pátria",
+      "Apocalipse 1:7": "Todo olho o verá",
+      "Mateus 25:13": "Nem o dia nem a hora"
+    },
+    apocalipse: {
+      "Apocalipse 21:4": "Quando não houver mais choro",
+      "Apocalipse 21:5": "Quando tudo será novo",
+      "Apocalipse 3:20": "Tem alguém batendo à porta",
+      "Apocalipse 1:8": "Aquele que é, que era e que vem",
+      "Apocalipse 22:13": "O que quer dizer Alfa e Ômega",
+      "Apocalipse 21:1": "Um novo céu e uma nova terra",
+      "Apocalipse 2:10": "Para quem sofre por crer",
+      "Apocalipse 22:20": "O penúltimo versículo da Bíblia",
+      "Apocalipse 7:17": "Quem vai enxugar as lágrimas",
+      "Apocalipse 4:8": "O louvor que não para",
+      "Apocalipse 1:3": "Uma bênção para quem lê"
+    }
+  };
+  function ganchoProprio(v) {
+    const cat = categoriaDeTema(v?.tema);
+    return cat && GANCHOS_PROPRIOS[cat.id]?.[v.referencia] || null;
   }
 
   // js/render/direcao.js — v1.9.0: paisagens, câmera, estilo, roteiro.
@@ -15218,6 +15647,7 @@ canvas { display: block; }
   }
 
   var PERGUNTAS_ABERTURA = {
+    anonovo: ["O que você espera do ano novo?", "Como você quer começar o ano?"],
     natal: ["O que o Natal significa para você?", "Você já leu a história do Natal na Bíblia?"],
     filho: ["Quem é Jesus para você?", "O que a Bíblia diz sobre quem Jesus é?"],
     cruz: ["Você sabe o que a cruz significa?", "O que mudou com a ressurreição de Jesus?"],
@@ -15255,37 +15685,38 @@ canvas { display: block; }
   var PROVERBIO_ABERTURA = ["Um provérbio da Bíblia", "Esse ditado está na Bíblia", "Sabedoria antiga para hoje", "Leia até o fim", "Um conselho de Provérbios"];
   var PROMESSAS_ABERTURA = ["Existe uma promessa neste versículo", "Uma promessa para guardar hoje", "Guarde esta promessa no coração", "Deus fez esta promessa"];
   var PERGUNTAS_FINAIS = {
-    natal: ["O que o nascimento de Jesus significa para você?", "Para quem você deseja um feliz Natal?"],
-    filho: ["Quem é Jesus para você?", "Como você contaria a alguém quem é Jesus?"],
-    cruz: ["O que a cruz significa para você?", "O que a ressurreição de Jesus muda na sua vida?"],
-    fe: ["Em que área você precisa confiar mais em Deus?", "Qual oração você está esperando Deus responder?"],
-    esperanca: ["O que você ainda espera de Deus?", "O que mantém a sua esperança de pé?"],
-    paz: ["O que você precisa entregar para ter paz?", "O que tem tirado o seu sono?"],
-    gratidao: ["Pelo que você é grato hoje?", "Escreva uma bênção que você recebeu hoje."],
-    amor: ["Existe alguém que você precisa perdoar?", "Quem precisa saber desse amor hoje?"],
-    familia: ["Por quem da sua família você está orando?", "Escreva o nome de quem você entrega a Deus."],
-    ansiedade: ["O que você precisa entregar a Deus hoje?", "Qual preocupação você vai deixar nas mãos de Deus?"],
-    sabedoria: ["Que decisão você está entregando a Deus?", "Qual foi o melhor conselho que você já recebeu?"],
-    coragem: ["Qual medo você vai enfrentar com Deus?", "Quem você quer encorajar com este versículo?"],
-    oracao: ["Qual pedido você quer deixar nos comentários?", "Por quem você está orando hoje?"],
-    proposito: ["O que você acredita que Deus te chamou para fazer?", "Você já descobriu o seu chamado?"],
-    parabolas: ["O que esta parábola ensina para você hoje?", "Com quem desta parábola você se parece?"],
-    profecias: ["Você já conhecia esta profecia?", "Qual profecia da Bíblia mais te impressiona?"],
-    milagres: ["Você já viu Deus agir na sua vida?", "Qual milagre da Bíblia você mais gosta?"],
-    jesus: ["O que este momento da vida de Jesus te ensina?", "Qual momento da vida de Jesus mais te marca?"],
-    segunda: ["Como esta promessa muda o seu dia de hoje?", "O que você quer estar fazendo quando Jesus voltar?"],
-    apocalipse: ["Qual promessa deste texto mais te consola?", "Você já leu o Apocalipse inteiro?"],
-    cura: ["Por quem você está orando por cura?", "Escreva o nome de quem precisa de oração."],
-    provisao: ["O que você está confiando a Deus hoje?", "Qual necessidade você está entregando a Deus?"],
-    obediencia: ["Qual passo de obediência você vai dar hoje?", "O que Deus já te pediu e você ainda não fez?"],
-    arrependimento: ["O que você quer deixar para trás hoje?", "Você acredita que Deus perdoa de verdade?"],
-    salvacao: ["Você já entregou a sua vida a Jesus?", "Quem você quer que conheça esta verdade?"],
-    promessas: ["Qual promessa de Deus você está segurando?", "Qual promessa você precisava lembrar hoje?"],
-    protecao: ["Por quem você quer pedir proteção hoje?", "Quem você coloca nas mãos de Deus hoje?"],
-    perseveranca: ["Em que você não vai desistir?", "O que você está esperando há muito tempo?"],
-    batalhas: ["Qual batalha você está entregando a Deus?", "Você já venceu uma luta com a ajuda de Deus?"],
-    justica: ["Como você pode praticar a justiça hoje?", "Você já viu Deus fazer justiça?"],
-    misericordia: ["Você já experimentou a misericórdia de Deus?", "Com quem você pode ser misericordioso hoje?"],
+    anonovo: ["Qual é a sua oração para o ano novo?", "O que você quer deixar neste ano?", "Pelo que você agradece neste ano?", "Que passo você quer dar com Deus?", "Escreva uma palavra para o seu ano."],
+    natal: ["O que o nascimento de Jesus significa para você?", "Para quem você deseja um feliz Natal?", "O que você quer agradecer neste Natal?", "Vocês leem a história do Natal em família?", "Que parte do Natal você mais gosta?"],
+    filho: ["Quem é Jesus para você?", "Como você contaria a alguém quem é Jesus?", "Qual nome de Jesus fala mais com você?", "Quem apresentou Jesus a você?", "Qual \"Eu sou\" de Jesus você mais gosta?"],
+    cruz: ["O que a cruz significa para você?", "O que a ressurreição de Jesus muda na sua vida?", "Que palavra da cruz mais marca você?", "O que você sente ao ler isto?", "Como você agradece por isto?"],
+    fe: ["Em que área você precisa confiar mais em Deus?", "Qual oração você está esperando Deus responder?", "O que fortalece a sua fé?", "Quando você confiou sem ver?", "O que é fé, em uma palavra?"],
+    esperanca: ["O que você ainda espera de Deus?", "O que mantém a sua esperança de pé?", "Qual versículo te dá esperança?", "Quem precisa de esperança hoje?", "O que você espera para este mês?"],
+    paz: ["O que você precisa entregar para ter paz?", "O que tem tirado o seu sono?", "Onde você encontra paz?", "Que lugar acalma você?", "Quem precisa de paz hoje?"],
+    gratidao: ["Pelo que você é grato hoje?", "Escreva uma bênção que você recebeu hoje.", "Diga três motivos para agradecer.", "A quem você quer agradecer hoje?", "O que foi bom na sua semana?"],
+    amor: ["Existe alguém que você precisa perdoar?", "Quem precisa saber desse amor hoje?", "Quem mostrou o amor de Deus a você?", "Como você demonstra amor em casa?", "Qual palavra resume o amor de Deus?"],
+    familia: ["Por quem da sua família você está orando?", "Escreva o nome de quem você entrega a Deus.", "De quem da família você lembrou agora?", "O que une a sua família?", "Vocês oram juntos em casa?"],
+    ansiedade: ["O que você precisa entregar a Deus hoje?", "Qual preocupação você vai deixar nas mãos de Deus?", "O que te ajuda a se acalmar?", "Como está o seu coração hoje, de 0 a 10?", "Por qual preocupação podemos orar?"],
+    sabedoria: ["Que decisão você está entregando a Deus?", "Qual foi o melhor conselho que você já recebeu?", "Quem te dá bons conselhos?", "Que conselho você daria a um jovem?", "O que você aprendeu esta semana?"],
+    coragem: ["Qual medo você vai enfrentar com Deus?", "Quem você quer encorajar com este versículo?", "O que te dá coragem?", "Qual passo você está adiando?", "Quem é corajoso na sua vida?"],
+    oracao: ["Qual pedido você quer deixar nos comentários?", "Por quem você está orando hoje?", "Em que hora do dia você ora?", "Qual oração Deus já respondeu?", "Escreva um nome para orarmos."],
+    proposito: ["O que você acredita que Deus te chamou para fazer?", "Você já descobriu o seu chamado?", "O que você faz com alegria?", "Como você serve às pessoas?", "O que você quer começar?"],
+    parabolas: ["O que esta parábola ensina para você hoje?", "Com quem desta parábola você se parece?", "Qual parábola você mais gosta?", "Você já conhecia esta história?", "O que mais chamou a sua atenção?"],
+    profecias: ["Você já conhecia esta profecia?", "Qual profecia da Bíblia mais te impressiona?", "Que detalhe chamou a sua atenção?", "Você já leu este livro da Bíblia?", "Onde você vê o cumprimento disto?"],
+    milagres: ["Você já viu Deus agir na sua vida?", "Qual milagre da Bíblia você mais gosta?", "De que outro milagre você se lembra?", "Qual milagre você queria ter visto?", "O que você sentiria se estivesse lá?"],
+    jesus: ["O que este momento da vida de Jesus te ensina?", "Qual momento da vida de Jesus mais te marca?", "O que você perguntaria a Jesus?", "Qual frase de Jesus você mais repete?", "O que mais chama a sua atenção nele?"],
+    segunda: ["Como esta promessa muda o seu dia de hoje?", "O que você quer estar fazendo quando Jesus voltar?", "Você costuma pensar na volta de Jesus?", "O que muda quando lembramos disso?", "Que palavra resume esta promessa?"],
+    apocalipse: ["Qual promessa deste texto mais te consola?", "Você já leu o Apocalipse inteiro?", "Você lê o Apocalipse com medo ou esperança?", "O que você sente ao ler isto?", "Que parte do Apocalipse você quer entender?"],
+    cura: ["Por quem você está orando por cura?", "Escreva o nome de quem precisa de oração.", "Quem você quer lembrar em oração?", "O que te dá força nos dias difíceis?", "Quem cuidou de você quando precisou?"],
+    provisao: ["O que você está confiando a Deus hoje?", "Qual necessidade você está entregando a Deus?", "O que você já recebeu sem esperar?", "O que não falta na sua casa?", "De que cuidado de Deus você se lembra?"],
+    obediencia: ["Qual passo de obediência você vai dar hoje?", "O que Deus já te pediu e você ainda não fez?", "O que é mais difícil para você obedecer?", "Quem te ensinou a ouvir a Deus?", "Qual ensino de Jesus você quer viver?"],
+    arrependimento: ["O que você quer deixar para trás hoje?", "Você acredita que Deus perdoa de verdade?", "A quem você precisa pedir perdão?", "O que te trouxe de volta?", "Por onde você quer recomeçar?"],
+    salvacao: ["Você já entregou a sua vida a Jesus?", "Quem você quer que conheça esta verdade?", "Quando você conheceu Jesus?", "Quem te falou de Jesus primeiro?", "O que a salvação significa para você?"],
+    promessas: ["Qual promessa de Deus você está segurando?", "Qual promessa você precisava lembrar hoje?", "Qual promessa você já viu cumprida?", "Que promessa você ainda espera?", "Qual versículo você sabe de cor?"],
+    protecao: ["Por quem você quer pedir proteção hoje?", "Quem você coloca nas mãos de Deus hoje?", "De que livramento você se lembra?", "Qual salmo você lê quando tem medo?", "Onde você se sente seguro?"],
+    perseveranca: ["Em que você não vai desistir?", "O que você está esperando há muito tempo?", "O que te faz continuar?", "Há quanto tempo você espera?", "Quem te animou a não parar?"],
+    batalhas: ["Qual batalha você está entregando a Deus?", "Você já venceu uma luta com a ajuda de Deus?", "O que te fortalece na luta?", "Qual versículo te firma na batalha?", "Por qual batalha podemos orar?"],
+    justica: ["Como você pode praticar a justiça hoje?", "Você já viu Deus fazer justiça?", "O que é ser justo para você?", "Quem precisa de justiça hoje?", "Onde você queria ver mais justiça?"],
+    misericordia: ["Você já experimentou a misericórdia de Deus?", "Com quem você pode ser misericordioso hoje?", "Quem já teve paciência com você?", "Quando você recebeu uma nova chance?", "A quem você quer dar outra chance?"],
     "pv-palavras": ["Qual palavra você precisa segurar hoje?", "Você conhece alguém assim?"],
     "pv-trabalho": ["Qual dos dois você tem sido?", "Concorda? Comente."],
     "pv-dinheiro": ["Esse conselho vale para hoje?", "Concorda? Comente."],
@@ -15304,20 +15735,26 @@ canvas { display: block; }
   var TIPOS_ENCERRAMENTO = [["nenhum", "Sem chamada"], ["pergunta", "Pergunta para comentar"], ["compartilhe", "Compartilhar"], ["amem", "Amém / salvar"], ["serie", "Série (Parte 1, 2…)"]];
   var DURACAO_ENCERRAMENTO = 3;
 
-  function textoDaAbertura(config, v) {
-    if (config?.textoGancho) return config.textoGancho;
-    const s = hashTexto(v?.id || v?.referencia || "");
+  /** As frases possíveis para abrir este versículo, no estilo escolhido. */
+  function opcoesDaAbertura(config, v) {
     const estilo = config?.estiloAbertura || "situacao";
     const cat = categoriaDeTema(v?.tema);
-    if (estilo === "pergunta") return escolher(cat && PERGUNTAS_ABERTURA[cat.id] || PERGUNTAS_ABERTURA_GERAIS, s);
-    if (estilo === "reflexao") return escolher(REFLEXOES_ABERTURA, s);
-    if (estilo === "promessa") return escolher(PROMESSAS_ABERTURA, s);
-    if (estilo === "proverbio") return escolher(PROVERBIO_ABERTURA, s);
+    if (estilo === "pergunta") return cat && PERGUNTAS_ABERTURA[cat.id] || PERGUNTAS_ABERTURA_GERAIS;
+    if (estilo === "reflexao") return REFLEXOES_ABERTURA;
+    if (estilo === "promessa") return PROMESSAS_ABERTURA;
+    if (estilo === "proverbio") return PROVERBIO_ABERTURA;
     const base = cat?.base || v?.tema;
-    if (GANCHOS_POR_TEMA[base]) return escolher(GANCHOS_POR_TEMA[base], s);
-    if (cat && GANCHOS_POR_CATEGORIA[cat.id]) return escolher(GANCHOS_POR_CATEGORIA[cat.id], s);
-    if (cat?.grupo === "proverbios") return escolher(PROVERBIO_ABERTURA, s);
-    return escolher(GANCHOS_GERAIS, s);
+    if (GANCHOS_POR_TEMA[base]) return GANCHOS_POR_TEMA[base];
+    if (cat && GANCHOS_POR_CATEGORIA[cat.id]) return GANCHOS_POR_CATEGORIA[cat.id];
+    if (cat?.grupo === "proverbios") return PROVERBIO_ABERTURA;
+    return GANCHOS_GERAIS;
+  }
+  function textoDaAbertura(config, v) {
+    if (config?.textoGancho) return config.textoGancho;
+    // O gancho escrito para o versículo vale no estilo padrão ("situação");
+    // quem escolheu pergunta, reflexão ou promessa continua com o que escolheu.
+    const proprio = (config?.estiloAbertura || "situacao") === "situacao" ? ganchoProprio(v) : null;
+    return proprio || escolher(opcoesDaAbertura(config, v), hashTexto(v?.id || v?.referencia || ""));
   }
   /** Tempo de leitura da abertura: frase curta 2 s, pergunta longa até 3,4 s. */
   function duracaoDoGancho(config, v) {
@@ -15327,18 +15764,49 @@ canvas { display: block; }
   function duracaoDoEncerramento(config) {
     return config?.encerramento && config.encerramento !== "nenhum" ? DURACAO_ENCERRAMENTO : 0;
   }
-  function textoDoEncerramento(config, v) {
+  function opcoesDoEncerramento(config, v) {
     const tipo = config?.encerramento;
-    const s = hashTexto(v?.id || v?.referencia || "");
-    if (tipo === "serie") {
+    if (tipo === "compartilhe") return ENCERRAMENTOS.compartilhe;
+    if (tipo === "amem") return ENCERRAMENTOS.amem;
+    const cat = categoriaDeTema(v?.tema);
+    return cat && PERGUNTAS_FINAIS[cat.id] || ENCERRAMENTOS.pergunta;
+  }
+  function textoDoEncerramento(config, v) {
+    if (config?.encerramento === "serie") {
       const ep = config.episodio;
       if (!ep) return "Siga para ver a próxima parte";
+      // Série diária (Provérbios em 31 dias): convida a ler o capítulo de hoje.
+      if (ep.livro) {
+        return ep.n < ep.total
+          ? `Leia ${ep.livro} ${ep.n} hoje.\nAmanhã, o capítulo ${ep.n + 1}.`
+          : `${ep.total} dias, ${ep.total} capítulos.\nQual ficou com você?`;
+      }
       return ep.n < ep.total ? `Continua na parte ${ep.n + 1}. Siga para não perder.` : "Fim da série. Qual parte falou mais com você?";
     }
-    if (tipo === "compartilhe") return escolher(ENCERRAMENTOS.compartilhe, s);
-    if (tipo === "amem") return escolher(ENCERRAMENTOS.amem, s);
-    const cat = categoriaDeTema(v?.tema);
-    return escolher(cat && PERGUNTAS_FINAIS[cat.id] || ENCERRAMENTOS.pergunta, s);
+    return config?.textoFinal || escolher(opcoesDoEncerramento(config, v), hashTexto(v?.id || v?.referencia || ""));
+  }
+  /**
+   * Num lote, duas aberturas (ou duas perguntas finais) iguais parecem o mesmo
+   * vídeo. Quem repetir troca pela próxima frase livre da mesma lista.
+   */
+  function variarFrases(config, v, usadas) {
+    const livre = (atual, opcoes, conjunto) => {
+      const texto = conjunto.has(atual) ? opcoes.find((t) => !conjunto.has(t)) || atual : atual;
+      conjunto.add(texto);
+      return texto;
+    };
+    if (config.gancho && !config.textoGancho) {
+      const atual = textoDaAbertura(config, v);
+      const texto = livre(atual, opcoesDaAbertura(config, v), usadas.abertura);
+      if (texto !== atual) config.textoGancho = texto;
+    }
+    if (["pergunta", "compartilhe", "amem"].includes(config.encerramento)) {
+      const atual = textoDoEncerramento(config, v);
+      // Acabaram as perguntas da categoria: entram as que servem a qualquer versículo.
+      const opcoes = opcoesDoEncerramento(config, v);
+      const texto = livre(atual, config.encerramento === "pergunta" ? [...opcoes, ...ENCERRAMENTOS.pergunta] : opcoes, usadas.fim);
+      if (texto !== atual) config.textoFinal = texto;
+    }
   }
   /** Momento em que cada linha entra no ritmo "calmo": no passo de leitura. */
   /** Onde o provérbio vira: antes de "mas"/"porém" ou no primeiro ";". -1 se não houver. */
@@ -15376,6 +15844,8 @@ canvas { display: block; }
       minimo: Math.ceil(abertura + Math.max(5, palavras / 3.2 + 1.5) + fecho + 0.6)
     };
   }
+  /** Duração de referência para escolher clipes: na automática, a média dos textos. */
+  var duracaoPrevista = (p) => p.duracaoAuto ? 20 : Number(p.duracao) || 15;
   function inicioDaNarracao(config, v) {
     return (config?.gancho ? duracaoDoGancho(config, v) : 0) + 0.35;
   }
@@ -15658,8 +16128,77 @@ canvas { display: block; }
     }
   }
 
+  // js/data/series.js — v1.16.0: séries diárias, um vídeo por dia.
+  //
+  // Provérbios tem 31 capítulos: cabe um por dia no mês. Cada dia traz um
+  // versículo daquele capítulo, com a sua abertura e a sua pergunta, e o fim
+  // convida a ler o capítulo inteiro e a voltar amanhã. Como no resto do app,
+  // aqui fica só a REFERÊNCIA: o texto vem da Almeida na hora de gerar.
+  var SERIE_PROVERBIOS = {
+    id: "proverbios31",
+    nome: "Provérbios em 31 dias",
+    livro: "Provérbios",
+    dias: [
+      { ref: "Provérbios 1:7", gancho: "Onde começa a sabedoria", pergunta: "O que é temor do Senhor para você?" },
+      { ref: "Provérbios 2:6", gancho: "De onde vem a sabedoria", pergunta: "Em que você precisa de sabedoria hoje?" },
+      { ref: "Provérbios 3:5-6", gancho: "Quando você não entende o caminho", pergunta: "Que caminho você está entregando a Deus?" },
+      { ref: "Provérbios 4:23", gancho: "O que merece o seu maior cuidado", pergunta: "O que tem ocupado o seu coração?" },
+      { ref: "Provérbios 5:21", gancho: "Quem vê o que ninguém vê", pergunta: "Isso te consola ou te alerta?" },
+      { ref: "Provérbios 6:6", gancho: "O que a formiga tem a ensinar", pergunta: "O que você vai parar de adiar?" },
+      { ref: "Provérbios 7:2", gancho: "Guarde como a menina dos olhos", pergunta: "Qual versículo você guarda de cor?" },
+      { ref: "Provérbios 8:11", gancho: "O que vale mais do que joias", pergunta: "O que você não trocaria por dinheiro?" },
+      { ref: "Provérbios 9:8", gancho: "Como você recebe uma correção?", pergunta: "Quem pode te corrigir com carinho?" },
+      { ref: "Provérbios 10:12", gancho: "Quando alguém erra com você", pergunta: "A quem você quer responder com amor?" },
+      { ref: "Provérbios 11:25", gancho: "Para quem vive cuidando dos outros", pergunta: "Quem já cuidou de você?" },
+      { ref: "Provérbios 12:25", gancho: "Quando a ansiedade pesa no coração", pergunta: "Qual palavra alegrou você esta semana?" },
+      { ref: "Provérbios 13:20", gancho: "Com quem você tem andado?", pergunta: "Quem te faz ser uma pessoa melhor?" },
+      { ref: "Provérbios 14:30", gancho: "O que a inveja faz por dentro", pergunta: "O que traz tranquilidade ao seu coração?" },
+      { ref: "Provérbios 15:1", gancho: "Antes de responder com raiva", pergunta: "O que te ajuda a responder com calma?" },
+      { ref: "Provérbios 16:3", gancho: "Antes de começar qualquer projeto", pergunta: "Qual projeto você entrega ao Senhor?" },
+      { ref: "Provérbios 17:17", gancho: "Quem fica quando tudo aperta", pergunta: "Marque um amigo que ficou." },
+      { ref: "Provérbios 18:10", gancho: "Para onde você corre no aperto?", pergunta: "Qual nome de Deus fala mais com você?" },
+      { ref: "Provérbios 19:21", gancho: "Quando os seus planos mudam", pergunta: "Que plano seu mudou para melhor?" },
+      { ref: "Provérbios 20:22", gancho: "Quando dá vontade de revidar", pergunta: "O que te ajuda a não revidar?" },
+      { ref: "Provérbios 21:31", gancho: "Você se prepara. E depois?", pergunta: "Para o que você está se preparando?" },
+      { ref: "Provérbios 22:6", gancho: "Para quem está criando filhos", pergunta: "O que você aprendeu em casa e guarda até hoje?" },
+      { ref: "Provérbios 23:17-18", gancho: "Quando o errado parece se dar bem", pergunta: "O que mantém a sua esperança?" },
+      { ref: "Provérbios 24:16", gancho: "Para quem caiu de novo", pergunta: "O que te ajudou a levantar?" },
+      { ref: "Provérbios 25:11", gancho: "A palavra certa, na hora certa", pergunta: "Quem precisa ouvir uma boa palavra hoje?" },
+      { ref: "Provérbios 26:20", gancho: "Como uma briga se apaga", pergunta: "Qual conversa você prefere não alimentar?" },
+      { ref: "Provérbios 27:1", gancho: "O amanhã não está garantido", pergunta: "O que você não quer deixar para amanhã?" },
+      { ref: "Provérbios 28:13", gancho: "Para quem carrega algo escondido", pergunta: "O que a misericórdia de Deus muda em você?" },
+      { ref: "Provérbios 29:25", gancho: "O que os outros vão pensar?", pergunta: "Que receio você quer entregar a Deus?" },
+      { ref: "Provérbios 30:5", gancho: "Uma palavra em que dá para confiar", pergunta: "Qual versículo sustenta você?" },
+      { ref: "Provérbios 31:30", gancho: "O que fica quando a beleza passa", pergunta: "Qual mulher de fé inspira você?" }
+    ]
+  };
+  /** Dia em que a série está: o seguinte ao último gerado neste aparelho. */
+  function diaDaSerie(serie = SERIE_PROVERBIOS) {
+    const n = Number(obter().preferencias.serieDia) || 1;
+    return n >= 1 && n <= serie.dias.length ? n : 1;
+  }
+  async function versiculosDaSerie(serie, inicio, quantidade) {
+    const doc = await carregar2();
+    return serie.dias.slice(inicio - 1, inicio - 1 + quantidade).map((dia, k) => {
+      const v = versiculoDaReferencia(doc, dia.ref);
+      if (!v) return null;
+      const { partes, ...resto } = v;
+      return {
+        ...resto,
+        tema: serie.nome,
+        serie: { id: serie.id, nome: serie.nome, livro: serie.livro, n: inicio + k, total: serie.dias.length, gancho: dia.gancho, pergunta: dia.pergunta }
+      };
+    }).filter(Boolean);
+  }
+  /** Lista do Estúdio: em que dia começar. */
+  function opcoesDaSerie(serie = SERIE_PROVERBIOS) {
+    const atual = diaDaSerie(serie);
+    return serie.dias.map((dia, i) => `<option value="${i + 1}" ${i + 1 === atual ? "selected" : ""}>Dia ${i + 1} · ${dia.ref}</option>`).join("");
+  }
+
   // js/ui/formatos.js — v1.9.0: formatos com roteiro próprio sobre o versículo.
   var PRESETS_FORMATO = {
+    serie31: { rotulo: "Provérbios em 31 dias", config: { gancho: true, revelarEmPartes: true, corteNaVirada: true, encerramento: "serie" } },
     diario: { rotulo: "Versículo do dia", config: { gancho: true, encerramento: "pergunta" } },
     reflexao: { rotulo: "Reflexão bíblica", config: { gancho: true, estiloAbertura: "reflexao", revelarEmPartes: true, ritmo: "calmo", encerramento: "pergunta" } },
     promessa: { rotulo: "Promessas bíblicas", categorias: ["promessas", "protecao"], config: { gancho: true, estiloAbertura: "promessa", encerramento: "amem" } },
@@ -15728,6 +16267,20 @@ canvas { display: block; }
         registrarLote(itens);
         avisar(`${itens.length} comparação(ões) pronta(s).`, "ok");
         irPara("videos");
+        return;
+      }
+      if (p.modo === "serie31") {
+        const inicio = diaDaSerie();
+        const versiculos = await versiculosDaSerie(SERIE_PROVERBIOS, inicio, p.quantidade);
+        if (!versiculos.length) return avisar("Não consegui ler os capítulos na Bíblia.", "erro");
+        await garantirFundos({ ...p, categorias: ["pv-sabedoria"] }, botao, versiculos);
+        marcarComoRecentes(versiculos.map((v) => v.id));
+        const ultimo = versiculos[versiculos.length - 1].serie;
+        criarLoteCom(versiculos, { ...preset.config, rotuloLote: `${preset.rotulo} · dia ${inicio}${ultimo.n > inicio ? ` a ${ultimo.n}` : ""}` });
+        // O próximo lote continua daqui; depois do dia 31, volta ao 1.
+        atualizarPreferencias({ serieDia: ultimo.n < ultimo.total ? ultimo.n + 1 : 1 });
+        const lista = document.getElementById("campo-serie");
+        if (lista) lista.innerHTML = opcoesDaSerie();
         return;
       }
       if (p.modo === "oracao") {
@@ -15871,7 +16424,7 @@ canvas { display: block; }
       cena._desenharVeu();
       const m = this.marcos(duracao);
       if (tempo < m.fimG) {
-        cena._desenharFrase(this.comp.titulo, tempo, m.fimG, { tamanho: 0.08, piso: 0.6 });
+        cena._desenharFrase(this.comp.titulo, tempo, m.fimG, { tamanho: 0.08, piso: 0.95 });
         this._subtitulo("Compare os dois textos", tempo, m.fimG, L, A);
       } else if (tempo >= m.fimCta) {
         const tipo = this.config?.encerramento;
@@ -15879,8 +16432,9 @@ canvas { display: block; }
         cena._desenharFrase(texto, tempo - m.fimCta, duracao - m.fimCta, { tamanho: 0.07, filete: true });
       } else {
         const saida = limitar((m.fimCta - tempo) / 0.5);
-        this._painel("a", A * 0.13, A * 0.405, limitar((tempo - m.fimG) / 0.6) * saida);
-        this._painel("b", A * 0.555, A * 0.405, limitar((tempo - m.entraB) / 0.6) * saida);
+        // As duas caixas entre as abas do alto e a legenda, lado de dentro dos botões.
+        this._painel("a", A * AREA.topo, A * 0.32, limitar((tempo - m.fimG) / 0.6) * saida);
+        this._painel("b", A * 0.46, A * 0.32, limitar((tempo - m.entraB) / 0.6) * saida);
       }
       if (this.config.marcaDagua) cena._desenharMarca(tempo, duracao);
       const op = opacidadeCena(tempo, duracao);
@@ -15923,12 +16477,16 @@ canvas { display: block; }
       if (alfa <= 1e-3) return;
       const { ctx, canvas } = this;
       const L = canvas.width;
-      const x = L * 0.06;
-      const w = L * 0.88;
-      const pad = L * 0.045;
+      const w = L * 0.72;
+      const x = (L - w) / 2;
+      const pad = L * 0.04;
       const lado2 = this.comp[lado];
+      // O rótulo encolhe para caber na caixa ("ANTIGO TESTAMENTO · DEUTERONÔMIO 8:3").
+      const textoRotulo = `${lado2.testamento}  ·  ${lado2.referencia.toUpperCase()}`;
+      let rotulo = L * 0.026;
+      ctx.font = `600 ${rotulo}px Sora, sans-serif`;
+      rotulo *= Math.min(1, (w - pad * 2) / ctx.measureText(textoRotulo).width);
       // A caixa encolhe até o tamanho do texto (máximo: h).
-      const rotulo = L * 0.026;
       const cab = pad * 0.8 + rotulo * 2;
       const { tam, linhas } = this._layout(lado, w - pad * 2, h - cab - pad * 0.7);
       h = Math.min(h, cab + linhas.length * tam * 1.32 + pad * 0.7);
@@ -15946,7 +16504,7 @@ canvas { display: block; }
       ctx.fillStyle = "#E7B84B";
       ctx.textBaseline = "top";
       ctx.textAlign = "left";
-      ctx.fillText(`${lado2.testamento}  ·  ${lado2.referencia.toUpperCase()}`, x + pad, y + pad * 0.8);
+      ctx.fillText(textoRotulo, x + pad, y + pad * 0.8);
       const topo = y + cab;
       ctx.font = `500 ${tam}px Fraunces, Georgia, serif`;
       const espaco = ctx.measureText(" ").width;
@@ -15990,6 +16548,73 @@ canvas { display: block; }
     }).filter(Boolean);
   }
 
+  // js/ui/escolha.js — v1.16.0: escolher o item em vez de sortear.
+  //
+  // Curiosidade, quiz, profecia e passagem só saíam por sorteio: para publicar
+  // "os magos eram três" era preciso gerar lotes até ele aparecer. Aqui a lista
+  // fica à mostra; com algo marcado, o lote é exatamente aquilo, na ordem em
+  // que foi marcado. Sem nada marcado, o sorteio continua como era.
+  var LIMITE_DA_ESCOLHA = 10;
+  var marcacoes = { curiosidade: /* @__PURE__ */ new Set(), pergunta: /* @__PURE__ */ new Set(), pares: /* @__PURE__ */ new Set(), passagem: /* @__PURE__ */ new Set() };
+  var FONTES_DA_ESCOLHA = {
+    curiosidade: { lista: listarCuriosidades, grupo: (x) => x.categoria, filtro: (p) => p.categoriaCuriosidade, titulo: (x) => x.titulo, detalhe: (x) => x.versiculo.referencia, chave: CHAVE_CURIOSIDADES_RECENTES, memoria: MEMORIA_CURIOSIDADES, nome: "curiosidade(s)" },
+    pergunta: { lista: listarPerguntas, grupo: (x) => x.categoria, filtro: (p) => p.categoriaPerg, titulo: (x) => x.pergunta, detalhe: (x) => x.categoria, chave: CHAVE_PERG_RECENTES, memoria: 10, nome: "pergunta(s)" },
+    pares: { lista: listarPares, grupo: (x) => x.assunto, filtro: (p) => p.assuntoPar, titulo: (x) => x.titulo, detalhe: (x) => `${x.profecia.referencia} → ${x.cumprimento.referencia}`, chave: CHAVE_PARES_RECENTES, memoria: MEMORIA_PARES, nome: "par(es)" },
+    passagem: { lista: listarPassagens, grupo: (x) => x.tema, filtro: (p) => p.temaPassagem, titulo: (x) => x.titulo, detalhe: (x) => x.versiculo.referencia, chave: CHAVE_PASSAGENS_RECENTES, memoria: MEMORIA_PASSAGENS, nome: "passagem(ns)" }
+  };
+  /** Itens do formato na categoria escolhida nos botões de cima. */
+  function itensDaEscolha(modo) {
+    const f = FONTES_DA_ESCOLHA[modo];
+    const filtro = f.filtro(obter().preferencias) || "todas";
+    return ["todas", "todos"].includes(filtro) ? f.lista() : f.lista().filter((x) => f.grupo(x) === filtro);
+  }
+  var blocoDaEscolha = (modo) => `
+          <details class="campo campo--dobra escolha" data-escolha="${modo}">
+            <summary><h3>Escolher da lista</h3><span class="escolha__conta" data-escolha-conta></span></summary>
+            <div class="escolha__corpo">
+              <p class="auto-fundos__nota">Marque até ${LIMITE_DA_ESCOLHA}: o lote sai só com eles. Sem nada marcado, o app sorteia.</p>
+              <input type="search" data-escolha-busca placeholder="Buscar pelo título" autocomplete="off" aria-label="Buscar na lista">
+              <div class="escolha__lista" data-escolha-lista></div>
+              <button type="button" class="botao botao--fantasma botao--pequeno" data-escolha-limpar hidden>Desmarcar tudo</button>
+            </div>
+          </details>`;
+  function atualizarEscolha(modo, { lista = true } = {}) {
+    const caixa = document.querySelector(`[data-escolha="${modo}"]`);
+    if (!caixa) return;
+    const f = FONTES_DA_ESCOLHA[modo];
+    const marcados = marcacoes[modo];
+    caixa.querySelector("[data-escolha-conta]").textContent = marcados.size ? `${marcados.size} na lista do lote` : "";
+    caixa.querySelector("[data-escolha-limpar]").hidden = !marcados.size;
+    if (lista && caixa.open) {
+      const busca = normalizar(caixa.querySelector("[data-escolha-busca]").value || "").trim();
+      const criados = new Set(obter().historico.map((h) => h.id));
+      // O que já está marcado continua à vista mesmo mudando a categoria.
+      const itens = [.../* @__PURE__ */ new Set([...f.lista().filter((x) => marcados.has(x.id)), ...itensDaEscolha(modo)])]
+        .filter((x) => !busca || marcados.has(x.id) || normalizar(`${f.titulo(x)} ${f.detalhe(x)}`).includes(busca));
+      caixa.querySelector("[data-escolha-lista]").innerHTML = itens.length ? itens.map((x) => `
+                <label class="opcao escolha__item">
+                  <input type="checkbox" data-escolher="${x.id}" ${marcados.has(x.id) ? "checked" : ""}>
+                  <span>${escapar2(f.titulo(x))}<small>${escapar2(f.detalhe(x))}${criados.has(x.id) ? " · já criado" : ""}</small></span>
+                </label>`).join("") : '<p class="auto-fundos__nota">Nada com essa busca.</p>';
+    }
+    const p = obter().preferencias;
+    const botao = document.getElementById("botao-gerar");
+    if (botao && p.modo === modo && !botao.disabled) botao.innerHTML = rotuloGerar(modo);
+    atualizarDica();
+  }
+  /** Os itens marcados, na ordem em que foram marcados; `null` para sortear. */
+  function pegarEscolhidos(modo) {
+    const f = FONTES_DA_ESCOLHA[modo];
+    const ids = [...marcacoes[modo]];
+    const itens = ids.map((id) => f.lista().find((x) => x.id === id)).filter(Boolean);
+    if (!itens.length) return null;
+    // Entram na memória do sorteio, para não voltarem no lote seguinte.
+    const recentes = ler(f.chave, []) || [];
+    gravar(f.chave, [...itens.map((x) => x.id), ...recentes.filter((id) => !ids.includes(id))].slice(0, f.memoria));
+    marcacoes[modo].clear();
+    return itens;
+  }
+
   // js/ui/studio.js
   var canvasPrevia = null;
   var renderizador = null;
@@ -16001,6 +16626,7 @@ canvas { display: block; }
   // chip liam listas diferentes, e o app aberto já em Paisagem mostrava a
   // nota dos pares.
   var NOTAS_MODO = {
+    serie31: "Um capítulo de Provérbios por dia, com o selo \"DIA 1 DE 31\" e o convite para ler o capítulo e voltar amanhã. A quantidade é quantos dias gerar de uma vez.",
     pares: "Dois versículos no mesmo vídeo: a promessa no Antigo Testamento e o cumprimento no Novo.",
     pergunta: "Pergunta na tela, três segundos de suspense e a resposta com o versículo. Formato que rende comentário.",
     lugar: "Paisagem com o nome do lugar no rodapé, sem versículo. Combine com uma trilha na aba de áudio.",
@@ -16016,6 +16642,7 @@ canvas { display: block; }
     proverbios: "Ditados de Provérbios. A primeira parte aparece, e a virada (\"mas…\") entra depois. Escolha assuntos ou deixe todos."
   };
   var ROTULOS_GERAR = {
+    serie31: "Gerar os dias",
     pares: "Gerar pares",
     pergunta: "Gerar perguntas",
     lugar: "Gerar paisagens",
@@ -16030,9 +16657,12 @@ canvas { display: block; }
     comparacao: "Gerar comparações",
     proverbios: "Gerar provérbios"
   };
-  var rotuloGerar = (modo) => `${icone("raio", { tamanho: 20 })}<span>${ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
+  var rotuloGerar = (modo) => {
+    const n = marcacoes[modo]?.size || 0;
+    return `${icone("raio", { tamanho: 20 })}<span>${n ? `Gerar ${n} da lista` : ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
+  };
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao", "proverbios"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31"];
 
   function montarEstudio() {
     const raiz = document.getElementById("tela-estudio");
@@ -16071,6 +16701,7 @@ canvas { display: block; }
                 .map((c) => chip("categoriaPerg", c, c[0].toUpperCase() + c.slice(1),
                                  (p.categoriaPerg || "todas") === c)).join("")}
             </div>`)}
+          ${blocoDaEscolha("pergunta")}
         </div>
 
         <div id="bloco-assunto-par" ${p.modo === "pares" ? "" : "hidden"}>
@@ -16080,6 +16711,12 @@ canvas { display: block; }
                 .map((a) => chip("assuntoPar", a, a[0].toUpperCase() + a.slice(1),
                                  (p.assuntoPar || "todos") === a)).join("")}
             </div>`)}
+          ${blocoDaEscolha("pares")}
+        </div>
+
+        <div id="bloco-serie" ${p.modo === "serie31" ? "" : "hidden"}>
+          ${bloco("Começar no dia", "O app lembra onde você parou.", `
+            <select class="seletor" id="campo-serie" aria-label="Dia em que a série começa">${opcoesDaSerie()}</select>`)}
         </div>
 
         <div id="bloco-proverbios" ${p.modo === "proverbios" ? "" : "hidden"}>
@@ -16096,6 +16733,7 @@ canvas { display: block; }
                 .map((t) => chip("temaPassagem", t, t === "todas" ? "Todas" : t,
                                  (p.temaPassagem || "todas") === t)).join("")}
             </div>`)}
+          ${blocoDaEscolha("passagem")}
         </div>
 
         <div id="bloco-categoria-curiosidade" ${p.modo === "curiosidade" ? "" : "hidden"}>
@@ -16105,6 +16743,7 @@ canvas { display: block; }
                 .map((c) => chip("categoriaCuriosidade", c.id, c.nome,
                                  (p.categoriaCuriosidade || "todas") === c.id)).join("")}
             </div>`)}
+          ${blocoDaEscolha("curiosidade")}
         </div>
 
         <div id="bloco-tema" ${MODOS_SEM_TEMA.includes(p.modo) ? "hidden" : ""}>
@@ -16115,7 +16754,7 @@ canvas { display: block; }
           </div>
           <p class="campo__sub">Categorias da Bíblia · toque em várias para combinar</p>
           <div class="chips chips--categorias" id="campo-categorias">
-            ${CATEGORIAS.filter((c) => !c.grupo).map((c) => `<button type="button" class="chip ${(p.categorias || []).includes(c.id) ? "chip--ativo" : ""}" data-categoria="${c.id}" aria-pressed="${(p.categorias || []).includes(c.id)}">${c.nome}</button>`).join("")}
+            ${categoriasDoEstudio().map((c) => `<button type="button" class="chip ${(p.categorias || []).includes(c.id) ? "chip--ativo" : ""}" data-categoria="${c.id}" aria-pressed="${(p.categorias || []).includes(c.id)}">${c.nome}</button>`).join("")}
             <button type="button" class="chip chip--limpar" data-categoria="__limpar">Limpar</button>
           </div>
           <p class="auto-fundos__nota">
@@ -16131,9 +16770,10 @@ canvas { display: block; }
               ${QUANTIDADES.map((q) => chip("quantidade", q, `${q} vídeo${q > 1 ? "s" : ""}`, q === p.quantidade)).join("")}
             </div>`)}
 
-          ${bloco("Duração", "Tempo de cada vídeo.", `
+          ${bloco("Duração", "Automática: pelo tamanho do texto. Nas outras, o vídeo ainda ganha alguns segundos se o texto precisar.", `
             <div class="chips" id="campo-duracao">
-              ${DURACOES.map((d) => chip("duracao", d, `${d}s`, d === p.duracao)).join("")}
+              ${chip("duracao", "auto", "Automática", Boolean(p.duracaoAuto))}
+              ${DURACOES.map((d) => chip("duracao", d, `${d}s`, !p.duracaoAuto && d === p.duracao)).join("")}
             </div>`)}
         </div>
 
@@ -16261,8 +16901,6 @@ canvas { display: block; }
           <p class="campo__sub">Ritmo do texto</p>
           <div class="chips">${[["calmo", "Calmo · linha a linha"], ["normal", "Normal"], ["dinamico", "Dinâmico"]].map(([id, nome]) => chip("ritmo", id, nome, (p.ritmo || "normal") === id)).join("")}</div>
           <label class="opcao"><input type="checkbox" data-pref="destaque" ${p.destaque ? "checked" : ""}><span>Destacar palavras-chave (Deus, fé, paz…)</span></label>
-          <label class="opcao"><input type="checkbox" data-pref="duracaoAuto" ${p.duracaoAuto ? "checked" : ""}><span>Duração automática pelo tamanho do texto</span></label>
-          <p class="auto-fundos__nota">Mesmo sem ela, o vídeo nunca fica curto demais para ler: se precisar, ganha alguns segundos.</p>
           <p class="campo__sub">Estilo da abertura (com o gancho ligado)</p>
           <div class="chips">${ESTILOS_ABERTURA.map(([id, nome]) => chip("estiloAbertura", id, nome, (p.estiloAbertura || "situacao") === id)).join("")}</div>
           <p class="campo__sub">Encerramento</p>
@@ -16277,7 +16915,9 @@ canvas { display: block; }
           <p class="auto-fundos__nota">
             Dois segundos com uma frase que endereça a situação de quem assiste
             ("se a sua mente não parou hoje"), antes do versículo. São os dois
-            primeiros segundos que decidem se a pessoa para de rolar.
+            primeiros segundos que decidem se a pessoa para de rolar. No estilo
+            Situação, Natal, Ano Novo, vida de Jesus, milagres e parábolas têm
+            uma frase para cada versículo.
           </p>
 
           <label class="opcao">
@@ -16345,8 +16985,28 @@ canvas { display: block; }
   var chip = (grupo, valor, rotulo, ativo, extra = "") => `
   <button type="button" class="chip ${ativo ? "chip--ativo" : ""}"
           data-grupo="${grupo}" data-valor="${valor}" aria-pressed="${ativo}" ${extra}>${rotulo}</button>`;
+  // Salvar um tema em "Meus temas" remonta o Estúdio. Sem soltar os ouvintes
+  // anteriores, cada toque numa categoria valia por dois: marcava e desmarcava.
+  var ouvintesDoEstudio = null;
   function ligarEventos(raiz) {
+    ouvintesDoEstudio?.abort();
+    ouvintesDoEstudio = new AbortController();
+    const { signal } = ouvintesDoEstudio;
+    raiz.addEventListener("input", (e) => {
+      const caixa = e.target.closest("[data-escolha-busca]")?.closest("[data-escolha]");
+      if (caixa) atualizarEscolha(caixa.dataset.escolha);
+    }, { signal });
+    raiz.querySelectorAll("[data-escolha]").forEach((caixa) => {
+      caixa.addEventListener("toggle", () => atualizarEscolha(caixa.dataset.escolha));
+    });
     raiz.addEventListener("click", (e) => {
+      const limpar2 = e.target.closest("[data-escolha-limpar]");
+      if (limpar2) {
+        const modo = limpar2.closest("[data-escolha]").dataset.escolha;
+        marcacoes[modo].clear();
+        atualizarEscolha(modo);
+        return;
+      }
       const catEl = e.target.closest("[data-categoria]");
       if (catEl) {
         const id = catEl.dataset.categoria;
@@ -16384,7 +17044,8 @@ canvas { display: block; }
       if (chipEl) {
         const { grupo, valor } = chipEl.dataset;
         const numerico = ["quantidade", "duracao"].includes(grupo);
-        atualizarPreferencias({ [grupo]: numerico ? Number(valor) : valor });
+        if (grupo === "duracao") atualizarPreferencias(valor === "auto" ? { duracaoAuto: true } : { duracaoAuto: false, duracao: Number(valor) });
+        else atualizarPreferencias({ [grupo]: numerico ? Number(valor) : valor });
         chipEl.parentElement.querySelectorAll(".chip").forEach((c) => {
           const ativo = c === chipEl;
           c.classList.toggle("chip--ativo", ativo);
@@ -16399,6 +17060,7 @@ canvas { display: block; }
           document.getElementById("bloco-continente").hidden = valor !== "lugar";
           document.getElementById("bloco-tema-passagem").hidden = valor !== "passagem";
           document.getElementById("bloco-proverbios").hidden = valor !== "proverbios";
+          document.getElementById("bloco-serie").hidden = valor !== "serie31";
           document.getElementById("bloco-categoria-curiosidade").hidden = valor !== "curiosidade";
           const nota = document.getElementById("nota-modo");
           nota.hidden = !NOTAS_MODO[valor];
@@ -16424,6 +17086,8 @@ canvas { display: block; }
           if (!temChave()) avisar("Para buscar paisagens, salve sua chave do Pexels no bloco Fundo.", "aviso", 7e3);
           else avisar(`${PAISAGENS[valor]?.nome || "Paisagens"} serão buscadas ao gerar o lote.`, "info", 4e3);
         }
+        const modoDaLista = { categoriaCuriosidade: "curiosidade", categoriaPerg: "pergunta", assuntoPar: "pares", temaPassagem: "passagem" }[grupo];
+        if (modoDaLista) atualizarEscolha(modoDaLista);
         if (grupo === "tema") sortearVersiculoPrevia();
         if (grupo === "duracao") inicioPrevia = performance.now();
         sincronizarRenderizador();
@@ -16436,7 +17100,7 @@ canvas { display: block; }
         aplicarCor(corEl.dataset.cor);
         return;
       }
-    });
+    }, { signal });
     document.getElementById("cor-livre").addEventListener("input", (e) => aplicarCor(e.target.value, false));
     document.getElementById("opcao-marca").addEventListener("change", (e) => {
       atualizarPreferencias({ marcaDagua: e.target.checked });
@@ -16502,6 +17166,19 @@ canvas { display: block; }
     });
     // v1.9.0: caixas da direção criativa e da narração.
     raiz.addEventListener("change", (e) => {
+      const marca = e.target.closest("[data-escolher]");
+      if (marca) {
+        const { escolha: modo } = marca.closest("[data-escolha]").dataset;
+        if (marca.checked && marcacoes[modo].size >= LIMITE_DA_ESCOLHA) {
+          marca.checked = false;
+          avisar(`O lote vai até ${LIMITE_DA_ESCOLHA} vídeos.`, "aviso", 4e3);
+          return;
+        }
+        if (marca.checked) marcacoes[modo].add(marca.dataset.escolher);
+        else marcacoes[modo].delete(marca.dataset.escolher);
+        atualizarEscolha(modo, { lista: false });
+        return;
+      }
       const el = e.target.closest("[data-pref]");
       if (el) {
         atualizarPreferencias({ [el.dataset.pref]: el.checked });
@@ -16510,10 +17187,15 @@ canvas { display: block; }
         retomarPrevia();
         return;
       }
+      if (e.target.id === "campo-serie") {
+        atualizarPreferencias({ serieDia: Number(e.target.value) || 1 });
+        atualizarDica();
+        return;
+      }
       if (e.target.id === "narracao-url" || e.target.id === "narracao-chave") {
         gravar(CHAVE_NARRACAO, { ...configNarracao(), url: document.getElementById("narracao-url").value.trim(), chave: document.getElementById("narracao-chave").value.trim() });
       }
-    });
+    }, { signal });
     document.getElementById("bloco-direcao")?.addEventListener("toggle", (e) => gravar("direcao-aberta", e.target.open));
     document.getElementById("botao-gerar").addEventListener("click", gerarLote);
   }
@@ -16614,7 +17296,7 @@ canvas { display: block; }
     try {
       const fundos = await obterFundosVariados(tiposDePaisagem(p, []), {
         quantidade: Math.min(Math.max(p.quantidade, 3), 6),
-        duracaoMinima: Number(p.duracao) || 15,
+        duracaoMinima: duracaoPrevista(p),
         aoProgredir: (feito, total2) => {
           botao.innerHTML = `<span>${feito}/${total2}</span>`;
         }
@@ -16663,11 +17345,26 @@ canvas { display: block; }
   function atualizarDica() {
     const p = obter().preferencias;
     const dica = document.getElementById("dica-gerar");
+    if (dica && p.modo === "serie31") {
+      const de = diaDaSerie();
+      const ate = Math.min(SERIE_PROVERBIOS.dias.length, de + p.quantidade - 1);
+      dica.textContent = `${ate > de ? `Dias ${de} a ${ate}` : `Dia ${de}`} de ${SERIE_PROVERBIOS.dias.length} · um vídeo por capítulo de Provérbios.`;
+      return;
+    }
     if (dica && (MODOS_CRIATIVOS.includes(p.modo) || p.modo === "versiculo" && p.categorias?.length)) {
       const preset = PRESETS_FORMATO[p.modo];
       const cats = (p.modo === "proverbios" ? p.assuntosProverbios || [] : preset?.categorias || p.categorias || []).map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
       const origem = p.modo === "diario" ? "um por dia, de todas as categorias" : p.modo === "oracao" ? `${ORACOES.length} orações da Bíblia` : p.modo === "comparacao" ? `${COMPARACOES.length} pares em que o Novo Testamento cita o Antigo` : p.modo === "proverbios" && !cats.length ? "todos os assuntos" : cats.length ? `combinando ${cats.join(" + ")}` : `tema ${p.tema}`;
       dica.textContent = `${p.modo === "diario" ? 1 : p.quantidade} vídeo(s) · ${preset?.rotulo || "Versículo"} · ${origem} · prioriza versículos nunca usados e livros diferentes.`;
+      return;
+    }
+    const marcados = marcacoes[p.modo]?.size;
+    if (dica && marcados) {
+      dica.textContent = `${marcados} vídeo(s) da sua lista · sem sorteio · duração pelo texto.`;
+      return;
+    }
+    if (dica && (p.modo === "pares" || p.modo === "pergunta")) {
+      dica.textContent = `${p.quantidade} vídeo(s) · ${itensDaEscolha(p.modo).length} ${FONTES_DA_ESCOLHA[p.modo].nome} no sorteio · duração pelo texto.`;
       return;
     }
     if (p.modo === "curiosidade") {
@@ -16685,7 +17382,7 @@ canvas { display: block; }
       return;
     }
     const disponiveis = doTema(p.tema).length;
-    document.getElementById("dica-gerar").textContent = `${p.quantidade} vídeo(s) de ${p.duracao}s no tema ${p.tema} — ${disponiveis} versículos disponíveis.`;
+    document.getElementById("dica-gerar").textContent = `${p.quantidade} vídeo(s) ${p.duracaoAuto ? "com duração pelo texto" : `de ${p.duracao}s`} no tema ${p.tema} — ${disponiveis} versículos disponíveis.`;
   }
   function sortearVersiculoPrevia() {
     const p = obter().preferencias;
@@ -16714,7 +17411,8 @@ canvas { display: block; }
     const quadro = () => {
       const telaVisivel = !document.getElementById("tela-estudio").closest("[data-tela]").hidden;
       if (telaVisivel && renderizador) {
-        const duracao = Number(obter().preferencias.duracao) || 15;
+        const pref = obter().preferencias;
+        const duracao = pref.duracaoAuto && versiculoPrevia ? duracaoIdeal(versiculoPrevia, pref).ideal : Number(pref.duracao) || 15;
         let tempo = (performance.now() - inicioPrevia) / 1e3;
         if (tempo > duracao + 0.6) {
           inicioPrevia = performance.now();
@@ -16738,10 +17436,10 @@ canvas { display: block; }
    * de mais fôlego que um, e o tamanho varia bastante entre eles.
    */
   function gerarLoteDePares(p) {
-    const escolhidos = sortearPares(p.quantidade, {
+    const lista = pegarEscolhidos("pares") || sortearPares(p.quantidade, {
       assunto: (p.assuntoPar || "todos") === "todos" ? null : p.assuntoPar
     });
-    if (!escolhidos.length) {
+    if (!lista.length) {
       avisar("Nenhum par encontrado para esse assunto.", "erro");
       return;
     }
@@ -16749,11 +17447,11 @@ canvas { display: block; }
     const formato = FORMATOS.find((f) => f.id === p.formato) || FORMATOS[0];
     const escolhido = fundoEscolhido();
     const fundos = escolhido
-      ? Array.from({ length: escolhidos.length }, () => escolhido)
-      : distribuir(obterFundos(), escolhidos.length);
-    const musicas = distribuir2(escolhidos.length);
+      ? Array.from({ length: lista.length }, () => escolhido)
+      : distribuir(obterFundos(), lista.length);
+    const musicas = distribuir2(lista.length);
 
-    const itens = escolhidos.map((par, i) => ({
+    const itens = lista.map((par, i) => ({
       id: `${par.id}-${Date.now()}-${i}`,
       par,
       // O card e o histórico esperam um versículo: o título do par vira rótulo
@@ -16785,7 +17483,7 @@ canvas { display: block; }
 
   /** Gera um lote de vídeos "pergunta e resposta". */
   function gerarLoteDePerguntas(p) {
-    const escolhidas = sortearPerguntas(p.quantidade, {
+    const escolhidas = pegarEscolhidos("pergunta") || sortearPerguntas(p.quantidade, {
       categoria: (p.categoriaPerg || "todas") === "todas" ? null : p.categoriaPerg
     });
     if (!escolhidas.length) {
@@ -16857,7 +17555,7 @@ canvas { display: block; }
       // (mar, monte, campo, céu…), mesmo número de downloads de antes.
       const fundos = await obterFundosVariados(tiposDePaisagem(p, versiculos), {
         quantidade: Math.min(Math.max(p.quantidade || 5, 3), 6),
-        duracaoMinima: p.transicao ? Math.ceil((Number(p.duracao) || 15) * 0.6) : Number(p.duracao) || 15,
+        duracaoMinima: p.transicao ? Math.ceil(duracaoPrevista(p) * 0.6) : duracaoPrevista(p),
         aoProgredir: (feito, total2) => {
           if (botao) botao.innerHTML = `<span>Fundos ${feito}/${total2}…</span>`;
         }
@@ -17256,12 +17954,13 @@ canvas { display: block; }
    */
   function gerarLoteDePassagens(p) {
     const tema = (p.temaPassagem || "todas") === "todas" ? null : p.temaPassagem;
-    const escolhidas = sortearPassagens(p.quantidade, { tema });
+    const daLista = pegarEscolhidos("passagem");
+    const escolhidas = daLista || sortearPassagens(p.quantidade, { tema });
     if (!escolhidas.length) {
       avisar(tema ? `Nenhuma passagem no tema ${tema}.` : "Nenhuma passagem na base.", "erro");
       return;
     }
-    if (escolhidas.length < p.quantidade) {
+    if (!daLista && escolhidas.length < p.quantidade) {
       avisar(`Só há ${escolhidas.length} passagem(ns)${tema ? ` em ${tema}` : ""}: o lote saiu menor.`, "aviso", 6e3);
     }
 
@@ -17310,12 +18009,13 @@ canvas { display: block; }
    */
   function gerarLoteDeCuriosidades(p) {
     const categoria = (p.categoriaCuriosidade || "todas") === "todas" ? null : p.categoriaCuriosidade;
-    const escolhidas = sortearCuriosidades(p.quantidade, { categoria });
+    const daLista = pegarEscolhidos("curiosidade");
+    const escolhidas = daLista || sortearCuriosidades(p.quantidade, { categoria });
     if (!escolhidas.length) {
       avisar("Nenhuma curiosidade nesta categoria.", "erro");
       return;
     }
-    if (escolhidas.length < p.quantidade) {
+    if (!daLista && escolhidas.length < p.quantidade) {
       avisar(`Só há ${escolhidas.length} curiosidade(s) nesta categoria: o lote saiu menor.`, "aviso", 6e3);
     }
     const formato = FORMATOS.find((f) => f.id === p.formato) || FORMATOS[0];
@@ -17427,9 +18127,17 @@ canvas { display: block; }
     const fundos = escolhido ? Array.from({ length: versiculos.length }, () => escolhido) : distribuirPorAfinidade(pool, versiculos);
     const musicas = distribuir2(versiculos.length);
     let esticados = 0;
+    const usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
     const itens = versiculos.map((versiculo, i) => {
       const config = { ...p, largura: formato.largura, altura: formato.altura };
       if (p.encerramento === "serie" && versiculos.length > 1) config.episodio = { n: i + 1, total: versiculos.length };
+      if (versiculo.serie) {
+        const s = versiculo.serie;
+        config.encerramento = "serie";
+        config.episodio = { n: s.n, total: s.total, rotulo: "DIA", livro: s.livro };
+        config.textoGancho = s.gancho;
+      }
+      variarFrases(config, versiculo, usadas);
       // Tempo de tela pelo tamanho do texto: nunca abaixo do mínimo de leitura.
       const { ideal, minimo } = duracaoIdeal(versiculo, config);
       const pedida = Number(p.duracao) || 15;
@@ -20324,7 +21032,9 @@ If you want to offset all timestamps of a track such that the first one is zero,
     // Campo ausente não pode derrubar o download: vídeos de par não têm tema,
     // e qualquer origem nova traria o mesmo risco.
     const limpo = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const partes = ["semear", limpo(versiculo?.tema), limpo(versiculo?.referencia)].filter(Boolean);
+    // Na série, o número do dia vem antes da referência: os arquivos ficam em ordem.
+    const dia = versiculo?.serie ? `dia-${String(versiculo.serie.n).padStart(2, "0")}` : "";
+    const partes = ["semear", limpo(versiculo?.tema), dia, limpo(versiculo?.referencia)].filter(Boolean);
     return `${partes.join("-") || "semear-video"}.${extensao}`;
   }
   function baixar(blob, nome) {
@@ -20397,6 +21107,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
   // Por tema, a hashtag de INTENÇÃO — a que alguém digitaria na busca ao
   // procurar por isso. Não é a mais bonita, é a mais procurada.
   var INTENCAO_POR_TEMA = {
+    "Provérbios em 31 dias": "#proverbios",
     "Fé": "#tenhafé",
     "Esperança": "#esperança",
     "Paz": "#pazdedeus",
@@ -20412,6 +21123,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
   // v1.13.0 — antes só os 10 temas-base tinham hashtag de intenção; as outras
   // categorias (e até "Fé e confiança", que não é "Fé") caíam no #biblia.
   var INTENCAO_POR_CATEGORIA_VERSO = {
+    anonovo: "#anonovo",
     natal: "#natal", filho: "#jesuscristo", cruz: "#ressurreicao",
     coragem: "#naotemas", oracao: "#oracao", obediencia: "#obediencia",
     arrependimento: "#arrependimento", salvacao: "#salvacao", promessas: "#promessasdedeus",
@@ -20447,13 +21159,18 @@ If you want to offset all timestamps of a track such that the first one is zero,
     oceania: "#oceania"
   };
 
+  // "Américas" ia toda como #naturezabrasil — até Banff e Machu Picchu.
+  function tagDaPaisagem({ continente, noBrasil } = {}) {
+    if (continente === "americas" && !noBrasil) return "#natureza";
+    return TAGS_PAISAGEM[continente] || "#natureza";
+  }
   function hashtags(versiculo, opcoes = {}) {
-    const { limite = 5, formato = "versiculo", categoria = null, continente = null } = opcoes;
+    const { limite = 5, formato = "versiculo", categoria = null } = opcoes;
     if (formato === "lugar") {
       return [
         "#maravilhasdedeus",
         "#criaçãodedeus",
-        TAGS_PAISAGEM[continente] || "#natureza",
+        tagDaPaisagem(opcoes),
         "#paisagens",
         MARCA_TAG
       ].slice(0, limite);
@@ -20547,6 +21264,9 @@ If you want to offset all timestamps of a track such that the first one is zero,
     "Salva para contar essa história para alguém."
   ];
 
+  var conviteDaSerie = (s) => s.n < s.total
+    ? `📖 Hoje, leia ${s.livro} ${s.n} inteiro. Amanhã: ${s.livro} ${s.n + 1}.`
+    : `📖 Hoje, leia ${s.livro} ${s.n} inteiro. Chegamos ao fim dos ${s.total} dias.`;
   function legenda(versiculo, opcoes = {}) {
     const tags = hashtags(versiculo, opcoes);
 
@@ -20563,14 +21283,12 @@ If you want to offset all timestamps of a track such that the first one is zero,
         sortear2(CHAMADAS_PAISAGEM)
       ].join("\n")
       : opcoes.formato === "pergunta"
-      ? [versiculo.texto, "", sortear2(CHAMADAS_QUIZ)].join("\n")
-      // Na passagem, o título abre a legenda: é o que faz quem passa o dedo
-      // rápido entender de que história se trata.
-      // Curiosidade: o título abre (é o fato em uma linha) e a referência
-      // vai junto, para quem quiser conferir.
+      ? [tituloDeBusca(versiculo, "pergunta"), "", sortear2(CHAMADAS_QUIZ)].join("\n")
+      // Em todos os formatos a primeira linha diz do que o vídeo trata, com as
+      // palavras que alguém buscaria. A referência vai junto, para conferir.
       : opcoes.formato === "curiosidade"
       ? [
-        versiculo.titulo || sortear2(ABERTURAS),
+        tituloDeBusca(versiculo, "curiosidade"),
         "",
         `"${versiculo.texto}"`,
         `— ${versiculo.referencia}`,
@@ -20579,7 +21297,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
       ].join("\n")
       : opcoes.formato === "leitura"
       ? [
-        versiculo.titulo || sortear2(ABERTURAS),
+        tituloDeBusca(versiculo, "leitura"),
         "",
         `"${versiculo.texto}"`,
         `— ${versiculo.referencia}`,
@@ -20588,7 +21306,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
       ].join("\n")
       : opcoes.formato === "passagem"
       ? [
-        versiculo.titulo || sortear2(ABERTURAS),
+        tituloDeBusca(versiculo, "passagem"),
         "",
         `"${versiculo.texto}"`,
         `— ${versiculo.referencia}`,
@@ -20596,11 +21314,15 @@ If you want to offset all timestamps of a track such that the first one is zero,
         sortear2(CHAMADAS_PASSAGEM)
       ].join("\n")
       : [
-        sortear2(ABERTURAS),
+        tituloDeBusca(versiculo, opcoes.formato),
+        // O gancho escrito para o versículo entra logo abaixo do título.
+        ...opcoes.gancho ? [opcoes.gancho] : [],
         "",
         `"${versiculo.texto}"`,
         `— ${versiculo.referencia}`,
         "",
+        // Série diária: convida a ler o capítulo e a voltar amanhã.
+        ...versiculo.serie ? [conviteDaSerie(versiculo.serie), ""] : [],
         sortear2(CHAMADAS)
       ].join("\n");
     // v1.12: com encerramento ligado, a legenda termina com a MESMA chamada do vídeo.
@@ -20632,6 +21354,7 @@ ${tags.join(" ")}`
     "Sabedoria": "Versículo de sabedoria"
   };
   var TITULO_POR_CATEGORIA = {
+    anonovo: "Versículo para o Ano Novo",
     natal: "Versículo de Natal", filho: "Quem é Jesus", cruz: "Cruz e ressurreição de Jesus",
     coragem: "Versículo contra o medo", oracao: "Versículo sobre oração", obediencia: "Versículo sobre obediência",
     arrependimento: "Versículo sobre arrependimento", salvacao: "Versículo sobre salvação", promessas: "Promessa de Deus",
@@ -20646,6 +21369,24 @@ ${tags.join(" ")}`
     if (!cat) return "Versículo do dia";
     if (cat.grupo === "proverbios") return `Provérbio sobre ${cat.nome.toLowerCase()}`;
     return TITULO_POR_CATEGORIA[cat.id] || TITULO_POR_TEMA[cat.base] || "Versículo do dia";
+  }
+  /**
+   * v1.16.0 — o que alguém digitaria para achar este vídeo, em uma linha. É o
+   * título no YouTube e a PRIMEIRA linha da legenda no TikTok, que também busca
+   * pelas palavras da legenda. Antes ela abria com uma frase solta ("Marque
+   * alguém que precisa ler isso"), que ninguém procura.
+   */
+  function tituloDeBusca(versiculo, formato = "versiculo") {
+    const v = versiculo || {};
+    const nome = v.titulo || v.referencia;
+    if (v.serie) return `${v.serie.nome}, dia ${v.serie.n}: ${v.referencia}`;
+    if (v.comparacao) return `${v.comparacao.titulo}: ${v.referencia}`;
+    if (formato === "pergunta") return `Quiz bíblico: ${v.texto}`;
+    if (formato === "curiosidade") return `Curiosidade bíblica: ${nome}`;
+    if (formato === "leitura") return `${nome} | Leitura bíblica`;
+    if (formato === "passagem") return `${nome} | História bíblica`;
+    if (formato === "pares") return `Profecia e cumprimento: ${nome}`;
+    return `${tituloDoTema(v.tema)}: ${v.referencia}`;
   }
   var NICHO_YOUTUBE = {
     versiculo: "#versiculododia",
@@ -20672,7 +21413,7 @@ ${tags.join(" ")}`
   function hashtagsYouTube(versiculo, opcoes = {}) {
     const formato = opcoes.formato || "versiculo";
     if (formato === "lugar") {
-      return [TAGS_PAISAGEM[opcoes.continente] || "#natureza", "#criaçãodedeus", MARCA_TAG];
+      return [tagDaPaisagem(opcoes), "#criaçãodedeus", MARCA_TAG];
     }
     const tagLivro = formato === "leitura" && opcoes.livro
       ? "#" + opcoes.livro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase()
@@ -20694,26 +21435,26 @@ ${tags.join(" ")}`
     let corpo;
     if (formato === "pergunta") {
       // A referência entrega a resposta: fica fora do título e da descrição.
-      titulo = `Quiz bíblico: ${v.texto}`;
+      titulo = tituloDeBusca(v, formato);
       corpo = [v.texto, "", "A resposta aparece no fim do vídeo.", sortear2(CHAMADAS_QUIZ)];
     } else if (formato === "lugar") {
       titulo = `${v.referencia} — ${minusculaInicial(v.texto)}`;
       corpo = [sortear2(ABERTURAS_PAISAGEM), "", `📍 ${v.referencia}`, v.texto, "", sortear2(CHAMADAS_PAISAGEM)];
     } else if (formato === "curiosidade") {
-      titulo = `Curiosidade bíblica: ${nome}`;
+      titulo = tituloDeBusca(v, formato);
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS_CURIOSIDADE)];
     } else if (formato === "leitura") {
-      titulo = `${nome} | Leitura bíblica`;
+      titulo = tituloDeBusca(v, formato);
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS_LEITURA)];
     } else if (formato === "passagem") {
-      titulo = `${nome} | História bíblica`;
+      titulo = tituloDeBusca(v, formato);
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS_PASSAGEM)];
     } else if (formato === "pares") {
-      titulo = `Profecia e cumprimento: ${nome}`;
+      titulo = tituloDeBusca(v, formato);
       corpo = [nome, "", ...citacao, "", sortear2(CHAMADAS)];
     } else {
-      titulo = `${tituloDoTema(v.tema)}: ${v.referencia}`;
-      corpo = [sortear2(ABERTURAS), "", ...citacao, "", sortear2(CHAMADAS)];
+      titulo = tituloDeBusca(v, formato);
+      corpo = [opcoes.gancho || sortear2(ABERTURAS), "", ...citacao, "", ...v.serie ? [conviteDaSerie(v.serie), ""] : [], sortear2(CHAMADAS)];
     }
     if (opcoes.pergunta && formato !== "pergunta") corpo[corpo.length - 1] = opcoes.pergunta;
     const tags = hashtagsYouTube(v, opcoes);
@@ -21108,20 +21849,27 @@ ${linhas.join("\n")}`;
     if (!cfg?.encerramento || cfg.encerramento === "nenhum") return null;
     if (item.versiculo?.comparacao) return cfg.encerramento === "pergunta" ? "Você já tinha percebido essa ligação?" : textoDoEncerramento(cfg, item.versiculo);
     if (item.par || item.pergunta || item.lugar || item.passagem || item.curiosidade) return null;
+    // Na série, a tela convida a ler o capítulo; a pergunta vai na legenda.
+    if (item.versiculo?.serie?.pergunta) return item.versiculo.serie.pergunta;
     return textoDoEncerramento(cfg, item.versiculo);
   }
-  function abrirLegenda(item) {
-    // O formato muda as hashtags: um quiz pede termos diferentes de um
-    // versículo avulso, e a categoria da pergunta guia a de intenção.
-    const formato = item.par ? "pares"
+  function formatoDoItem(item) {
+    return item.par ? "pares"
       : item.pergunta ? "pergunta"
       : item.lugar ? "lugar"
       : item.passagem ? (item.passagem.modo === "leitura" ? "leitura" : "passagem")
       : item.curiosidade ? "curiosidade"
       : "versiculo";
+  }
+  function abrirLegenda(item) {
+    // O formato muda as hashtags: um quiz pede termos diferentes de um
+    // versículo avulso, e a categoria da pergunta guia a de intenção.
+    const formato = formatoDoItem(item);
     const opcoesLegenda = {
       pergunta: perguntaDaLegenda(item),
       formato,
+      gancho: formato === "versiculo" && item.config?.gancho ? item.versiculo.serie?.gancho || ganchoProprio(item.versiculo) : null,
+      noBrasil: /Brasil|Goiás/.test(item.lugar?.regiao || ""),
       livro: item.passagem?.livro,
       categoria: item.pergunta?.categoria || item.curiosidade?.categoria,
       continente: item.lugar?.continente
@@ -21353,6 +22101,275 @@ ${linhas.join("\n")}`;
     document.removeEventListener("keydown", aoPressionarEsc);
   }
 
+  // js/ui/resultados.js — v1.16.0: anotar como cada vídeo foi e comparar.
+  //
+  // O app não lê o TikTok nem o YouTube. Os números vêm das análises da rede,
+  // digitados aqui, e ficam só neste aparelho. A comparação usa taxas (quanto
+  // da gente que viu comentou, salvou ou compartilhou), não números soltos.
+  var CAMPOS_DO_RESULTADO = [
+    ["views", "Visualizações"],
+    ["completo", "Viram até o fim (%)"],
+    ["comentarios", "Comentários"],
+    ["salvos", "Salvamentos"],
+    ["compartilhamentos", "Compartilhamentos"],
+    ["seguidores", "Novos seguidores"]
+  ];
+  var REDES = { tiktok: "TikTok", youtube: "YouTube" };
+  function rotuloDoFormato(item) {
+    if (item.versiculo?.serie) return item.versiculo.serie.nome;
+    if (item.versiculo?.comparacao) return PRESETS_FORMATO.comparacao.rotulo;
+    if (item.par) return "Profecia e cumprimento";
+    if (item.pergunta) return "Pergunta e resposta";
+    if (item.lugar) return "Paisagem";
+    if (item.curiosidade) return "Curiosidade bíblica";
+    if (item.passagem?.modo === "leitura") {
+      if (/^seq-/.test(item.versiculo.id)) return PRESETS_FORMATO.sequencia.rotulo;
+      return item.versiculo.tema === "Oração" ? PRESETS_FORMATO.oracao.rotulo : "Leitura bíblica";
+    }
+    if (item.passagem) return "Passagem em etapas";
+    return PRESETS_FORMATO[item.config?.modo]?.rotulo || "Versículo";
+  }
+  /** A primeira frase que aparece na tela, ou nada se o vídeo começa direto. */
+  function aberturaDoItem(item) {
+    if (item.par) return item.par.titulo;
+    if (item.pergunta) return item.pergunta.pergunta;
+    if (item.curiosidade || item.passagem) return (item.curiosidade || item.passagem).gancho;
+    if (item.lugar) return null;
+    return item.config?.gancho ? textoDaAbertura(item.config, item.versiculo) : null;
+  }
+  /** Registros de antes da v1.16.0 não guardavam o formato: sai do id. */
+  function formatoDoRegistro(h) {
+    if (h.formato) return h.formato;
+    const id = String(h.id || "");
+    if (id.startsWith("cur-")) return "Curiosidade bíblica";
+    if (id.startsWith("par-")) return "Profecia e cumprimento";
+    if (id.startsWith("perg-")) return "Pergunta e resposta";
+    if (id.startsWith("psg-")) return "Passagem em etapas";
+    if (id.startsWith("leitura-")) return "Leitura bíblica";
+    if (id.startsWith("seq-")) return PRESETS_FORMATO.sequencia.rotulo;
+    if (id.startsWith("cmp-")) return PRESETS_FORMATO.comparacao.rotulo;
+    return PRESETS_FORMATO[h.config?.modo]?.rotulo || "Versículo";
+  }
+  /** Título e tema legíveis, também nos registros antigos (que só têm o id). */
+  function tituloDoRegistro(h) {
+    if (h.titulo) return h.titulo;
+    for (const f of Object.values(FONTES_DA_ESCOLHA)) {
+      const x = f.lista().find((i) => i.id === h.id);
+      if (x) return f.titulo(x);
+    }
+    return null;
+  }
+  var temaDoRegistro = (h) => categoriasDeCuriosidade().find((c) => c.id === h.tema)?.nome || h.tema;
+  // Nestes formatos o vídeo sempre abre com uma frase; só no versículo o gancho
+  // liga e desliga — é onde vale comparar "com" e "sem".
+  var FORMATOS_COM_ABERTURA = /^(Curiosidade|Profecia|Pergunta|Passagem|Leitura|Sequência|Orações|Comparação)/;
+  var temGancho = (h) => Boolean(h.gancho || h.config?.gancho || h.config?.modo && PRESETS_FORMATO[h.config.modo]?.config.gancho);
+  function aberturaDoRegistro(h) {
+    if (h.gancho) return h.gancho;
+    if (FORMATOS_COM_ABERTURA.test(formatoDoRegistro(h))) return "abertura do formato";
+    return temGancho(h) ? "com gancho" : "sem gancho";
+  }
+  var numeroCurto = (n) => Number(n || 0).toLocaleString("pt-BR");
+  /** Comentários + salvamentos + compartilhamentos a cada 100 visualizações. */
+  function taxaDoResultado(r) {
+    return r?.views ? ((r.comentarios || 0) + (r.salvos || 0) + (r.compartilhamentos || 0)) / r.views * 100 : null;
+  }
+  function mediana(valores) {
+    const v = valores.filter((x) => x != null && !Number.isNaN(x)).sort((a, b) => a - b);
+    if (!v.length) return null;
+    const meio = Math.floor(v.length / 2);
+    return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
+  }
+  function agruparResultados(lista, chave) {
+    const grupos = /* @__PURE__ */ new Map();
+    lista.forEach((h) => {
+      const k = chave(h);
+      if (!grupos.has(k)) grupos.set(k, []);
+      grupos.get(k).push(h.resultado);
+    });
+    return [...grupos.entries()].map(([nome, rs]) => ({
+      nome,
+      n: rs.length,
+      views: mediana(rs.map((r) => r.views ?? null)),
+      completo: mediana(rs.map((r) => r.completo ?? null)),
+      taxa: mediana(rs.map(taxaDoResultado))
+    })).sort((a, b) => (b.views || 0) - (a.views || 0));
+  }
+  var faixaDeDuracao = (h) => {
+    const s = Number(h.config?.duracao) || 0;
+    return s <= 15 ? "Até 15 s" : s <= 25 ? "16 a 25 s" : "Mais de 25 s";
+  };
+  var comResultado = () => obter().historico.filter((h) => h.resultado?.views);
+  function tabelaDeResultados(titulo, grupos) {
+    // Um grupo só não compara nada.
+    if (grupos.length < 2) return "";
+    const pct = (x) => x == null ? "—" : `${x.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+    return `<div>
+        <h4>${titulo}</h4>
+        <table>
+          <thead><tr><th scope="col">Vídeos</th><th scope="col">Views</th><th scope="col">Até o fim</th><th scope="col">Interação</th></tr></thead>
+          <tbody>${grupos.slice(0, 6).map((g) => `
+            <tr><td>${escapar2(g.nome)} <small>(${g.n})</small></td><td>${g.views == null ? "—" : numeroCurto(Math.round(g.views))}</td><td>${pct(g.completo)}</td><td>${pct(g.taxa)}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>`;
+  }
+  function resumoDosResultados() {
+    const lista = comResultado();
+    if (!lista.length) return "";
+    const porViews = [...lista].sort((a, b) => b.resultado.views - a.resultado.views);
+    const melhor = porViews[0];
+    const tabelas = [
+      tabelaDeResultados("Por formato", agruparResultados(lista, formatoDoRegistro)),
+      tabelaDeResultados("Versículo: com e sem gancho", agruparResultados(
+        lista.filter((h) => !FORMATOS_COM_ABERTURA.test(formatoDoRegistro(h)) && formatoDoRegistro(h) !== "Paisagem"),
+        (h) => temGancho(h) ? "Com gancho" : "Sem gancho"
+      )),
+      tabelaDeResultados("Por duração", agruparResultados(lista, faixaDeDuracao))
+    ].join("");
+    return `
+    <section class="cartao resultados">
+      <header class="cartao__cabecalho">
+        <h3>O que está funcionando</h3>
+        <span class="cartao__nota">${lista.length} com resultado</span>
+      </header>
+      <p class="cartao__nota">Mais visto: <strong>${escapar2(tituloDoRegistro(melhor) || melhor.referencia)}</strong> · ${numeroCurto(melhor.resultado.views)} views</p>
+      ${tabelas || '<p class="cartao__vazio">Anote vídeos de formatos diferentes para comparar.</p>'}
+      <p class="auto-fundos__nota">Valor do meio de cada grupo. Interação = comentários, salvamentos e compartilhamentos a cada 100 views. Grupo com menos de 3 vídeos é só uma pista.</p>
+      <button type="button" class="botao botao--fantasma" id="botao-copiar-resultados">Copiar para análise</button>
+    </section>`;
+  }
+  /** Uma linha por vídeo, para colar na conversa com o Claude ou numa planilha. */
+  function textoDosResultados() {
+    const linhas = comResultado().map((h) => {
+      const r = h.resultado;
+      const v = (x) => x == null ? "-" : x;
+      return [
+        r.postadoEm ? r.postadoEm.replace("T", " ") : `criado ${String(h.criadoEm || "").slice(0, 10)}`, REDES[r.rede] || "TikTok", formatoDoRegistro(h), temaDoRegistro(h), tituloDoRegistro(h) || h.referencia,
+        aberturaDoRegistro(h), `${h.config?.duracao ?? "-"}s`, h.config?.narracao ? "sim" : "não",
+        v(r.views), v(r.completo), v(r.comentarios), v(r.salvos), v(r.compartilhamentos), v(r.seguidores)
+      ].join(" | ");
+    });
+    return ["Resultados do SemeiaFé", "data | rede | formato | tema | vídeo | abertura | duração | narração | views | % até o fim | comentários | salvamentos | compartilhamentos | seguidores", ...linhas].join("\n");
+  }
+  function linhaDoResultado(r) {
+    if (!r) return "";
+    const partes = [
+      r.views != null ? `${numeroCurto(r.views)} views` : null,
+      r.completo != null ? `${String(r.completo).replace(".", ",")}% até o fim` : null,
+      r.comentarios != null ? `${numeroCurto(r.comentarios)} coment.` : null,
+      r.salvos != null ? `${numeroCurto(r.salvos)} salvos` : null,
+      r.compartilhamentos != null ? `${numeroCurto(r.compartilhamentos)} compart.` : null
+    ].filter(Boolean);
+    return `<p class="linha-versiculo__resultado">${REDES[r.rede] || "TikTok"}: ${partes.join(" · ")}</p>`;
+  }
+  function abrirResultado(uid) {
+    const h = obter().historico.find((x) => x.uid === uid);
+    if (!h) return;
+    const r = h.resultado || {};
+    let rede = r.rede || ler("resultado-rede", "tiktok");
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="modal__fundo" data-fechar></div>
+    <form class="modal__caixa modal__caixa--texto" role="dialog" aria-modal="true" aria-label="Anotar resultado" novalidate>
+      <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">${icone("fechar")}</button>
+      <h3 class="modal__titulo">${escapar2(tituloDoRegistro(h) || h.referencia)}</h3>
+      <div class="chips" role="group" aria-label="Rede">
+        ${Object.entries(REDES).map(([id, nome]) => `<button type="button" class="chip" data-rede="${id}">${nome}</button>`).join("")}
+      </div>
+      <div class="form-resultado">
+        ${CAMPOS_DO_RESULTADO.map(([id, rotulo]) => `
+        <label>${rotulo}<input class="entrada" name="${id}" inputmode="decimal" autocomplete="off" value="${r[id] != null ? String(r[id]).replace(".", ",") : ""}"></label>`).join("")}
+        <label class="form-resultado__larga">Quando postou (opcional)<input class="entrada" type="datetime-local" name="postadoEm" value="${r.postadoEm || ""}"></label>
+      </div>
+      <p class="auto-fundos__nota">Preencha o que tiver. Os números estão nas análises do vídeo; espere uns 2 dias depois de postar.</p>
+      <div class="modal__acoes">
+        ${h.resultado ? '<button type="button" class="botao botao--fantasma" data-apagar>Apagar</button>' : ""}
+        <button type="submit" class="botao botao--principal">Salvar</button>
+      </div>
+    </form>`;
+    document.body.appendChild(modal);
+    document.body.classList.add("sem-rolagem");
+    const fechar = () => {
+      modal.remove();
+      document.body.classList.remove("sem-rolagem");
+    };
+    const mostrarRede = () => modal.querySelectorAll("[data-rede]").forEach((b) => {
+      b.classList.toggle("chip--ativo", b.dataset.rede === rede);
+      b.setAttribute("aria-pressed", String(b.dataset.rede === rede));
+    });
+    mostrarRede();
+    modal.querySelectorAll("[data-rede]").forEach((b) => b.addEventListener("click", () => {
+      rede = b.dataset.rede;
+      mostrarRede();
+    }));
+    modal.querySelectorAll("[data-fechar]").forEach((el) => el.addEventListener("click", fechar));
+    modal.querySelector("[data-apagar]")?.addEventListener("click", () => {
+      anotarResultado(uid, null);
+      fechar();
+      avisar("Resultado apagado.", "ok", 2500);
+    });
+    modal.querySelector("form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const dados = { rede };
+      for (const [id, rotulo] of CAMPOS_DO_RESULTADO) {
+        const lido = lerNumero(e.target.elements[id].value);
+        if (Number.isNaN(lido) || id === "completo" && lido > 100) {
+          avisar(`Confira o campo "${rotulo}".`, "erro");
+          e.target.elements[id].focus();
+          return;
+        }
+        if (lido != null) dados[id] = id === "completo" ? lido : Math.round(lido);
+      }
+      if (dados.views == null) {
+        avisar("Preencha pelo menos as visualizações.", "erro");
+        e.target.elements.views.focus();
+        return;
+      }
+      if (e.target.elements.postadoEm.value) dados.postadoEm = e.target.elements.postadoEm.value;
+      gravar("resultado-rede", rede);
+      const salvou = anotarResultado(uid, dados);
+      fechar();
+      avisar(salvou ? "Resultado salvo." : "O navegador não deixou salvar: a memória do app está cheia.", salvou ? "ok" : "erro", 3e3);
+    });
+  }
+  /** "1.234", "1,2 mil", "1.2k", "35%" → número; vazio → null; texto → NaN. */
+  function lerNumero(texto) {
+    let t = String(texto || "").trim().toLowerCase().replace("%", "").trim();
+    if (!t) return null;
+    const m = /^([\d.,]+)\s*(k|mil|m|mi)?$/.exec(t);
+    if (!m) return NaN;
+    let n = m[1];
+    // Ponto seguido de 3 algarismos é milhar ("1.234"); nos outros casos é decimal ("1.2k").
+    n = m[2] ? n.replace(",", ".") : n.replace(/\.(?=\d{3}(\D|$))/g, "").replace(",", ".");
+    const valor = Number(n);
+    return valor * ({ k: 1e3, mil: 1e3, m: 1e6, mi: 1e6 }[m[2]] || 1);
+  }
+  /** Refaz um vídeo do histórico, qualquer que seja o formato dele. */
+  async function recriarDoHistorico(h) {
+    const id = String(h.id || "");
+    const p = { ...obter().preferencias };
+    const modo = Object.keys(FONTES_DA_ESCOLHA).find((m) => FONTES_DA_ESCOLHA[m].lista().some((x) => x.id === id));
+    if (modo) {
+      marcacoes[modo].clear();
+      marcacoes[modo].add(id);
+      await garantirFundos(p);
+      ({ curiosidade: gerarLoteDeCuriosidades, pergunta: gerarLoteDePerguntas, pares: gerarLoteDePares, passagem: gerarLoteDePassagens })[modo]({ ...p, modo });
+      return;
+    }
+    if (porId(id)) return criarLoteCom([porId(id)]);
+    const doc = await carregar2();
+    const dia = SERIE_PROVERBIOS.dias.findIndex((x) => x.ref === h.referencia);
+    if (h.tema === SERIE_PROVERBIOS.nome && dia >= 0) {
+      return criarLoteCom(await versiculosDaSerie(SERIE_PROVERBIOS, dia + 1, 1), { ...PRESETS_FORMATO.serie31.config, rotuloLote: SERIE_PROVERBIOS.nome });
+    }
+    const v = id.startsWith("biblia-") ? versiculoDaReferencia(doc, h.referencia) : null;
+    if (!v) return avisar("Este formato não se recria daqui. Gere de novo no Estúdio.", "aviso", 5e3);
+    const { partes, ...resto } = v;
+    criarLoteCom([{ ...resto, tema: h.tema }]);
+  }
+
   // js/ui/library.js
   var filtro = { texto: "", tema: "" };
   function iniciarBiblioteca() {
@@ -21442,6 +22459,7 @@ ${linhas.join("\n")}`;
     });
     raiz.addEventListener("click", tratarCliqueLista);
   }
+  var historicoSoComResultado = false;
   function renderizarHistorico() {
     const raiz = document.getElementById("tela-historico");
     if (!raiz) return;
@@ -21451,44 +22469,71 @@ ${linhas.join("\n")}`;
       <div class="vazio">
         <span class="vazio__icone">${icone("relogio", { tamanho: 26 })}</span>
         <h3>Histórico vazio</h3>
-        <p>Cada lote gerado aparece aqui, com tema, fonte e duração.</p>
+        <p>Cada lote gerado aparece aqui. Depois de postar, anote como o vídeo foi e compare.</p>
       </div>`;
       return;
     }
+    const anotados = historico.filter((h) => h.resultado);
+    if (!anotados.length) historicoSoComResultado = false;
+    const lista = historicoSoComResultado ? anotados : historico;
     raiz.innerHTML = `
+    ${resumoDosResultados()}
     <div class="barra-lote">
-      <p class="barra-lote__titulo">${historico.length} registro(s)</p>
+      ${anotados.length ? `
+      <div class="chips">
+        <button type="button" class="chip ${historicoSoComResultado ? "" : "chip--ativo"}" data-historico="todos">Todos (${historico.length})</button>
+        <button type="button" class="chip ${historicoSoComResultado ? "chip--ativo" : ""}" data-historico="anotados">Com resultado (${anotados.length})</button>
+      </div>` : `<p class="barra-lote__titulo">${historico.length} registro(s)</p>`}
       <button type="button" class="botao botao--fantasma" id="botao-limpar-historico">
         ${icone("lixeira", { tamanho: 16 })}<span>Limpar histórico</span>
       </button>
     </div>
+    ${anotados.length ? "" : '<p class="auto-fundos__nota" style="margin-bottom:12px">Postou um vídeo? Toque em <strong>Resultado</strong> e anote os números dele. Com alguns anotados, aparece aqui o que está funcionando.</p>'}
     <div class="lista-versiculos">
-      ${historico.map((h) => `
+      ${lista.map((h) => {
+        const titulo = tituloDoRegistro(h);
+        return `
         <article class="linha-versiculo">
           <div class="linha-versiculo__conteudo">
-            <p class="linha-versiculo__texto">${h.texto}</p>
+            <p class="linha-versiculo__texto">${titulo ? escapar2(titulo) : h.texto}</p>
             <p class="linha-versiculo__meta">
-              <strong>${h.referencia}</strong> · ${h.tema} ·
+              <strong>${h.referencia}</strong> · ${formatoDoRegistro(h)} · ${temaDoRegistro(h)} ·
               ${h.config?.duracao ?? "—"}s · ${dataCurta2(h.criadoEm)}
             </p>
+            ${linhaDoResultado(h.resultado)}
           </div>
           <div class="linha-versiculo__acoes">
-            <button type="button" class="botao botao--fantasma botao--pequeno" data-recriar="${h.id}">Recriar</button>
+            <button type="button" class="botao botao--fantasma botao--pequeno" data-resultado="${escapar2(h.uid)}">${h.resultado ? "Editar" : "Resultado"}</button>
+            <button type="button" class="botao botao--fantasma botao--pequeno" data-recriar="${escapar2(h.uid)}">Recriar</button>
           </div>
-        </article>`).join("")}
+        </article>`;
+      }).join("")}
     </div>`;
     raiz.querySelector("#botao-limpar-historico").addEventListener("click", () => {
+      const ficam = anotados.length;
+      if (!confirm(ficam ? `Apagar o histórico? Os ${ficam} vídeo(s) com resultado ficam.` : "Apagar o histórico?")) return;
       limparHistorico();
-      avisar("Histórico limpo.", "ok");
+      avisar(ficam ? "Histórico limpo. Os vídeos com resultado ficaram." : "Histórico limpo.", "ok");
+    });
+    raiz.querySelector("#botao-copiar-resultados")?.addEventListener("click", async () => {
+      const deuCerto = await copiar(textoDosResultados());
+      avisar(deuCerto ? "Copiado. Cole na conversa com o Claude." : "Não consegui copiar.", deuCerto ? "ok" : "aviso");
     });
     raiz.addEventListener("click", tratarCliqueHistorico);
   }
   function tratarCliqueHistorico(e) {
-    const id = e.target.closest("[data-recriar]")?.dataset.recriar;
-    if (!id) return;
-    const versiculo = porId(id);
-    if (versiculo) criarLoteCom([versiculo]);
-    else avisar("Este versículo não está mais no banco.", "erro");
+    const filtroEl = e.target.closest("[data-historico]");
+    if (filtroEl) {
+      historicoSoComResultado = filtroEl.dataset.historico === "anotados";
+      renderizarHistorico();
+      return;
+    }
+    const resultadoEl = e.target.closest("[data-resultado]");
+    if (resultadoEl) return abrirResultado(resultadoEl.dataset.resultado);
+    const uid = e.target.closest("[data-recriar]")?.dataset.recriar;
+    if (!uid) return;
+    const h = obter().historico.find((x) => x.uid === uid);
+    if (h) recriarDoHistorico(h).catch((erro) => avisar(`Não deu para recriar: ${erro.message}`, "erro"));
   }
   var linhaVersiculo = (v) => {
     const favorito = ehFavorito(v.id);
@@ -22266,7 +23311,12 @@ ${linhas.join("\n")}`;
       iniciarBiblia();
       montarTemas();
       on(EVENTOS.rotaAlterada, (rota) => {
-        if (rota === "estudio") retomarPrevia();
+        if (rota === "estudio") {
+          retomarPrevia();
+          Object.keys(marcacoes).forEach((modo) => atualizarEscolha(modo));
+          const btn = document.getElementById("botao-gerar");
+          if (btn && !btn.disabled) btn.innerHTML = rotuloGerar(obter().preferencias.modo);
+        }
         lembrarRota();
       });
       // v1.9.4: o Android fecha o app em segundo plano; volta onde estava.
