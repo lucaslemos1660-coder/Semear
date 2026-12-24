@@ -514,6 +514,9 @@ canvas { display: block; }
 .legendas-lote { display: grid; gap: 14px; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .legendas-lote__item { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--filete); }
 .legendas-lote__item h4 { margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ouro-suave); }
+.legendas-lote__comentario { font-size: var(--t-xs); color: var(--vellum); line-height: 1.6; }
+.legendas-lote__comentario span { color: var(--neutro); }
+.legenda-comentario { width: 100%; padding-top: 14px; border-top: 1px solid var(--filete); }
 .modal__caixa--texto .modal__fechar { top: 10px; right: 10px; }
 
 .opcao { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); padding: 5px 0; cursor: pointer; }
@@ -1028,7 +1031,41 @@ canvas { display: block; }
 .plano-semana li:last-child { border-bottom: 0; }
 .plano-semana span { color: var(--neutro); font-variant-numeric: tabular-nums; }
 .plano-semana em { font-style: normal; color: var(--ouro-suave); }
+.plano-semana small { display: block; margin-top: 2px; font-size: var(--t-xs); color: var(--neutro); }
 .card__dia { font-size: var(--t-xs); color: var(--ouro-suave); }
+.card__progresso[hidden] { display: none; }
+.card__corpo { align-content: start; }
+.modal__caixa.copia { justify-items: stretch; }
+.copia__texto { font-size: var(--t-sm); line-height: 1.6; }
+.copia__confirma { display: grid; gap: 12px; padding: 14px 16px; border: 1px solid rgba(231, 184, 75, .4); border-radius: var(--r-sm); font-size: var(--t-sm); line-height: 1.6; }
+.copia__confirma[hidden] { display: none; }
+.lateral__rodape .link { justify-self: start; }
+/* Postar hoje (v1.18.0) */
+.postar-hoje { display: grid; gap: 14px; border-left: 2px solid var(--ouro); }
+.postar-hoje[hidden] { display: none; }
+.postar-hoje .cartao__cabecalho { margin-bottom: 0; }
+.postar { display: grid; gap: 12px; }
+.postar + .postar { padding-top: 14px; border-top: 1px solid var(--filete); }
+.postar__linha { display: grid; grid-template-columns: minmax(96px, 132px) 1fr; gap: 14px; align-items: start; }
+.postar__midia { border-radius: var(--r-sm); overflow: hidden; }
+.postar__midia .card__canvas { object-fit: cover; }
+.postar__texto { display: grid; gap: 7px; min-width: 0; }
+.postar__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.postar__acoes .botao { flex: 1 1 auto; }
+.postar__acoes .postar__principal { flex: 1 0 100%; }
+.postar .card__progresso { padding: 0; }
+.postar__feito { display: flex; align-items: center; gap: 8px; font-size: var(--t-sm); color: #8FD19E; }
+.postar__feito span { flex: 1; min-width: 0; }
+.postar__titulo { margin: 0; font-size: var(--t-sm); font-weight: 600; color: var(--ouro-suave); }
+.postar__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: var(--t-sm); }
+.postar__lista li { display: grid; grid-template-columns: 5.6em 1fr; gap: 10px; }
+.postar__lista li > span { color: var(--neutro); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.postar__lista p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 5px; }
+.postar__proximos summary { cursor: pointer; font-size: var(--t-sm); color: var(--ouro-suave); }
+.postar__proximos summary small { color: var(--neutro); }
+.postar__proximos .postar__lista { margin-top: 10px; }
+.postar__rodape { display: flex; flex-wrap: wrap; gap: 8px; }
+.postar__rodape:empty { display: none; }
 .resultados { display: grid; gap: 14px; margin-bottom: 18px; }
 .resultados h4 { margin: 0 0 6px; font-size: var(--t-xs); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--neutro); }
 .resultados table { width: 100%; border-collapse: collapse; font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
@@ -1087,6 +1124,7 @@ form.modal__caixa { justify-items: stretch; }
 
       <div class="lateral__rodape">
         <p class="selo-local">Tudo roda no seu navegador</p>
+        <button type="button" class="link" id="botao-copia">Cópia de segurança</button>
         <p class="rodape-linha">
           <span id="rodape-versao">v1.0.0</span>
           <button type="button" class="link" id="botao-resetar">Limpar dados</button>
@@ -11347,7 +11385,7 @@ form.modal__caixa { justify-items: stretch; }
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.17.0",
+    versao: "1.18.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -11587,7 +11625,8 @@ form.modal__caixa { justify-items: stretch; }
     historicoAtualizado: "historico:atualizado",
     loteGerado: "lote:gerado",
     rotaAlterada: "rota:alterada",
-    temasAtualizados: "temas:atualizados"
+    temasAtualizados: "temas:atualizados",
+    agendaAtualizada: "agenda:atualizada"
   };
 
   // js/core/state.js
@@ -11702,6 +11741,13 @@ form.modal__caixa { justify-items: stretch; }
   }
   function definirLote(itens) {
     globalThis.SemearAuditoria?.carimbarLote(itens);
+    itens.forEach((item) => {
+      try {
+        textosDoItem(item);
+      } catch (erro) {
+        console.warn("[legenda]", erro);
+      }
+    });
     estado.lote = itens;
     emit(EVENTOS.loteGerado, itens);
     salvarSessao(itens);
@@ -11909,6 +11955,7 @@ form.modal__caixa { justify-items: stretch; }
     menu: (o) => svg('<path d="M4 7h16M4 12h16M4 17h16"/>', o),
     fechar: (o) => svg('<path d="m6 6 12 12M18 6 6 18"/>', o),
     baixar: (o) => svg('<path d="M12 4v10m0 0 4-4m-4 4-4-4"/><path d="M5 18.5h14"/>', o),
+    enviar: (o) => svg('<path d="M20.5 3.5 3.5 10.4l6.6 3.5 3.5 6.6 6.9-17Z"/><path d="m10.1 13.9 4.4-4.4"/>', o),
     play: (o) => svg('<path d="M8 5.5v13l10-6.5-10-6.5Z"/>', o),
     busca: (o) => svg('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>', o),
     filme: (o) => svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/>', o),
@@ -16670,7 +16717,7 @@ form.modal__caixa { justify-items: stretch; }
   // chip liam listas diferentes, e o app aberto já em Paisagem mostrava a
   // nota dos pares.
   var NOTAS_MODO = {
-    semana: "Sete vídeos de uma vez, um para cada dia, com formatos variados. Datas especiais entram sozinhas.",
+    semana: "Um vídeo para cada um dos 7 dias, com formatos variados. Datas especiais entram sozinhas, e o Painel mostra o que postar em cada dia.",
     serie31: "Um capítulo de Provérbios por dia, com o selo \"DIA 1 DE 31\" e o convite para ler o capítulo e voltar amanhã. A quantidade é quantos dias gerar de uma vez.",
     pares: "Dois versículos no mesmo vídeo: a promessa no Antigo Testamento e o cumprimento no Novo.",
     pergunta: "Pergunta na tela, três segundos de suspense e a resposta com o versículo. Formato que rende comentário.",
@@ -16764,7 +16811,9 @@ form.modal__caixa { justify-items: stretch; }
         <div id="bloco-semana" ${p.modo === "semana" ? "" : "hidden"}>
           ${bloco("Começar em", "O app lembra até que dia você já gerou.", `
             <select class="seletor" id="campo-semana" aria-label="Primeiro dia da semana">${opcoesDeInicio()}</select>
-            <ol class="plano-semana" id="plano-semana">${planoHTML()}</ol>`)}
+            <ol class="plano-semana" id="plano-semana">${planoHTML()}</ol>
+            <label class="opcao"><input type="checkbox" id="opcao-serie-semana" ${planoDaSemana(inicioDaSemana()).some((dia) => dia.serie) ? "checked" : ""}> Somar Provérbios em 31 dias</label>
+            <p class="auto-fundos__nota">Um vídeo a mais por dia, com o capítulo do dia do mês. Em janeiro entra sozinho.</p>`)}
         </div>
 
         <div id="bloco-serie" ${p.modo === "serie31" ? "" : "hidden"}>
@@ -17243,6 +17292,12 @@ form.modal__caixa { justify-items: stretch; }
         retomarPrevia();
         return;
       }
+      if (e.target.id === "opcao-serie-semana") {
+        atualizarPreferencias({ semanaSerie: e.target.checked });
+        atualizarPlano();
+        atualizarDica();
+        return;
+      }
       if (e.target.id === "campo-semana") {
         atualizarPreferencias({ semanaInicio: e.target.value });
         atualizarPlano();
@@ -17414,7 +17469,7 @@ form.modal__caixa { justify-items: stretch; }
     const dica = document.getElementById("dica-gerar");
     if (dica && p.modo === "semana") {
       const plano = planoDaSemana(inicioDaSemana());
-      dica.textContent = `7 vídeos · de ${plano[0].rotulo} a ${plano[6].rotulo}${p.duracaoAuto ? " · duração pelo texto" : ""}.`;
+      dica.textContent = `${totalDoPlano(plano)} vídeos · de ${plano[0].rotulo} a ${plano[6].rotulo}${p.duracaoAuto ? " · duração pelo texto" : ""}.`;
       return;
     }
     if (dica && p.modo === "serie31") {
@@ -18302,9 +18357,19 @@ form.modal__caixa { justify-items: stretch; }
         const semana = Math.floor(Date.UTC(data.getFullYear(), data.getMonth(), data.getDate()) / 6048e5);
         plano.ajustes = { categoriaCuriosidade: CURIOSIDADES_DE_QUARTA[semana % CURIOSIDADES_DE_QUARTA.length] };
       }
-      return { ...plano, data: diaISO(data), rotulo: rotuloDoDia(data) };
+      return { ...plano, data: diaISO(data), rotulo: rotuloDoDia(data), serie: serieNoDia(data) };
     });
   }
+  /**
+   * Provérbios em 31 dias junto da semana: o capítulo segue o dia do mês, então
+   * o dia 1 da série é o dia 1º. Em janeiro entra sozinho; mexeu na caixinha,
+   * vale a escolha.
+   */
+  function serieNoDia(data) {
+    const escolha = obter().preferencias.semanaSerie;
+    return (escolha ?? data.getMonth() === 0) ? data.getDate() : null;
+  }
+  var totalDoPlano = (plano) => plano.length + plano.filter((dia) => dia.serie).length;
   /** Primeiro dia ainda sem vídeo: o seguinte à última semana gerada, ou hoje. */
   function inicioDaSemana(hoje = /* @__PURE__ */ new Date()) {
     const { semanaInicio, semanaAte } = obter().preferencias;
@@ -18330,10 +18395,12 @@ form.modal__caixa { justify-items: stretch; }
       return `<option value="${iso}" ${iso === atual ? "selected" : ""}>${i === 0 ? "Hoje, " : i === 1 ? "Amanhã, " : ""}${rotuloDoDia(data)}</option>`;
     }).join("");
   }
-  var planoHTML = () => planoDaSemana(inicioDaSemana()).map((dia) => `<li><span>${dia.rotulo}</span>${dia.especial ? `<em>${dia.tipo}</em>` : dia.tipo}</li>`).join("");
+  var planoHTML = () => planoDaSemana(inicioDaSemana()).map((dia) => `<li><span>${dia.rotulo}</span><div>${dia.especial ? `<em>${dia.tipo}</em>` : dia.tipo}${dia.serie ? `<small>+ Provérbios, dia ${dia.serie}</small>` : ""}</div></li>`).join("");
   function atualizarPlano() {
     const lista = document.getElementById("plano-semana");
     if (lista) lista.innerHTML = planoHTML();
+    const caixa = document.getElementById("opcao-serie-semana");
+    if (caixa) caixa.checked = planoDaSemana(inicioDaSemana()).some((dia) => dia.serie);
     const campo = document.getElementById("campo-semana");
     if (campo) campo.innerHTML = opcoesDeInicio();
   }
@@ -18354,6 +18421,11 @@ form.modal__caixa { justify-items: stretch; }
     if (dia.modo === "passagem") return gerarLoteDePassagens(q, montar);
     return gerarLoteCriativo(q, null, montar);
   }
+  /** O vídeo da série para aquele capítulo, pronto para entrar na semana. */
+  async function itemDaSerie(n, usadas) {
+    const versiculos = await versiculosDaSerie(SERIE_PROVERBIOS, n, 1);
+    return criarLoteCom(versiculos, { ...PRESETS_FORMATO.serie31.config, modo: "serie31" }, { soMontar: true, usadas });
+  }
   async function gerarSemana(p, botao) {
     const rotuloBotao = botao?.innerHTML;
     try {
@@ -18365,9 +18437,13 @@ form.modal__caixa { justify-items: stretch; }
       const plano = planoDaSemana(inicioDaSemana());
       const itens = [];
       const usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
+      const incluir = (lista, dia, tipo) => {
+        if (lista?.[0]) itens.push({ ...lista[0], dia: { data: dia.data, rotulo: dia.rotulo, tipo, n: itens.length + 1 } });
+      };
       for (const dia of plano) {
-        const item = (await itemDoDia(dia, p, usadas))?.[0];
-        if (item) itens.push({ ...item, dia: { data: dia.data, rotulo: dia.rotulo, tipo: dia.tipo, n: itens.length + 1 } });
+        // A série convida a ler o capítulo do dia: vem antes, para sair cedo.
+        if (dia.serie) incluir(await itemDaSerie(dia.serie, usadas), dia, `Provérbios, dia ${dia.serie}`);
+        incluir(await itemDoDia(dia, p, usadas), dia, dia.tipo);
       }
       if (!itens.length) return avisar("Não consegui montar a semana.", "erro");
       // Montados um a um, todos pegariam a primeira paisagem e a primeira
@@ -18383,9 +18459,20 @@ form.modal__caixa { justify-items: stretch; }
       });
       definirLote(prontos);
       registrarLote(prontos);
-      atualizarPreferencias({ semanaAte: plano[plano.length - 1].data, semanaInicio: null });
+      const guardou = guardarSemana(prontos);
+      const ultimo = plano.filter((dia) => dia.serie).pop()?.serie;
+      atualizarPreferencias({
+        semanaAte: plano[plano.length - 1].data,
+        semanaInicio: null,
+        // Quem gerar a série avulsa depois continua do capítulo seguinte.
+        ...ultimo ? { serieDia: ultimo < SERIE_PROVERBIOS.dias.length ? ultimo + 1 : 1 } : {}
+      });
       atualizarPlano();
-      avisar(prontos.length === 7 ? "Semana pronta: 7 vídeos, um por dia." : `Saíram ${prontos.length} dos 7 vídeos: faltou texto para os outros dias.`, prontos.length === 7 ? "ok" : "aviso", 6e3);
+      const lista = document.getElementById("campo-serie");
+      if (lista) lista.innerHTML = opcoesDaSerie();
+      const total2 = totalDoPlano(plano);
+      if (!guardou) avisar("A memória do app está cheia: a semana não ficou guardada no Painel. Baixe os vídeos agora.", "erro", 9e3);
+      else avisar(prontos.length === total2 ? `Semana pronta: ${total2} vídeos, guardados no Painel.` : `Saíram ${prontos.length} dos ${total2} vídeos: faltou texto para os outros.`, prontos.length === total2 ? "ok" : "aviso", 6e3);
       irPara("videos");
     } catch (e) {
       avisar(`Não deu para montar a semana: ${e.message}`, "erro", 8e3);
@@ -18397,13 +18484,315 @@ form.modal__caixa { justify-items: stretch; }
     }
   }
 
+  // js/data/agenda.js — v1.18.0: a semana gerada fica guardada.
+  //
+  // O lote da tela some quando outro é criado ou depois de um dia sem uso. A
+  // agenda guarda cada vídeo da Semana pronta pela data, para o Painel dizer o
+  // que postar hoje. O MP4 não é guardado (pesa demais): o app refaz o mesmo
+  // vídeo na hora, com o mesmo texto, a mesma paisagem e a mesma legenda.
+  var CHAVE_AGENDA = "agenda";
+  var DIAS_NA_AGENDA = 14;
+  function lerAgenda() {
+    const lista = ler(CHAVE_AGENDA, []);
+    return (Array.isArray(lista) ? lista : []).filter((a) => a?.id && a.data && a.item?.versiculo && a.item.config);
+  }
+  function gravarAgenda(lista) {
+    const limite = diaISO(somarDias(/* @__PURE__ */ new Date(), -DIAS_NA_AGENDA));
+    const salvou = gravar(CHAVE_AGENDA, lista.filter((a) => a.data >= limite).sort((a, b) => a.data.localeCompare(b.data) || (a.ordem || 0) - (b.ordem || 0)));
+    emit(EVENTOS.agendaAtualizada);
+    return salvou;
+  }
+  function guardarSemana(itens) {
+    const datas = new Set(itens.map((i) => i.dia.data));
+    // Gerou de novo para a mesma data: troca o que ainda não foi postado.
+    const ficam = lerAgenda().filter((a) => a.postadoEm || !datas.has(a.data));
+    return gravarAgenda([...ficam, ...itens.map((item, ordem) => ({ id: item.id, data: item.dia.data, ordem, item: itemLeve(item) }))]);
+  }
+  function mudarNaAgenda(id, mudanca) {
+    const lista = lerAgenda();
+    const a = lista.find((x) => x.id === id);
+    if (!a) return null;
+    mudanca(a);
+    gravarAgenda(lista);
+    return a;
+  }
+  /** Trocou as frases: o mesmo vídeo pode estar no lote, na agenda e aberto no Painel. */
+  function trocarTextos(id, textos) {
+    const doLote = estado.lote.find((i) => i.id === id);
+    if (doLote) {
+      doLote.textos = textos;
+      salvarSessao(estado.lote);
+    }
+    reabertosDoPainel.get(id)?.then((i) => {
+      i.textos = textos;
+    });
+    mudarNaAgenda(id, (a) => {
+      a.item.textos = textos;
+    });
+  }
+  function agoraLocal() {
+    const d = /* @__PURE__ */ new Date();
+    return `${diaISO(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  }
+  function marcarPostado(id, postado) {
+    const quando = postado ? agoraLocal() : null;
+    mudarNaAgenda(id, (a) => {
+      if (quando) a.postadoEm = quando;
+      else delete a.postadoEm;
+    });
+    // O horário vai junto para o Histórico: é o que falta para saber a que horas postar.
+    const registro = estado.historico.find((h) => h.uid === id);
+    if (!registro) return;
+    if (quando) registro.postadoEm = quando;
+    else delete registro.postadoEm;
+    gravar(CHAVES.historico, estado.historico);
+    emit(EVENTOS.historicoAtualizado, estado.historico);
+  }
+  // A miniatura desenhada na tela de Vídeos serve ao Painel: sem ela, mostrar o
+  // vídeo do dia exigiria baixar a paisagem de novo a cada abertura.
+  var miniaturasNovas = /* @__PURE__ */ new Map();
+  var esperaMiniaturas = null;
+  function guardarMiniatura(id, canvas) {
+    miniaturasNovas.set(id, canvas);
+    clearTimeout(esperaMiniaturas);
+    esperaMiniaturas = setTimeout(() => {
+      const lista = lerAgenda();
+      let mudou = false;
+      miniaturasNovas.forEach((cv, chave) => {
+        const a = lista.find((x) => x.id === chave);
+        if (!a) return;
+        try {
+          a.mini = cv.toDataURL("image/jpeg", 0.6);
+          mudou = true;
+        } catch {
+          // Paisagem de outro endereço: o navegador não deixa copiar a imagem.
+        }
+      });
+      miniaturasNovas.clear();
+      if (mudou) gravarAgenda(lista);
+    }, 1200);
+  }
+
+  // js/ui/postarHoje.js — v1.18.0: o que postar hoje, na primeira tela.
+  var caixaHoje = null;
+  var reabertosDoPainel = /* @__PURE__ */ new Map();
+  var ocupadosNoPainel = /* @__PURE__ */ new Set();
+  /** Sempre o MESMO elemento: o Painel é redesenhado a cada mudança e a barra de progresso não pode sumir. */
+  function caixaPostarHoje() {
+    if (!caixaHoje) {
+      caixaHoje = document.createElement("section");
+      caixaHoje.className = "cartao postar-hoje";
+      caixaHoje.id = "postar-hoje";
+      caixaHoje.addEventListener("click", cliqueNoPostarHoje);
+      caixaHoje.addEventListener("keydown", (e) => {
+        if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-acao='previa']")) {
+          e.preventDefault();
+          e.target.click();
+        }
+      });
+      desenharPostarHoje();
+    }
+    return caixaHoje;
+  }
+  var miniaturaValida = (m) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m || "");
+  function cartaoDeHoje(a) {
+    const { versiculo: v, passagem, curiosidade, config, dia } = a.item;
+    const id = `hoje-${a.id}`;
+    const acao = (nome, texto, classe = "botao--fantasma") => `<button type="button" class="botao ${classe}" data-acao="${nome}" data-id="${a.id}">${texto}</button>`;
+    return `
+      <article class="postar" data-item="${id}">
+        <div class="postar__linha">
+          <div class="card__midia postar__midia" data-acao="previa" data-id="${a.id}" role="button" tabindex="0" aria-label="Ver prévia de ${v.referencia}">
+            ${miniaturaValida(a.mini) ? `<img class="card__canvas" src="${a.mini}" alt="">` : `<canvas class="card__canvas" width="270" height="480" data-mini="${id}"></canvas>`}
+            <span class="card__play" aria-hidden="true">${icone("play", { tamanho: 14, preenchido: true })}</span>
+            <span class="card__duracao">${config.duracao}s</span>
+          </div>
+          <div class="postar__texto">
+            <p class="card__dia">${dia?.tipo || "Vídeo"}</p>
+            <p class="card__texto">${passagem?.titulo || curiosidade?.titulo || v.titulo || v.texto}</p>
+            <p class="card__ref">${v.referencia}</p>
+          </div>
+        </div>
+        <div class="postar__acoes">
+          ${podeEnviar() ? acao("enviar", `${icone("enviar", { tamanho: 17 })}<span>Enviar para o TikTok</span>`, "botao--principal postar__principal") : ""}
+          ${acao("baixar", `${icone("baixar", { tamanho: 17 })}<span>Baixar MP4</span>`, podeEnviar() ? "botao--fantasma" : "botao--principal postar__principal")}
+          ${acao("legenda", "Legenda")}
+          ${acao("comentario", "Comentário")}
+          ${acao("postei", `${icone("check", { tamanho: 17 })}<span>Já postei</span>`)}
+        </div>
+        <div class="card__progresso" data-progresso="${id}" hidden>
+          <div class="barra"><span></span></div>
+          <p></p>
+        </div>
+      </article>`;
+  }
+  var nomeNaAgenda = (a) => `${a.item.dia?.tipo || "Vídeo"} · ${a.item.versiculo.referencia}`;
+  var diaNaAgenda = (iso) => {
+    const [ano, mes, dia] = iso.split("-").map(Number);
+    return rotuloDoDia(new Date(ano, mes - 1, dia));
+  };
+  function desenharPostarHoje() {
+    // Gravando: redesenhar agora apagaria a barra. O próximo desenho resolve.
+    if (!caixaHoje || ocupadosNoPainel.size) return;
+    const hoje = diaISO(/* @__PURE__ */ new Date());
+    const agenda = lerAgenda();
+    const deHoje = agenda.filter((a) => a.data === hoje);
+    const atrasados = agenda.filter((a) => a.data < hoje && !a.postadoEm);
+    const proximos = agenda.filter((a) => a.data > hoje && !a.postadoEm);
+    const feitos = deHoje.filter((a) => a.postadoEm);
+    caixaHoje.hidden = !deHoje.length && !atrasados.length && !proximos.length;
+    if (caixaHoje.hidden) {
+      caixaHoje.innerHTML = "";
+      return;
+    }
+    const link = (nome, a, texto) => `<button type="button" class="link" data-acao="${nome}" data-id="${a.id}">${texto}</button>`;
+    // Dois dias ou menos de vídeos pela frente: hora de gerar a próxima semana.
+    const acabando = new Set(proximos.map((a) => a.data)).size < 2;
+    caixaHoje.innerHTML = `
+      <header class="cartao__cabecalho">
+        <h3>Postar hoje</h3>
+        <span class="cartao__nota">${diaNaAgenda(hoje)}${deHoje.length > 1 ? ` · ${feitos.length} de ${deHoje.length}` : ""}</span>
+      </header>
+      ${deHoje.filter((a) => !a.postadoEm).map(cartaoDeHoje).join("")}
+      ${feitos.map((a) => `<p class="postar__feito">${icone("check", { tamanho: 16 })}<span>${nomeNaAgenda(a)}, postado às ${a.postadoEm.slice(11)}</span>${link("desfazer", a, "Desfazer")}</p>`).join("")}
+      ${deHoje.length ? "" : `<p class="cartao__vazio">Nada marcado para hoje.</p>`}
+      ${atrasados.length ? `
+        <h4 class="postar__titulo">Ficou para trás</h4>
+        <ul class="postar__lista">${atrasados.map((a) => `
+          <li><span>${diaNaAgenda(a.data)}</span><div>${nomeNaAgenda(a)}<p>${link("trazer", a, "Trazer para hoje")}${link("postei", a, "Já postei")}${link("tirar", a, "Tirar da lista")}</p></div></li>`).join("")}
+        </ul>` : ""}
+      ${proximos.length ? `
+        <details class="postar__proximos">
+          <summary>Próximos dias <small>(${proximos.length})</small></summary>
+          <ul class="postar__lista">${proximos.map((a) => `<li><span>${diaNaAgenda(a.data)}</span><div>${nomeNaAgenda(a)}</div></li>`).join("")}</ul>
+        </details>` : ""}
+      <div class="postar__rodape">
+        ${atrasados.length + proximos.length + deHoje.length - feitos.length > 1 ? `<button type="button" class="botao botao--fantasma botao--pequeno" data-acao="abrir-semana">Abrir todos em Vídeos</button>` : ""}
+        ${acabando ? `<button type="button" class="botao botao--fantasma botao--pequeno" data-acao="proxima-semana">Gerar a próxima semana</button>` : ""}
+      </div>`;
+    // Sem miniatura guardada, desenha o texto sobre um gradiente.
+    deHoje.filter((a) => !a.postadoEm && !miniaturaValida(a.mini)).forEach((a) => {
+      desenharMiniatura({ ...a.item, id: `hoje-${a.id}`, fundo: fundosGradiente()[0], fundos: void 0 }, caixaHoje.querySelector(`[data-mini="hoje-${a.id}"]`));
+    });
+  }
+  /** O vídeo guardado, inteiro de novo. A paisagem só é baixada quando alguém pede o vídeo. */
+  function reabrirDaAgenda(a) {
+    if (!reabertosDoPainel.has(a.id)) {
+      const pedido = (async () => {
+        const { itens: [item], perdidos } = await reabrirItens([a.item]);
+        if (perdidos) {
+          const outras = obterFundos().filter((f) => f.tipo === "video" && !f.somenteVisualizacao);
+          if (outras.length) item.fundo = distribuirPorAfinidade(outras, [item.versiculo])[0];
+          delete item.fundos;
+          reabertosDoPainel.delete(a.id);
+          avisar(outras.length ? "A paisagem deste vídeo não abriu: usei outra das que estão carregadas." : "A paisagem deste vídeo não abriu: ele vai com fundo em gradiente. Com internet, tente de novo.", "aviso", 7e3);
+        }
+        return { ...item, id: `hoje-${a.id}` };
+      })();
+      reabertosDoPainel.set(a.id, pedido);
+      pedido.catch(() => reabertosDoPainel.delete(a.id));
+    }
+    return reabertosDoPainel.get(a.id);
+  }
+  async function cliqueNoPostarHoje(e) {
+    const botao = e.target.closest("[data-acao]");
+    if (!botao || botao.disabled) return;
+    const { acao, id } = botao.dataset;
+    if (acao === "proxima-semana") {
+      atualizarPreferencias({ modo: "semana" });
+      montarEstudio();
+      irPara("estudio");
+      return;
+    }
+    if (acao === "abrir-semana") {
+      const faltam = lerAgenda().filter((a) => !a.postadoEm);
+      const rotulo = botao.innerHTML;
+      botao.disabled = true;
+      botao.textContent = "Abrindo…";
+      try {
+        const { itens, perdidos } = await reabrirItens(faltam.map((a) => a.item));
+        definirLote(itens);
+        if (perdidos) avisar(`${perdidos} vídeo(s) voltaram com fundo em gradiente: a paisagem não abriu.`, "aviso", 7e3);
+        irPara("videos");
+      } catch (erro) {
+        avisar(`Não consegui abrir os vídeos: ${erro.message}`, "erro", 7e3);
+      } finally {
+        botao.disabled = false;
+        botao.innerHTML = rotulo;
+      }
+      return;
+    }
+    const a = lerAgenda().find((x) => x.id === id);
+    if (!a) return desenharPostarHoje();
+    if (acao === "postei" || acao === "desfazer") {
+      marcarPostado(id, acao === "postei");
+      if (acao === "postei") avisar("Marcado como postado. Em uns 2 dias, anote o resultado no Histórico.", "ok", 5e3);
+      return;
+    }
+    if (acao === "trazer") {
+      const hoje = /* @__PURE__ */ new Date();
+      mudarNaAgenda(id, (x) => {
+        x.data = diaISO(hoje);
+        x.ordem = 50;
+        x.item.dia = { ...x.item.dia, data: x.data, rotulo: rotuloDoDia(hoje) };
+      });
+      reabertosDoPainel.delete(id);
+      return;
+    }
+    if (acao === "tirar") {
+      gravarAgenda(lerAgenda().filter((x) => x.id !== id));
+      return;
+    }
+    if (acao === "legenda") {
+      abrirLegenda(a.item, id);
+      return;
+    }
+    if (acao === "comentario") {
+      const deuCerto = await copiar(textosDoItem(a.item).comentario);
+      avisar(deuCerto ? "Comentário copiado. Cole no vídeo e toque em Fixar." : "Não consegui copiar — abra a Legenda e selecione o texto.", deuCerto ? "ok" : "aviso", 5e3);
+      return;
+    }
+    // Daqui para baixo precisa do vídeo inteiro, com a paisagem.
+    const rotulo = botao.innerHTML;
+    if (botao.matches("button")) {
+      botao.disabled = true;
+      botao.innerHTML = "<span>Abrindo a paisagem…</span>";
+    }
+    ocupadosNoPainel.add(id);
+    try {
+      const item = await reabrirDaAgenda(a);
+      if (botao.matches("button")) {
+        botao.disabled = false;
+        botao.innerHTML = rotulo;
+      }
+      if (acao === "previa") abrirPrevia(item);
+      else if (acao === "baixar") await baixarItem(item, botao);
+      else if (acao === "enviar") await enviarItem(item, botao);
+    } catch (erro) {
+      avisar(`Não consegui abrir este vídeo: ${erro.message}`, "erro", 7e3);
+    } finally {
+      ocupadosNoPainel.delete(id);
+      if (botao.matches("button") && botao.textContent.includes("Abrindo a paisagem")) {
+        botao.disabled = false;
+        botao.innerHTML = rotulo;
+      }
+    }
+  }
+
   // js/ui/dashboard.js
   function iniciarPainel() {
     renderizar();
     on(EVENTOS.estadoAtualizado, renderizar);
     on(EVENTOS.favoritosAtualizados, renderizar);
+    on(EVENTOS.agendaAtualizada, desenharPostarHoje);
     on(EVENTOS.rotaAlterada, (rota) => {
-      if (rota === "painel") renderizar();
+      if (rota !== "painel") return;
+      renderizar();
+      desenharPostarHoje();
+    });
+    // App aberto de um dia para o outro: o "hoje" muda.
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) desenharPostarHoje();
     });
   }
   function renderizar() {
@@ -18425,7 +18814,7 @@ form.modal__caixa { justify-items: stretch; }
           ${icone("raio", { tamanho: 18 })}<span>Criar lote com este tema</span>
         </button>
         <button type="button" class="botao botao--fantasma" id="painel-semana">
-          ${icone("raio", { tamanho: 16 })}<span>Semana pronta (7 vídeos)</span>
+          ${icone("raio", { tamanho: 16 })}<span>Semana pronta</span>
         </button>
         <button type="button" class="botao botao--fantasma" id="painel-um-video">
           Criar só este versículo
@@ -18443,6 +18832,7 @@ form.modal__caixa { justify-items: stretch; }
       ${metrica("Favoritos", favoritos.length, "coracao")}
       ${metrica("Versículos no banco", total(), "livro")}
     </section>
+    ${lembreteDaCopia(historico)}
 
     <div class="painel-colunas">
       <!-- Temas mais usados -->
@@ -18480,6 +18870,8 @@ form.modal__caixa { justify-items: stretch; }
       </section>
     </div>
   `;
+    raiz.prepend(caixaPostarHoje());
+    raiz.querySelector("#painel-copia")?.addEventListener("click", abrirCopia);
     raiz.querySelector("#painel-criar-dia")?.addEventListener("click", () => {
       if (!dia) return;
       atualizarPreferencias({ tema: dia.tema });
@@ -18508,7 +18900,7 @@ form.modal__caixa { justify-items: stretch; }
       // esperamos o card existir antes de disparar o download.
       let tentativas = 0;
       const aguardar = setInterval(() => {
-        const botao = document.querySelector(".card__acoes .botao--bloco");
+        const botao = document.querySelector("#tela-videos [data-baixar]");
         if (botao) {
           clearInterval(aguardar);
           botao.click();
@@ -18518,6 +18910,14 @@ form.modal__caixa { justify-items: stretch; }
       }, 100);
     });
     raiz.querySelector("[data-ir]")?.addEventListener("click", (e) => irPara(e.currentTarget.dataset.ir));
+  }
+  /** Aparece com 20 vídeos ou algum resultado, se nunca houve cópia ou faz 30 dias. */
+  function lembreteDaCopia(historico) {
+    if (historico.length < 20 && !historico.some((h) => h.resultado)) return "";
+    const ultima = Date.parse(ler("copia-em", null) || "");
+    const dias = Number.isNaN(ultima) ? null : Math.floor((Date.now() - ultima) / 864e5);
+    if (dias != null && dias < 30) return "";
+    return `<p class="cartao cartao__nota">${dias == null ? "O seu histórico só existe neste navegador." : `A última cópia de segurança tem ${dias} dias.`} <button type="button" class="link" id="painel-copia">Salvar uma cópia</button></p>`;
   }
   var metrica = (rotulo, valor, nomeIcone) => `
   <article class="metrica">
@@ -21278,7 +21678,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
     // e qualquer origem nova traria o mesmo risco.
     const limpo = (t) => String(t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     // Na série, o número do dia vem antes da referência: os arquivos ficam em ordem.
-    const dia = versiculo?.serie ? `dia-${String(versiculo.serie.n).padStart(2, "0")}` : "";
+    const dia = versiculo?.serie && !doDia ? `dia-${String(versiculo.serie.n).padStart(2, "0")}` : "";
     // Na Semana pronta, a data abre o nome: na galeria e no computador os
     // arquivos ficam na ordem de postar.
     const data = doDia ? `${doDia.data}-${limpo(doDia.tipo)}` : limpo(versiculo?.tema);
@@ -21820,7 +22220,10 @@ ${tags.join(" ")}`
         ${icone("coracao", { tamanho: 18, preenchido: favorito })}
       </button>
       <button type="button" class="botao botao--fantasma botao--pequeno" data-legenda="${item.id}">Legenda</button>
-      <button type="button" class="botao botao--principal botao--bloco" data-baixar="${item.id}">
+      ${podeEnviar() ? `<button type="button" class="botao botao--principal botao--bloco" data-enviar="${item.id}" aria-label="Enviar para o TikTok">
+        ${icone("enviar", { tamanho: 17 })}<span>Enviar</span>
+      </button>` : ""}
+      <button type="button" class="botao ${podeEnviar() ? "botao--fantasma" : "botao--principal"} botao--bloco" data-baixar="${item.id}">
         ${icone("baixar", { tamanho: 17 })}<span>Baixar MP4</span>
       </button>
     </div>
@@ -21831,13 +22234,15 @@ ${tags.join(" ")}`
     </div>
   </article>`;
   };
-  async function desenharMiniatura(item) {
-    const canvas = document.querySelector(`[data-mini="${item.id}"]`);
+  async function desenharMiniatura(item, canvas = document.querySelector(`[data-mini="${item.id}"]`)) {
     if (!canvas) return;
     await prepararFontes();
     const render = criarRenderizador(canvas, item);
     const duracao = Number(item.config.duracao) || 15;
-    const pintar = () => render.desenhar(duracao * 0.45, duracao);
+    const pintar = () => {
+      render.desenhar(duracao * 0.45, duracao);
+      if (item.dia && !String(item.id).startsWith("hoje-")) guardarMiniatura(item.id, canvas);
+    };
     if (item.fundo?.tipo === "video") {
       const video = item.fundo.elemento;
       try {
@@ -21864,6 +22269,7 @@ ${tags.join(" ")}`
       }
     });
     card.querySelector(`[data-baixar="${item.id}"]`)?.addEventListener("click", (e) => baixarItem(item, e.currentTarget));
+    card.querySelector(`[data-enviar="${item.id}"]`)?.addEventListener("click", (e) => enviarItem(item, e.currentTarget));
     card.querySelector(`[data-legenda="${item.id}"]`)?.addEventListener("click", () => abrirLegenda(item));
     card.querySelector("[data-favoritar]")?.addEventListener("click", (e) => {
       const botao = e.currentTarget;
@@ -21873,9 +22279,65 @@ ${tags.join(" ")}`
       avisar(virouFavorito ? "Salvo nos favoritos." : "Removido dos favoritos.", "ok", 2e3);
     });
   }
-  async function baixarItem(item, botao) {
+  // v1.18.0 — enviar direto: gera o MP4, deixa a legenda copiada e abre o
+  // compartilhamento do celular já com o vídeo. O navegador só abre essa janela
+  // logo depois de um toque, e gravar demora mais que isso: quando o vídeo fica
+  // pronto, o botão pede o segundo toque.
+  var arquivosProntos = /* @__PURE__ */ new Map();
+  var envioPossivel = null;
+  function podeEnviar() {
+    if (envioPossivel == null) {
+      try {
+        envioPossivel = Boolean(navigator.share && navigator.canShare?.({ files: [new File(["x"], "video.mp4", { type: "video/mp4" })] }));
+      } catch {
+        envioPossivel = false;
+      }
+    }
+    return envioPossivel;
+  }
+  /** Os 3 últimos vídeos ficam na memória: enviar e baixar o mesmo não grava duas vezes. */
+  function guardarPronto(item, blob, nome) {
+    const arquivo = new File([blob], nome, { type: nome.endsWith(".mp4") ? "video/mp4" : "video/webm" });
+    arquivosProntos.delete(item.id);
+    arquivosProntos.set(item.id, arquivo);
+    while (arquivosProntos.size > 3) arquivosProntos.delete(arquivosProntos.keys().next().value);
+    return arquivo;
+  }
+  function pedirSegundoToque(botao) {
+    botao.innerHTML = `${icone("enviar", { tamanho: 17 })}<span>Enviar agora</span>`;
+    avisar("Vídeo pronto e legenda copiada. Toque em Enviar agora e escolha o TikTok.", "ok", 8e3);
+  }
+  async function enviarItem(item, botao) {
+    let arquivo = arquivosProntos.get(item.id);
+    if (!arquivo) {
+      copiar(textosDoItem(item).tiktok);
+      await baixarItem(item, botao, () => {
+      });
+      arquivo = arquivosProntos.get(item.id);
+      if (!arquivo) return;          // bloqueado ou com erro: o cartão já explicou
+      if (!navigator.userActivation?.isActive) return pedirSegundoToque(botao);
+    }
+    // Copia de novo: entre um toque e outro, a pessoa pode ter copiado outra coisa.
+    const copia = copiar(textosDoItem(item).tiktok);
+    try {
+      await navigator.share({ files: [arquivo] });
+      avisar(await copia ? "Cole a legenda na publicação: ela já está copiada." : "Vídeo enviado. Copie a legenda no botão Legenda.", "ok", 7e3);
+    } catch (erro) {
+      // Fechou a janela sem escolher: não é erro.
+      if (erro?.name === "AbortError" || erro?.name === "InvalidStateError") return;
+      console.warn("[enviar]", erro);
+      baixar(arquivo, arquivo.name);
+      avisar("O celular não abriu o envio direto, então baixei o vídeo. Publique pela galeria: a legenda está copiada.", "aviso", 8e3);
+    }
+  }
+  async function baixarItem(item, botao, entregar = baixar) {
     if (item.auditoria?.ok === false) {
       avisar(`Bloqueado pela auditoria bíblica: ${item.auditoria.motivo}`, "erro", 9e3);
+      return;
+    }
+    const pronto = arquivosProntos.get(item.id);
+    if (pronto) {
+      entregar(pronto, pronto.name);
       return;
     }
     // O aviso vem ANTES da exportação: gerar um vídeo leva minutos, e
@@ -21950,7 +22412,8 @@ ${tags.join(" ")}`
         throw new Error("O arquivo saiu vazio (0 byte). A gravação não produziu dados.");
       }
       mostrarDiagnostico(painel, bruto, final, item);
-      baixar(final.blob, nome);
+      guardarPronto(item, final.blob, nome);
+      entregar(final.blob, nome);
       registrarExportacao(1);
       mostrarLinkManual(painel, final.blob, nome);
       if (final.normalizado) {
@@ -22134,19 +22597,59 @@ ${linhas.join("\n")}`;
       continente: item.lugar?.continente
     };
   }
+  // v1.18.0 — comentário para fixar: a pergunta que abre a conversa embaixo do
+  // vídeo. Fácil de responder e diferente da que já está na tela e na legenda.
+  var COMENTARIOS = {
+    quiz: ["Qual letra você marcou primeiro: A, B, C ou D?", "Qual tema você quer no próximo quiz?"],
+    pergunta: ["Qual tema você quer no próximo quiz?", "Qual pergunta da Bíblia você faria para um amigo?"],
+    curiosidade: ["De qual livro da Bíblia você quer a próxima curiosidade?", "Qual dúvida da Bíblia você quer ver respondida aqui?"],
+    estanabiblia: ["Qual ditado a sua família mais repete?", "Qual frase você sempre achou que era da Bíblia?"],
+    pares: ["Qual profecia sobre Jesus mais impressiona você?", "Qual livro do Antigo Testamento você mais lê?"],
+    passagem: ["Qual história da Bíblia você quer ver aqui?", "Qual personagem da Bíblia mais inspira você?"],
+    oracao: ["Por quem você vai orar hoje?", "Em que hora do dia você costuma orar?"],
+    sequencia: ["Qual dos três versículos ficou com você?", "Qual tema você quer na próxima sequência?"],
+    leitura: ["Qual capítulo você quer ouvir na próxima leitura?", "Qual livro da Bíblia você está lendo?"],
+    comparacao: ["Quais textos você quer ver lado a lado?", "Você lê mais o Antigo ou o Novo Testamento?"],
+    lugar: ["Qual lugar você quer ver no próximo vídeo?", "Qual paisagem faz você lembrar de Deus?"]
+  };
+  function comentarioParaFixar(item) {
+    const v = item.versiculo || {};
+    const formato = formatoDoItem(item);
+    let opcoes;
+    if (v.serie) opcoes = [`Leu ${v.serie.livro} ${v.serie.n} hoje? Escreva o versículo que ficou com você.`];
+    else if (v.comparacao) opcoes = COMENTARIOS.comparacao;
+    else if (formato === "pergunta") opcoes = item.pergunta.alternativas ? COMENTARIOS.quiz : COMENTARIOS.pergunta;
+    else if (formato === "curiosidade") opcoes = COMENTARIOS[item.curiosidade.categoria] || COMENTARIOS.curiosidade;
+    else if (formato === "leitura") opcoes = /^seq-/.test(v.id) ? COMENTARIOS.sequencia : v.tema === "Oração" ? COMENTARIOS.oracao : COMENTARIOS.leitura;
+    else if (formato !== "versiculo") opcoes = COMENTARIOS[formato];
+    else {
+      // Versículo: outra pergunta da mesma categoria, nunca a que fecha o vídeo.
+      const usada = perguntaDaLegenda(item);
+      const daCategoria = opcoesDoEncerramento({ encerramento: "pergunta" }, v).filter((t) => t !== usada && t.endsWith("?"));
+      opcoes = daCategoria.length ? daCategoria : ENCERRAMENTOS.pergunta.filter((t) => t !== usada);
+    }
+    return `${sortear2(opcoes)} 👇`;
+  }
+  /**
+   * Legenda, título, descrição e comentário de um vídeo. Sorteados UMA vez e
+   * guardados com ele: a janela, a cópia do lote, o envio e o Painel mostram
+   * sempre o mesmo texto.
+   */
+  function textosDoItem(item) {
+    if (!item.textos) {
+      const opcoes = opcoesDaLegenda(item);
+      const tk = legenda(item.versiculo, opcoes);
+      const yt = legendaYouTube(item.versiculo, opcoes);
+      item.textos = { legenda: tk.legenda, hashtags: tk.hashtags, tiktok: tk.texto, titulo: yt.titulo, descricao: yt.descricao, comentario: comentarioParaFixar(item) };
+    }
+    return item.textos;
+  }
   /** Textos de todos os vídeos do lote, na ordem dos cartões. */
   function legendasDoLote(itens) {
     return itens.map((item, i) => {
-      const opcoes = opcoesDaLegenda(item);
-      const yt = legendaYouTube(item.versiculo, opcoes);
       const nome = item.dia ? `${item.dia.rotulo} · ${item.dia.tipo}` : `Vídeo ${i + 1}`;
-      return {
-        // A referência é o que casa a legenda com o nome do arquivo baixado.
-        nome: `${nome} · ${item.versiculo.referencia}`,
-        tiktok: legenda(item.versiculo, opcoes).texto,
-        titulo: yt.titulo,
-        descricao: yt.descricao
-      };
+      // A referência é o que casa a legenda com o nome do arquivo baixado.
+      return { nome: `${nome} · ${item.versiculo.referencia}`, ...textosDoItem(item) };
     });
   }
   function textoDasLegendas(lista, rede) {
@@ -22156,7 +22659,10 @@ ${rede === "youtube" ? `Título:
 ${l.titulo}
 
 Descrição:
-${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n");
+${l.descricao}` : l.tiktok}
+
+Comentário para fixar:
+${l.comentario}`).join("\n\n————————————\n\n");
   }
   function abrirLegendas(itens) {
     // Sorteadas uma vez só: o que está na tela é o que vai ser copiado.
@@ -22199,6 +22705,7 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
           <div class="modal__acoes">
             <button type="button" class="botao botao--fantasma botao--pequeno" data-copiar="tiktok" data-i="${i}">Copiar esta</button>
           </div>`}
+          <p class="legendas-lote__comentario"><span>Para fixar:</span> ${esc(l.comentario)} <button type="button" class="link" data-copiar="comentario" data-i="${i}">Copiar</button></p>
         </section>`).join("");
     };
     mostrar();
@@ -22223,11 +22730,10 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
       avisar(deuCerto ? todas ? `${lista.length} legenda(s) copiada(s), na ordem dos vídeos.` : "Copiado." : "Não consegui copiar — selecione o texto na tela.", deuCerto ? "ok" : "aviso");
     });
   }
-  function abrirLegenda(item) {
-    const opcoesLegenda = opcoesDaLegenda(item);
-    const { legenda: legenda2, hashtags: hashtags2, texto } = legenda(item.versiculo, opcoesLegenda);
+  function abrirLegenda(item, id = item.id) {
+    const { legenda: legenda2, hashtags: hashtags2, tiktok: texto, comentario } = textosDoItem(item);
     // v1.7.0: o mesmo vídeo vai para o YouTube, que pede título e descrição.
-    const yt = legendaYouTube(item.versiculo, opcoesLegenda);
+    const yt = item.textos;
     const escYt = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     let rede = ler("legenda-rede", "tiktok") === "youtube" ? "youtube" : "tiktok";
     const modal = document.createElement("div");
@@ -22259,6 +22765,14 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
           <button type="button" class="botao botao--principal" data-copiar="descricao">Copiar descrição</button>
         </div>
       </div>
+      <div class="legenda-painel legenda-comentario">
+        <p class="legenda-rotulo">Comentário para fixar</p>
+        <pre class="legenda-texto" id="legenda-comentario">${escYt(comentario)}</pre>
+        <div class="modal__acoes">
+          <button type="button" class="botao botao--fantasma" data-trocar-frases>Trocar frases</button>
+          <button type="button" class="botao botao--fantasma" data-copiar="comentario">Copiar</button>
+        </div>
+      </div>
     </div>`;
     document.body.appendChild(modal);
     document.body.classList.add("sem-rolagem");
@@ -22283,7 +22797,13 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
       document.body.classList.remove("sem-rolagem");
     };
     modal.querySelectorAll("[data-fechar]").forEach((el) => el.addEventListener("click", fechar));
-    const alvos = { tags: hashtags2.join(" "), tudo: texto, titulo: yt.titulo, descricao: yt.descricao };
+    modal.querySelector("[data-trocar-frases]").addEventListener("click", () => {
+      item.textos = null;
+      trocarTextos(id, textosDoItem(item));
+      fechar();
+      abrirLegenda(item, id);
+    });
+    const alvos = { tags: hashtags2.join(" "), tudo: texto, titulo: yt.titulo, descricao: yt.descricao, comentario };
     modal.querySelectorAll("[data-copiar]").forEach((botao) => {
       botao.addEventListener("click", async () => {
         const alvo = alvos[botao.dataset.copiar];
@@ -22632,7 +23152,7 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
       <div class="form-resultado">
         ${CAMPOS_DO_RESULTADO.map(([id, rotulo]) => `
         <label>${rotulo}<input class="entrada" name="${id}" inputmode="decimal" autocomplete="off" value="${r[id] != null ? String(r[id]).replace(".", ",") : ""}"></label>`).join("")}
-        <label class="form-resultado__larga">Quando postou (opcional)<input class="entrada" type="datetime-local" name="postadoEm" value="${r.postadoEm || ""}"></label>
+        <label class="form-resultado__larga">Quando postou (opcional)<input class="entrada" type="datetime-local" name="postadoEm" value="${r.postadoEm || h.postadoEm || ""}"></label>
       </div>
       <p class="auto-fundos__nota">Preencha o que tiver. Os números estão nas análises do vídeo; espere uns 2 dias depois de postar.</p>
       <div class="modal__acoes">
@@ -22849,7 +23369,7 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
             <p class="linha-versiculo__texto">${titulo ? escapar2(titulo) : h.texto}</p>
             <p class="linha-versiculo__meta">
               <strong>${h.referencia}</strong> · ${formatoDoRegistro(h)} · ${temaDoRegistro(h)} ·
-              ${h.config?.duracao ?? "—"}s · ${h.para ? `para ${h.para}` : dataCurta2(h.criadoEm)}
+              ${h.config?.duracao ?? "—"}s · ${h.postadoEm ? `postado ${dataCurta2(h.postadoEm)}` : h.para ? `para ${h.para}` : dataCurta2(h.criadoEm)}
             </p>
             ${linhaDoResultado(h.resultado)}
           </div>
@@ -23576,15 +24096,16 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
     }
     return { tipo: f.tipo, id: f.id };
   }
+  /** O vídeo sem os arquivos pesados: é o que cabe no localStorage. */
+  var itemLeve = ({ fundo, fundos, musica, ...resto }) => ({
+    ...resto,
+    fundo: descritorFundo(fundo),
+    fundos: fundos ? fundos.map(descritorFundo) : null,
+    musicaId: musica?.id || null
+  });
   function salvarSessao(itens) {
     try {
-      const leves = itens.map(({ fundo, fundos, musica, ...resto }) => ({
-        ...resto,
-        fundo: descritorFundo(fundo),
-        fundos: fundos ? fundos.map(descritorFundo) : null,
-        musicaId: musica?.id || null
-      }));
-      gravar(CHAVE_SESSAO, { quando: Date.now(), itens: leves });
+      gravar(CHAVE_SESSAO, { quando: Date.now(), itens: itens.map(itemLeve) });
     } catch (e) {
       console.warn("[sessão] lote não salvo:", e);
     }
@@ -23619,6 +24140,24 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
     }
     return cacheLocal.get(d.id);
   }
+  /** O caminho de volta: itens guardados com a paisagem e a música de antes. */
+  async function reabrirItens(leves) {
+    await restaurarMusicas();
+    const cacheLocal = /* @__PURE__ */ new Map();
+    let perdidos = 0;
+    const itens = await Promise.all(leves.map(async ({ musicaId, fundo: guardado, fundos: guardados, ...item }) => {
+      const fundo = await reabrirFundo(guardado, cacheLocal);
+      if (!fundo && guardado) perdidos += 1;
+      const fundos = guardados ? (await Promise.all(guardados.map((f) => reabrirFundo(f, cacheLocal)))).filter(Boolean) : null;
+      return {
+        ...item,
+        fundo: fundo || fundosGradiente()[0],
+        ...fundos && fundos.length === guardados.length ? { fundos } : {},
+        musica: trilhas.musicas.find((m) => m.id === musicaId) || null
+      };
+    }));
+    return { itens, perdidos };
+  }
   /** Chamado na abertura do app: volta para a tela e o lote de antes. */
   async function restaurarSessao() {
     const sessao = ler(CHAVE_SESSAO, null);
@@ -23626,25 +24165,181 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
     await restaurarMusicas();
     const rota = sessao.rota;
     if (sessao.itens?.length) {
-      const reserva = fundosGradiente()[0];
-      const cacheLocal = /* @__PURE__ */ new Map();
-      let perdidos = 0;
-      const itens = await Promise.all(sessao.itens.map(async ({ musicaId, ...item }) => {
-        const fundo = await reabrirFundo(item.fundo, cacheLocal);
-        if (!fundo && item.fundo) perdidos += 1;
-        const fundos = item.fundos ? (await Promise.all(item.fundos.map((d) => reabrirFundo(d, cacheLocal)))).filter(Boolean) : null;
-        return {
-          ...item,
-          fundo: fundo || reserva,
-          ...fundos && fundos.length === item.fundos.length ? { fundos } : { fundos: void 0 },
-          musica: trilhas.musicas.find((m) => m.id === musicaId) || null
-        };
-      }));
+      const { itens, perdidos } = await reabrirItens(sessao.itens);
       estado.lote = [];
-      definirLote(itens.map((i) => i.fundos === void 0 ? (({ fundos, ...r }) => r)(i) : i));
+      definirLote(itens);
+      // Semana gerada antes da v1.18.0: entra na agenda na primeira abertura.
+      if (ler(CHAVE_AGENDA, null) == null && itens.some((i) => i.dia)) guardarSemana(itens.filter((i) => i.dia));
       if (perdidos) avisar(`${perdidos} vídeo(s) voltaram com fundo em gradiente: os MP4 enviados do aparelho não ficam salvos.`, "aviso", 7e3);
     }
     if (rota && rota !== rotaAtual()) irPara(rota);
+  }
+
+  // js/data/copia.js — v1.18.0: cópia de segurança em arquivo.
+  //
+  // Histórico, resultados, favoritos, temas e semanas vivem só neste navegador,
+  // e cada endereço do app tem os seus. O arquivo leva SÓ o que está nesta
+  // lista: as chaves do Pexels e da narração e a frase de acesso nunca entram.
+  var CHAVES_DA_COPIA = [
+    "preferencias", "historico", "favoritos", "contadores", "recentes", CHAVE_USOS, CHAVE2, CHAVE_AGENDA,
+    CHAVE_CURIOSIDADES_RECENTES, CHAVE_PARES_RECENTES, CHAVE_PERG_RECENTES, CHAVE_PASSAGENS_RECENTES, CHAVE_LUGARES_RECENTES
+  ];
+  var MAIOR_COPIA = 12 * 1048576;
+  function montarCopia() {
+    const dados = {};
+    CHAVES_DA_COPIA.forEach((k) => {
+      const valor = ler(k, null);
+      if (valor != null) dados[k] = valor;
+    });
+    return { app: "semear", versao: APP.versao, criadaEm: (/* @__PURE__ */ new Date()).toISOString(), dados };
+  }
+  function resumoDaCopia(dados) {
+    const lista = (k) => Array.isArray(dados[k]) ? dados[k] : [];
+    const historico = lista("historico");
+    const conta = (n, um, varios) => `${numeroCurto(n)} ${n === 1 ? um : varios}`;
+    return [
+      conta(historico.length, "vídeo no histórico", "vídeos no histórico"),
+      conta(historico.filter((h) => h?.resultado).length, "resultado", "resultados"),
+      conta(lista("favoritos").length, "favorito", "favoritos"),
+      conta(lista(CHAVE2).length, "tema seu", "temas seus"),
+      conta(lista(CHAVE_AGENDA).length, "vídeo na agenda", "vídeos na agenda")
+    ].join(" · ");
+  }
+  /**
+   * O que vem de fora entra como texto puro: sem marcação, e sem aspas nos
+   * campos que o app usa dentro de atributos.
+   */
+  function limparDaCopia(valor, chave = "") {
+    if (typeof valor === "string") {
+      const t = valor.replace(/[<>]/g, "");
+      return /^(id|uid|referencia|tema|data|rotulo|para|tipo|postadoEm|criadoEm)$/.test(chave) ? t.replace(/["`]/g, "") : t;
+    }
+    if (Array.isArray(valor)) return valor.map((v) => limparDaCopia(v, chave));
+    if (valor && typeof valor === "object") {
+      return Object.fromEntries(Object.entries(valor).filter(([k]) => k !== "__proto__").map(([k, v]) => [k.replace(/[<>"`]/g, ""), limparDaCopia(v, k)]));
+    }
+    return valor;
+  }
+  async function lerCopia(arquivo) {
+    if (arquivo.size > MAIOR_COPIA) throw new Error("O arquivo é grande demais para ser uma cópia do Semear.");
+    let bruto;
+    try {
+      bruto = JSON.parse(await arquivo.text());
+    } catch {
+      throw new Error("Este arquivo não é uma cópia do Semear.");
+    }
+    if (bruto?.app !== "semear" || !bruto.dados || typeof bruto.dados !== "object") throw new Error("Este arquivo não é uma cópia do Semear.");
+    const dados = {};
+    CHAVES_DA_COPIA.forEach((k) => {
+      if (bruto.dados[k] != null) dados[k] = limparDaCopia(bruto.dados[k]);
+    });
+    return { criadaEm: String(bruto.criadaEm || "").replace(/[^0-9T:.Z+-]/g, ""), dados };
+  }
+  /** Une duas listas pela chave: o que está no aparelho vale mais, o que falta vem do arquivo. */
+  function unirListas(chave, daqui, doArquivo) {
+    const juntos = /* @__PURE__ */ new Map();
+    [doArquivo, daqui].forEach((lista) => (Array.isArray(lista) ? lista : []).forEach((x) => {
+      if (x && typeof x === "object" && x[chave]) juntos.set(x[chave], { ...juntos.get(x[chave]), ...x });
+    }));
+    return [...juntos.values()];
+  }
+  function maiores(daqui, doArquivo) {
+    const saida = { ...doArquivo };
+    Object.entries(daqui || {}).forEach(([k, v]) => {
+      saida[k] = Math.max(Number(v) || 0, Number(saida[k]) || 0);
+    });
+    return saida;
+  }
+  /** Junta o arquivo com o que já existe: nada daqui é apagado. */
+  function juntarCopia(dados) {
+    const novo = {};
+    const maisNovo = (campo) => (a, b) => String(b[campo] || "").localeCompare(String(a[campo] || ""));
+    for (const [k, doArquivo] of Object.entries(dados)) {
+      const daqui = ler(k, null);
+      if (k === "historico") novo[k] = limitarHistorico(unirListas("uid", daqui, comIdentificador(doArquivo)).sort(maisNovo("criadoEm")));
+      else if (k === "favoritos") novo[k] = unirListas("id", daqui, doArquivo).sort(maisNovo("salvoEm"));
+      else if (k === CHAVE_AGENDA) novo[k] = unirListas("id", daqui, doArquivo);
+      else if (k === CHAVE2) novo[k] = unirListas("nome", daqui, doArquivo);
+      else if (k === CHAVE_USOS) novo[k] = maiores(daqui, doArquivo);
+      else if (k === "contadores") {
+        const { porTema: temasDaqui, ...numerosDaqui } = daqui || {};
+        const { porTema: temasDoArquivo, ...numerosDoArquivo } = doArquivo;
+        novo[k] = { ...maiores(numerosDaqui, numerosDoArquivo), porTema: maiores(temasDaqui, temasDoArquivo) };
+      } else if (k === "preferencias") {
+        const ate = [daqui?.semanaAte, doArquivo.semanaAte].filter(Boolean).sort().pop();
+        novo[k] = { ...daqui, ...doArquivo, ...ate ? { semanaAte: ate } : {} };
+      } else novo[k] = Array.isArray(daqui) && daqui.length ? daqui : doArquivo;
+    }
+    // Ou entra tudo, ou nada: memória cheia no meio deixaria metade de cada.
+    const antes = Object.fromEntries(Object.keys(novo).map((k) => [k, localStorage.getItem(chaveCompleta(k))]));
+    const coube = Object.entries(novo).every(([k, v]) => gravar(k, v));
+    if (!coube) {
+      Object.entries(antes).forEach(([k, bruto]) => {
+        localStorage.removeItem(chaveCompleta(k));
+        if (bruto != null) localStorage.setItem(chaveCompleta(k), bruto);
+      });
+    }
+    return coube;
+  }
+  function salvarCopia() {
+    const agora = /* @__PURE__ */ new Date();
+    baixar(new Blob([JSON.stringify(montarCopia())], { type: "application/json" }), `semear-copia-${diaISO(agora)}.json`);
+    gravar("copia-em", agora.toISOString());
+  }
+  function abrirCopia() {
+    const ultima = ler("copia-em", null);
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="modal__fundo" data-fechar></div>
+    <div class="modal__caixa modal__caixa--texto copia" role="dialog" aria-modal="true" aria-label="Cópia de segurança">
+      <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">${icone("fechar")}</button>
+      <h3 class="modal__titulo">Cópia de segurança</h3>
+      <p class="copia__texto">Tudo o que você anota fica só neste navegador. Guarde um arquivo de vez em quando, e antes de trocar de celular ou de endereço.</p>
+      <p class="cartao__nota">Aqui: ${resumoDaCopia(montarCopia().dados)}</p>
+      <p class="cartao__nota">Última cópia: ${ultima ? dataCurta(ultima) : "nenhuma ainda"}</p>
+      <div class="modal__acoes">
+        <button type="button" class="botao botao--fantasma" data-restaurar>Restaurar</button>
+        <button type="button" class="botao botao--principal" data-salvar>Salvar cópia</button>
+      </div>
+      <input type="file" id="arquivo-copia" hidden>
+      <div class="copia__confirma" hidden></div>
+      <p class="auto-fundos__nota">Restaurar junta o arquivo com o que já está aqui: nada é apagado. As chaves do Pexels e da narração e as músicas não entram na cópia.</p>
+    </div>`;
+    document.body.appendChild(modal);
+    document.body.classList.add("sem-rolagem");
+    const fechar = () => {
+      modal.remove();
+      document.body.classList.remove("sem-rolagem");
+    };
+    modal.querySelectorAll("[data-fechar]").forEach((el) => el.addEventListener("click", fechar));
+    modal.querySelector("[data-salvar]").addEventListener("click", () => {
+      salvarCopia();
+      fechar();
+      avisar("Cópia salva nos Downloads. Guarde também no Drive ou mande para você mesmo.", "ok", 7e3);
+    });
+    const campo = modal.querySelector("#arquivo-copia");
+    const confirma = modal.querySelector(".copia__confirma");
+    modal.querySelector("[data-restaurar]").addEventListener("click", () => campo.click());
+    campo.addEventListener("change", async () => {
+      const arquivo = campo.files[0];
+      campo.value = "";
+      if (!arquivo) return;
+      try {
+        const copia = await lerCopia(arquivo);
+        confirma.hidden = false;
+        confirma.innerHTML = `
+          <p><strong>Arquivo de ${dataCurta(copia.criadaEm)}</strong><br>${resumoDaCopia(copia.dados)}</p>
+          <button type="button" class="botao botao--principal" data-juntar>Juntar com o que está aqui</button>`;
+        confirma.querySelector("[data-juntar]").addEventListener("click", () => {
+          if (juntarCopia(copia.dados)) location.reload();
+          else avisar("A memória do app está cheia: nada foi mudado.", "erro", 7e3);
+        });
+      } catch (erro) {
+        confirma.hidden = true;
+        avisar(erro.message, "erro", 6e3);
+      }
+    });
   }
 
   // js/main.js
@@ -23689,8 +24384,9 @@ ${l.descricao}` : l.tiktok}`).join("\n\n————————————\n\n
         botao.addEventListener("click", () => irPara(botao.dataset.atalho));
       });
       document.getElementById("rodape-versao").textContent = `v${APP.versao}`;
+      document.getElementById("botao-copia")?.addEventListener("click", abrirCopia);
       document.getElementById("botao-resetar")?.addEventListener("click", () => {
-        if (confirm("Isto apaga favoritos, histórico e preferências deste navegador. Continuar?")) {
+        if (confirm("Isto apaga favoritos, histórico, resultados, semanas e preferências deste navegador. Para não perder, salve antes uma cópia de segurança. Apagar mesmo assim?")) {
           resetarTudo();
         }
       });
