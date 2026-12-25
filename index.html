@@ -17482,11 +17482,15 @@ void main(){
       if (af) g.texParameterf(g.TEXTURE_2D, af.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       prontas.set(nome, t);
     }
+    // Uma imagem por vez: abrir as três juntas pesa na memória do celular.
+    let fila = Promise.resolve();
     /** Baixa as imagens de uma viagem, uma vez por sessão. */
     function carregar(perto) {
       return Promise.all(["longe", "meio", perto].map((nome) => {
         if (!pedidos.has(nome)) {
-          const p = baixarCamada(nome);
+          const p = fila.then(() => baixarCamada(nome));
+          fila = p.catch(() => {
+          });
           pedidos.set(nome, p);
           p.catch(() => pedidos.delete(nome));
         }
