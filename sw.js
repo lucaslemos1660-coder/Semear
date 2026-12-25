@@ -1,7 +1,8 @@
 // Semear — service worker (v1)
 // Funciona tanto na raiz (Vercel) quanto em subpasta (GitHub Pages /Semear/).
 // Página: rede primeiro (cada publicação chega na hora); sem internet, usa a última cópia.
-// Bíblia (biblia-aa.json, 3,8 MB): cache primeiro — baixa uma vez e abre na hora depois.
+// Bíblia (biblia-aa.json, 3,8 MB) e mapas das Rotas: cache primeiro — baixa uma vez e abre na hora depois.
+// Trocou uma imagem em mapas/? Dê outro nome ao arquivo, senão o aparelho segue com a antiga.
 // Pexels, Supabase, CDN e demais endereços externos: passam direto, sem cache.
 const VERSAO = "semear-v2";
 const base = (caminho) => new URL(caminho, self.registration.scope).href;
@@ -24,7 +25,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (url.pathname.endsWith("/biblia-aa.json")) {
+  if (url.pathname.endsWith("/biblia-aa.json") || url.pathname.includes("/mapas/")) {
     e.respondWith(
       caches.match(req).then((achou) => achou || fetch(req).then((r) => {
         if (r.ok) { const copia = r.clone(); caches.open(VERSAO).then((c) => c.put(req, copia)); }
