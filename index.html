@@ -12650,7 +12650,7 @@ window.SEMEAR_ROTAS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.20.0",
+    versao: "1.21.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -17695,7 +17695,7 @@ window.SEMEAR_ROTAS = {
         return;
       }
       const nomesCats = cats.map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
-      const extra = { ...preset.config, modo: p.modo, rotuloLote: preset.rotulo || nomesCats.join(" + ") || p.tema };
+      const extra = { ...preset.config, ...opcoes.config, modo: p.modo, rotuloLote: preset.rotulo || nomesCats.join(" + ") || p.tema };
       if (p.encerramento && p.encerramento !== "nenhum") delete extra.encerramento;
       let escolhidos;
       if (p.modo === "diario") {
@@ -25332,15 +25332,18 @@ void main(){
 
   // js/ui/semana.js — v1.17.0: a semana inteira num toque.
   //
-  // Sete vídeos, um por dia. Alternam o que costuma alcançar gente nova (quiz,
-  // curiosidade, profecia) com o que cria vínculo (versículo, história, oração),
-  // e cada dia da semana tem sempre o mesmo tipo: quem segue aprende a esperar.
+  // Sete vídeos, um por dia. Alternam o que mostra algo novo (curiosidade,
+  // profecia) com o que cria vínculo (versículo, história, oração), e cada dia
+  // da semana tem sempre o mesmo tipo: quem segue aprende a esperar.
+  // v1.21.0: saiu o quiz de segunda e entrou versículo de fé. Nos números do
+  // canal (out. a dez. de 2026), a mediana foi de 177 visualizações no quiz
+  // (4 vídeos) e 567 no versículo de fé (22). O quiz continua no Estúdio.
   // Data especial troca o vídeo daquele dia.
   var DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   // Do domingo ao sábado.
   var PLANO_POR_DIA = [
     { tipo: "Oração da Bíblia", modo: "oracao" },
-    { tipo: "Quiz bíblico", modo: "pergunta", ajustes: { categoriaPerg: "todas" } },
+    { tipo: "Versículo de fé", modo: "versiculo", categorias: ["fe"], config: { gancho: true, encerramento: "pergunta" } },
     { tipo: "Versículo de ânimo", modo: "encorajamento" },
     { tipo: "Curiosidade bíblica", modo: "curiosidade", ajustes: { categoriaCuriosidade: "naodiz" } },
     { tipo: "História da Bíblia", modo: "passagem", ajustes: { temaPassagem: "todas" } },
@@ -25444,9 +25447,10 @@ void main(){
   }
   /** Um vídeo do tipo pedido, sem mexer no lote da tela nem nas listas marcadas. */
   async function itemDoDia(dia, p, usadas) {
-    const q = { ...p, ...dia.ajustes || {}, modo: dia.modo, quantidade: 1, categorias: [] };
+    const q = { ...p, ...dia.ajustes || {}, modo: dia.modo, quantidade: 1, categorias: dia.categorias || [] };
     // `usadas`: aberturas e perguntas finais já escolhidas para os outros dias.
-    const montar = { soMontar: true, usadas };
+    // `config`: abertura e encerramento próprios do dia, como nos formatos prontos.
+    const montar = { soMontar: true, usadas, ...dia.config ? { config: dia.config } : {} };
     if (dia.refs) {
       const doc = await carregar2();
       const pool = dia.refs.split("|").map((ref) => versiculoDaReferencia(doc, ref)).filter(Boolean).map(({ partes, ...v }) => ({ ...v, tema: dia.tema, ...dia.busca ? { busca: dia.busca } : {} }));
