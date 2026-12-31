@@ -11155,6 +11155,85 @@ window.SEMEAR_ROTAS = {
    "auditoria": "1:47d983cf"
   },
   {
+   "id": "rota-samaria",
+   "titulo": "Ela foi buscar água e voltou sem o cântaro",
+   "busca": "Jesus e a mulher samaritana no mapa",
+   "capa": ["Ela foi buscar água.", "E voltou sem o cântaro."],
+   "livro": "João",
+   "tag": "#mulhersamaritana",
+   "mapa": "terrasanta",
+   "resumo": "Da Judeia para a Galileia, Jesus para num poço de Samaria ao meio-dia. A conversa com uma mulher muda uma cidade inteira.",
+   "aviso": "O caminho e a distância são aproximados. O poço fica no lugar tradicional do poço de Jacó.",
+   "comentarios": ["Qual parte dessa conversa falou com você?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "mas aquele que beber da água que eu lhe der nunca terá sede; pelo contrário, a água que eu lhe der se fará nele uma fonte de água que jorre para a vida eterna.", "referencia": "João 4:14"},
+   "lugares": {
+    "jerusalem": [35.235, 31.778],
+    "poco": [35.285, 32.21],
+    "sicar": [35.3, 32.235],
+    "galileia": [35.3, 32.7]
+   },
+   "caminhos": {
+    "ida": {"pts": ["jerusalem", [35.215, 31.9], [35.25, 32.02], [35.262, 32.12], "poco"]},
+    "resto": {"pts": ["poco", [35.23, 32.3], [35.25, 32.45], [35.29, 32.58], "galileia"]},
+    "toda": {"pts": ["jerusalem", [35.215, 31.9], [35.25, 32.02], [35.262, 32.12], "poco", [35.23, 32.3], [35.25, 32.45], [35.29, 32.58], "galileia"]}
+   },
+   "falas": [
+    {"id": "a", "t": "Ela foi buscar água. | E voltou *sem o cântaro.*", "ref": "João 4:7-28"},
+    {"id": "b", "t": "O que aconteceu *naquele poço?*", "ref": "João 4:6", "p": 0.5},
+    {"id": "c", "t": "Jesus saiu da *Judeia* | e ia para a *Galileia.*", "ref": "João 4:3"},
+    {"id": "d", "t": "No meio do caminho ficava *Samaria.* | E judeus e samaritanos | *não se falavam.*", "ref": "João 4:4-9", "p": 0.4},
+    {"id": "e", "t": "Cansado da viagem, | ele se sentou junto | ao *poço de Jacó.*", "ref": "João 4:6"},
+    {"id": "f", "t": "Era perto do *meio-dia.* | E veio uma mulher tirar água.", "ref": "João 4:6-7", "p": 0.3},
+    {"id": "g", "t": "Jesus pediu: | “*Dá-me de beber.*”", "ref": "João 4:7"},
+    {"id": "h", "t": "Ela estranhou: | um judeu, pedindo água | a uma *samaritana?*", "ref": "João 4:9", "p": 0.4},
+    {"id": "i", "t": "Mas ele falava de *outra água:*", "ref": "João 4:10-13", "p": 0.35},
+    {"id": "w", "t": "“Aquele que beber da água que eu lhe der *nunca terá sede.*”", "ref": "João 4:14", "g": "versiculo", "p": 0.9},
+    {"id": "j", "t": "Ela disse que esperava o *Messias.* | Ele respondeu: | “*Eu o sou,* eu que falo contigo.”", "ref": "João 4:25-26", "p": 0.6},
+    {"id": "l", "t": "A mulher deixou o *cântaro,* | e foi chamar a cidade.", "ref": "João 4:28-29", "p": 0.35},
+    {"id": "m", "t": "O povo saiu | para *ver Jesus.*", "ref": "João 4:30"},
+    {"id": "n", "t": "E muitos *creram* nele, | por causa da palavra dela.", "ref": "João 4:39", "p": 0.6},
+    {"id": "z", "t": "Quem precisa *ouvir* o que Jesus fez por você?", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 35.3, 32.1, 0.9, 30],
+    ["b>", 35.3, 32.05, 1.0, 28],
+    ["c+.8", 35.3, 31.98, 0.95, 32],
+    ["c>", 35.3, 32.2, 1.25, 24],
+    ["d.1", 35.29, 32.15, 0.72, 34],
+    ["d>", 35.285, 32.19, 0.5, 40, 3],
+    ["e+1", 35.285, 32.2, 0.4, 42, 3],
+    ["n>", 35.29, 32.25, 0.6, 34],
+    ["z+1.5", 35.3, 32.3, 1.25, 22],
+    ["fim+1", 35.3, 32.3, 1.35, 18]
+   ],
+   "cena": [
+    {"k": "cantaro", "vai": ["a+.2", "b>+.3"], "ate": "c+.3", "e": 0, "s": 0.7, "cobre": true},
+    {"k": "regiao", "em": [35.05, 31.86], "txt": "Judeia", "tom": "terra", "tam": 50, "de": "c-.2", "ate": "d.1"},
+    {"k": "regiao", "em": [35.5, 32.62], "txt": "Galileia", "tom": "terra", "tam": 50, "de": "c.1-.3", "ate": "d.1"},
+    {"k": "seta", "c": "toda", "de": "c.1-.2", "ate": "d.2", "ate1": 0.96},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 44, "de": "c", "ate": "d"},
+    {"k": "area", "l": "poco", "r": [0.24, 0.2], "cresce": ["d+.3", "d+1.2"], "de": "d+.2", "ate": "e.1+.5"},
+    {"k": "regiao", "em": [35.44, 32.3], "txt": "Samaria", "tom": "terra", "tam": 64, "de": "d+.4", "ate": "e.1+.5"},
+    {"k": "rota", "c": "ida", "traca": ["c+.3", "d.2+.6"], "vai": "mestre", "tamVai": 104, "de": "c+.1", "ate": "e.1+.5"},
+    {"k": "lugar", "l": "poco", "txt": "POÇO DE JACÓ", "lado": "b", "tam": 46, "ouro": true, "dy": 14, "forte": ["d.2", "d>"], "de": "d.2-.3", "ate": "e.1+.5"},
+    {"k": "poco", "chega": ["f.1-.3", "f>+.3"], "braco": ["g+.2", "h"], "balde": ["h.1", "h>"], "de": "e.1-.2", "ate": "i+.5", "e": 0.6, "s": 0.7, "cobre": true},
+    {"k": "fonte", "jorra": ["i+.2", "w+.9"], "de": "i-.2", "ate": "j+.2", "e": 0.7, "s": 0.7, "cobre": true},
+    {"k": "poco", "chega": ["a", "b"], "braco": ["j.1", "j>+.3"], "de": "j-.4", "ate": "l+.1", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "cantaro", "vai": ["l+.4", "m-.1"], "de": "l-.4", "ate": "m+.1", "e": 0.6, "s": 0.5, "cobre": true},
+    {"k": "multidao", "de": "m-.3", "ate": "z-.1", "e": 0.5, "s": 0.8, "cobre": true},
+    {"k": "rota", "c": "ida", "de": "z-.4", "e": 0.8},
+    {"k": "rota", "c": "resto", "tom": "ordem", "traco": "risco", "larg": 6, "de": "z-.4", "e": 0.8},
+    {"k": "luzes", "l": "sicar", "raio": 0.3, "dy": -30, "achata": 0.7, "enche": ["z-.3", "z+2"], "de": "z-.4"},
+    {"k": "lugar", "l": "poco", "txt": "SICAR", "lado": "b", "tam": 50, "ouro": true, "dy": 26, "forte": true, "brilho": 0.8, "de": "z-.2", "e": 0.8}
+   ],
+   "som": {
+    "acordes": [["0", "Dm"], ["b", "Bb"], ["c", "F"], ["c.1", "C"], ["d", "Dm"], ["d.1", "tenso1"], ["e", "Gm"], ["f", "F"], ["g", "Bb"], ["h", "Gm"], ["i", "C"], ["w", "F"], ["w+2", "C"], ["j", "Dm"], ["j.2", "Bb"], ["l", "F"], ["m", "C"], ["n", "Bb"], ["n.1", "F"], ["z", "Dm"], ["z+1.7", "F"]],
+    "ambiente": [["passaros", "0", "c", 0.8], ["vento", "0", "e", 0.4], ["passaros", "e", "i", 1], ["fonte", "i", "j", 1], ["passaros", "j", "m", 1], ["povo", "m-.3", "z", 1], ["vento", "z", "fim", 0.4]],
+    "golpes": [["cantaro", "a+.15"], ["passos", "a+.5", "b"], ["passos", "c+.3", "d.1"], ["grave", "d.2"], ["chegada", "e.2", 77], ["passos", "f.1-.2", "f>+.2"], ["cantaro", "f>+.35"], ["balde", "h>-.2"], ["luzes", "i+.4", "w+1"], ["fecho", "j.2"], ["cantaro", "l+.1"], ["passos", "l+.4", "m"], ["passos", "m", "n"], ["fecho", "n>"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:14718898"
+  },
+  {
    "id": "rota-cruz",
    "titulo": "Jesus sabia o que vinha, e foi mesmo assim",
    "busca": "O caminho de Jesus até a cruz no mapa",
@@ -11245,6 +11324,82 @@ window.SEMEAR_ROTAS = {
     "golpes": [["grave", "a.0+.7"], ["passos", "a.1", "b>"], ["chegada", "b>", 74], ["passos", "c+.7", "g"], ["chegada", "g+.3", 74], ["passos", "h.0+.4", "h>"], ["chegada", "h>", 77], ["fecho", "i.2"], ["grave", "l"], ["abismo", "n"], ["grave", "o.1+.6"], ["chegada", "q.1+.2", 81], ["luzes", "w+1.2", "z+2"], ["fecho", "w+.1"], ["fecho", "z+1.75"]]
    },
    "auditoria": "1:08893d67"
+  },
+  {
+   "id": "rota-emaus",
+   "titulo": "Eles andaram com Jesus e não o reconheceram",
+   "busca": "O caminho de Emaús no mapa",
+   "capa": ["Eles andaram com Jesus.", "E não o reconheceram."],
+   "livro": "Lucas",
+   "tag": "#emaus",
+   "mapa": ["terrasanta", "jerusalem"],
+   "resumo": "No dia da ressurreição, dois discípulos vão tristes de Jerusalém para Emaús. Um terceiro se junta a eles na estrada.",
+   "aviso": "O lugar de Emaús é incerto: aqui está uma das possibilidades, a cerca de 11 quilômetros (60 estádios) de Jerusalém.",
+   "comentarios": ["Em que momento você percebeu que Jesus estava com você?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "E disseram um para o outro: Porventura não se nos abrasava o coração, quando pelo caminho nos falava, e quando nos abria as Escrituras?", "referencia": "Lucas 24:32"},
+   "lugares": {
+    "jerusalem": [35.235, 31.778],
+    "emaus": [35.137, 31.84]
+   },
+   "caminhos": {
+    "ida": {"pts": ["jerusalem", [35.215, 31.795], [35.195, 31.8], [35.172, 31.822], "emaus"]},
+    "volta": {"pts": ["emaus", [35.172, 31.822], [35.195, 31.8], [35.215, 31.795], "jerusalem"]}
+   },
+   "falas": [
+    {"id": "a", "t": "Eles andaram com Jesus. | E *não o reconheceram.*", "ref": "Lucas 24:15-16", "p": 0.5},
+    {"id": "c", "t": "Era o dia da *ressurreição.*", "ref": "Lucas 24:1-13"},
+    {"id": "d", "t": "Dois discípulos iam de Jerusalém | para *Emaús,* | a uns *11 quilômetros.*", "ref": "Lucas 24:13", "p": 0.3},
+    {"id": "e", "t": "Iam tristes, | falando de tudo | que tinha acontecido.", "ref": "Lucas 24:14-17"},
+    {"id": "f", "t": "Jesus se aproximou, | e foi *com eles.*", "ref": "Lucas 24:15", "p": 0.4},
+    {"id": "g", "t": "Eles contaram: | “Nós *esperávamos* que fosse ele | quem havia de remir Israel.”", "ref": "Lucas 24:21", "p": 0.4},
+    {"id": "h", "t": "Então ele explicou as *Escrituras,* | começando por *Moisés.*", "ref": "Lucas 24:27", "p": 0.4},
+    {"id": "i", "t": "Já era tarde, e eles insistiram: | “*Fica conosco.*”", "ref": "Lucas 24:29", "p": 0.35},
+    {"id": "j", "t": "À mesa, ele tomou o *pão,* | abençoou, | e partiu.", "ref": "Lucas 24:30", "p": 0.3},
+    {"id": "l", "t": "Os olhos deles *se abriram.*", "ref": "Lucas 24:31"},
+    {"id": "m", "t": "E ele *desapareceu.*", "ref": "Lucas 24:31", "p": 0.8},
+    {"id": "w", "t": "“Porventura não se nos *abrasava o coração,* quando pelo caminho nos falava…”", "ref": "Lucas 24:32", "g": "versiculo", "p": 0.9},
+    {"id": "n", "t": "Na mesma hora, | eles *voltaram* para Jerusalém, | para contar aos outros.", "ref": "Lucas 24:33-35", "p": 0.6},
+    {"id": "z", "t": "Quando foi que o seu coração *ardeu* assim?", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 35.19, 31.815, 0.215, 26],
+    ["a>", 35.187, 31.812, 0.2, 32],
+    ["c+1", 35.215, 31.795, 0.14, 40],
+    ["d.1", 35.19, 31.81, 0.18, 36],
+    ["d>", 35.187, 31.812, 0.17, 38, 3],
+    ["w>", 35.17, 31.82, 0.17, 38],
+    ["n+1", 35.175, 31.818, 0.165, 40, -3],
+    ["n>", 35.2, 31.802, 0.17, 38],
+    ["z+1.4", 35.187, 31.822, 0.23, 24],
+    ["fim+1", 35.187, 31.822, 0.245, 20]
+   ],
+   "cena": [
+    {"k": "noite", "de": "w", "ate": "fim+3", "e": 1, "f": 0.6},
+    {"k": "seta", "c": "ida", "ate": "a>", "e": 0},
+    {"k": "rota", "c": "ida", "traca": ["a+.2", "a>+.3"], "vai": "dois", "tamVai": 118, "de": "a", "ate": "c+.2"},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 46, "dx": -40, "ate": "c+.3", "e": 0},
+    {"k": "lugar", "l": "emaus", "txt": "EMAÚS", "lado": "c", "tam": 50, "ouro": true, "ate": "c+.2", "e": 0},
+    {"k": "sepulcro", "fecha": ["0", "0.1"], "abre": ["c-.2", "c+1.2"], "de": "c-.2", "ate": "d+.2", "e": 0.5, "s": 0.6, "cobre": true},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 46, "dx": -40, "de": "d", "ate": "e+.4"},
+    {"k": "rota", "c": "ida", "traca": [["d+.3", 0], ["e", 0.62]], "vai": "dois", "tamVai": 122, "de": "d+.1", "ate": "e+.5"},
+    {"k": "lugar", "l": "emaus", "txt": "EMAÚS", "lado": "c", "tam": 52, "ouro": true, "forte": ["d.1+.3", "d.2"], "de": "d.1-.1", "ate": "e+.4"},
+    {"k": "km", "em": [35.23, 31.836], "v": 11, "txt": "11 km", "sub": "60 estádios", "tam": 66, "de": "d.2-.1", "ate": "e+.3"},
+    {"k": "caminhada", "junta": ["f-.1", "f>"], "anoitece": ["e", "i"], "de": "e-.1", "ate": "h+.2", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "rolo", "abre": ["h+.2", "h.1-.2"], "enche": ["h.0+.9", "i-.2"], "de": "h-.4", "ate": "i+.2", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "caminhada", "anoitece": ["e", "i"], "de": "i-.4", "ate": "j", "e": 0.6, "s": 0.5, "cobre": true},
+    {"k": "mesa", "parte": ["j.2-.1", "j>+.3"], "gloria": ["l-.1", "l+1"], "some": ["m-.1", "m>+.3"], "de": "j-.5", "ate": "n+.2", "e": 0.6, "s": 0.8, "cobre": true},
+    {"k": "lugar", "l": "emaus", "txt": "EMAÚS", "lado": "c", "tam": 44, "dx": 40, "de": "n-.4"},
+    {"k": "rota", "c": "volta", "traca": ["n+.2", "n>"], "vai": "doisTocha", "tamVai": 126, "de": "n-.3", "ate": "z+.6"},
+    {"k": "rota", "c": "volta", "de": "z", "e": 0.6},
+    {"k": "luzes", "l": "jerusalem", "raio": 0.18, "dy": -24, "achata": 0.7, "enche": ["n>", "z+2"], "de": "n>-.1"},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 48, "ouro": true, "dx": -40, "dy": 34, "forte": ["n>-.2", "n>+.4"], "de": "n.1-.2"}
+   ],
+   "som": {
+    "acordes": [["0", "Dm"], ["a.1", "Bb"], ["c", "F"], ["d", "Dm"], ["d.2", "Gm"], ["e", "tenso1"], ["f", "Bb"], ["f.1", "F"], ["g", "Gm"], ["h", "Dm"], ["h.1", "Bb"], ["i", "F"], ["j", "Gm"], ["j.2", "C"], ["l", "F"], ["m", "Bb"], ["w", "Dm"], ["w+2", "Bb"], ["n", "F"], ["n.2", "C"], ["z-.4", "Bb"], ["z+1.7", "F"]],
+    "ambiente": [["vento", "0", "c", 0.4], ["passaros", "c", "e", 0.8], ["vento", "e", "j", 0.5], ["noite", "h>", "fim", 0.9]],
+    "golpes": [["passos", "a+.2", "a>+.3"], ["queda", "c"], ["fecho", "c+.8"], ["passos", "d+.3", "e"], ["chegada", "d.1+.3", 77], ["passos", "e+.2", "h"], ["chegada", "f.1", 81], ["rolo", "h+.1", "h+1.3"], ["luzes", "h.0+.9", "h>"], ["passos", "i", "j-.4"], ["fogo", "j", "w"], ["cantaro", "j+.1"], ["pao", "j.2+.05"], ["luzes", "l", "l>+.4"], ["sumico", "m"], ["coracao", "w-.2", "w>"], ["passos", "n+.1", "n>"], ["fogo", "n", "z"], ["fecho", "n>"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:6ddf1c12"
   },
   {
    "id": "rota-abraao",
@@ -12164,6 +12319,79 @@ window.SEMEAR_ROTAS = {
    "auditoria": "1:24dd6dd9"
   },
   {
+   "id": "rota-filipos",
+   "titulo": "Presos à meia-noite, e eles cantavam",
+   "busca": "Paulo e Silas na prisão no mapa",
+   "capa": ["Era meia-noite na prisão.", "E eles cantavam."],
+   "livro": "Atos",
+   "tag": "#pauloesilas",
+   "mapa": "mar",
+   "resumo": "Uma visão leva Paulo a atravessar o mar até Filipos. Lá, ele e Silas são açoitados e presos, e cantam no meio da noite.",
+   "aviso": "O traçado da viagem é aproximado, a partir dos lugares que Atos 16 cita.",
+   "comentarios": ["Qual louvor você canta nos dias difíceis?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "Responderam eles: Crê no Senhor Jesus e serás salvo, tu e tua casa.", "referencia": "Atos 16:31"},
+   "lugares": {
+    "troade": [26.16, 39.76],
+    "samotracia": [25.58, 40.46],
+    "neapolis": [24.41, 40.93],
+    "filipos": [24.27, 41.02]
+   },
+   "caminhos": {
+    "mar": {"pts": ["troade", [25.95, 40.05], [25.72, 40.38], [25.2, 40.62], [24.75, 40.82], "neapolis"]},
+    "terra": {"pts": ["neapolis", [24.33, 40.98], "filipos"]},
+    "toda": {"pts": ["troade", [25.95, 40.05], [25.72, 40.38], [25.2, 40.62], [24.75, 40.82], "neapolis", "filipos"]}
+   },
+   "falas": [
+    {"id": "a", "t": "Era *meia-noite* na prisão. | E eles *cantavam.*", "ref": "Atos 16:25", "p": 0.35},
+    {"id": "b", "t": "Aí o chão *tremeu.*", "ref": "Atos 16:26", "p": 0.6},
+    {"id": "c", "t": "Em *Trôade,* Paulo teve uma visão: | “*Passa à Macedônia* e ajuda-nos.”", "ref": "Atos 16:8-9", "p": 0.35},
+    {"id": "d", "t": "Ele atravessou o mar, | e chegou a *Filipos.*", "ref": "Atos 16:11-12"},
+    {"id": "e", "t": "À beira do rio, *Lídia* ouvia, | e o Senhor lhe abriu o coração.", "ref": "Atos 16:13-14", "p": 0.4},
+    {"id": "f", "t": "Mas Paulo e *Silas* foram presos, | açoitados com varas, | e postos com os pés no *tronco.*", "ref": "Atos 16:19-24", "p": 0.4},
+    {"id": "h", "t": "Pela meia-noite, | eles oravam e *cantavam,* | e os presos escutavam.", "ref": "Atos 16:25", "p": 0.6},
+    {"id": "i", "t": "De repente, um *terremoto.* | As portas se abriram, | e as correntes *se soltaram.*", "ref": "Atos 16:26", "p": 0.5},
+    {"id": "j", "t": "E Paulo gritou ao carcereiro: | “*Todos aqui estamos.*”", "ref": "Atos 16:28", "p": 0.35},
+    {"id": "l", "t": "Tremendo, o homem perguntou | o que fazer para se *salvar.*", "ref": "Atos 16:29-30", "p": 0.35},
+    {"id": "w", "t": "“Crê no *Senhor Jesus* e serás salvo, tu e tua casa.”", "ref": "Atos 16:31", "g": "versiculo", "p": 0.9},
+    {"id": "n", "t": "Naquela mesma noite, | ele lavou as feridas dos dois, | e foi *batizado* com os seus.", "ref": "Atos 16:33", "p": 0.6},
+    {"id": "z", "t": "O que você canta na sua *meia-noite?*", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 25.9, 39.95, 4.0, 26],
+    ["c+.5", 25.95, 39.95, 3.8, 28],
+    ["d-.1", 25.9, 40.05, 3.5, 32],
+    ["d.1", 25.1, 40.55, 3.6, 34, -3],
+    ["d>", 24.75, 40.8, 3.0, 38, -3],
+    ["n>", 24.7, 40.8, 3.2, 34],
+    ["z+1.5", 25.15, 40.65, 4.3, 20],
+    ["fim+1", 25.15, 40.65, 4.6, 16]
+   ],
+   "cena": [
+    {"k": "carcere", "canta": ["-5", "b+.2"], "treme": ["b.0+.5", "c+.4"], "ate": "c+.3", "e": 0, "s": 0.6, "cobre": true},
+    {"k": "visao", "gloria": ["c.0+1", "c.1-.1"], "braco": ["c.1-.1", "c.1+.6"], "de": "c-.3", "ate": "d+.2", "e": 0.6, "s": 0.7, "cobre": true},
+    {"k": "noite", "de": "c", "ate": "d+1.4", "e": 0.5, "s": 1.2, "f": 0.6},
+    {"k": "regiao", "em": [24.2, 41.42], "txt": "Macedônia", "tom": "terra", "tam": 46, "de": "d", "ate": "e+.3"},
+    {"k": "regiao", "em": [25.0, 39.9], "txt": "Mar Egeu", "tam": 42, "de": "d", "ate": "e+.3"},
+    {"k": "lugar", "l": "troade", "txt": "TRÔADE", "lado": "b", "tam": 46, "de": "d-.2", "ate": "d>"},
+    {"k": "lugar", "l": "samotracia", "txt": "SAMOTRÁCIA", "lado": "d", "tam": 32, "de": "d+.4", "ate": "e+.2"},
+    {"k": "rota", "c": "mar", "tom": "mar", "traca": ["d", "d.1+.7"], "vai": "barco", "tamVai": 170, "para": ["d.1+.6", "d.1+1"], "de": "d-.1", "ate": "e+.4"},
+    {"k": "rota", "c": "terra", "traca": ["d.1+.7", "d>+.1"], "de": "d.1+.6", "ate": "e+.4"},
+    {"k": "lugar", "l": "filipos", "txt": "FILIPOS", "lado": "c", "tam": 56, "ouro": true, "forte": ["d.1+.6", "d>"], "de": "d.1", "ate": "e+.4"},
+    {"k": "lidia", "gloria": ["e.1", "e>"], "de": "e-.1", "ate": "f+.1", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "carcere", "canta": ["h-.2", "i+.1"], "treme": ["i.0+.5", "j"], "abre": ["i.1-.1", "i.1+.9"], "quebra": ["i.2-.1", "i.2+.7"], "tocha": ["j+.5", "l+.4"], "de": "f-.35", "ate": "n+.1", "e": 0.6, "s": 0.8, "cobre": true},
+    {"k": "feridas", "de": "n-.5", "ate": "z-.1", "e": 0.6, "s": 0.8, "cobre": true},
+    {"k": "rota", "c": "toda", "de": "z-.5", "e": 0.8},
+    {"k": "lugar", "l": "troade", "txt": "TRÔADE", "lado": "b", "tam": 40, "de": "z-.4", "e": 0.8},
+    {"k": "lugar", "l": "filipos", "txt": "FILIPOS", "lado": "e", "tam": 48, "ouro": true, "forte": true, "brilho": 0.9, "de": "z-.4", "e": 0.8}
+   ],
+   "som": {
+    "acordes": [["0", "F"], ["a.1", "C"], ["b", "tenso1"], ["c", "Dm"], ["c.1", "Bb"], ["d", "F"], ["d.1", "C"], ["e", "Bb"], ["e.1", "F"], ["f", "tenso1"], ["f.1", "tenso2"], ["h", "F"], ["h.1", "C"], ["h.2", "Bb"], ["i", "tenso1"], ["i.1", "Dm"], ["j", "Gm"], ["l", "Dm"], ["w", "F"], ["w+2", "C"], ["n", "Bb"], ["n.2", "F"], ["z", "Bb"], ["z+1.7", "F"]],
+    "ambiente": [["coro", "0", "b", 1], ["tremor", "b.0+.4", "c+.5", 1], ["mar", "c-.2", "e", 0.07], ["noite", "c", "d", 0.7], ["fonte", "e-.1", "f", 0.7], ["passaros", "e", "f", 0.8], ["vento", "f", "h", 0.5], ["coro", "h", "i.0+.3", 1.2], ["tremor", "i.0+.5", "j+.2", 1.2], ["noite", "n", "fim", 0.7]],
+    "golpes": [["quebra", "b.0+.55"], ["luzes", "c.0+1", "c.1+.4"], ["chegada", "d.1+.6", 81], ["fecho", "e.1"], ["porta", "f"], ["correntes", "f.0+.7"], ["grave", "f.1+.3"], ["correntes", "f.2+.4"], ["quebra", "i.0+.5"], ["porta", "i.1"], ["porta", "i.1+.5"], ["correntes", "i.2"], ["correntes", "i.2+.45"], ["passos", "j+.5", "l+.3"], ["fogo", "j+.5", "w>"], ["fecho", "w>-.2"], ["balde", "n.1"], ["fecho", "n.2+.3"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:58cd49f0"
+  },
+  {
    "id": "rota-paulo",
    "titulo": "O navio se perdeu. As 276 pessoas, não.",
    "busca": "A viagem de Paulo a Roma no mapa",
@@ -12874,7 +13102,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.23.0",
+    versao: "1.24.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -20731,6 +20959,26 @@ void main(){
         viajante("povo", x + dir * h * 0.9, y - h * 0.1, h * 0.9, t + 2, dir);
         viajante("povo", x - dir * h * 1.1, y + h * 0.1, h, t, dir);
       },
+      dois(x, y, h, t, dir) {
+        pessoa(x - dir * h * 0.5, y, h * 0.96, t + 1, 0.05, "#6E7FA6", { anda: 1, manto: "#E3D3B2" });
+        pessoa(x, y, h, t, 0.05, "#8E4A36", { anda: 1 });
+      },
+      doisTocha(x, y, h, t, dir) {
+        brilho(x + dir * h * 0.3, y - h * 0.8, h * 1.7, "255,180,90", 0.85 + 0.06 * Math.sin(t * 11));
+        VIAJANTES.dois(x, y, h, t * 1.5, dir);
+        ctx.strokeStyle = "#6B4526";
+        ctx.lineWidth = h * 0.05;
+        ctx.beginPath();
+        ctx.moveTo(x + dir * h * 0.3, y - h * 0.4);
+        ctx.lineTo(x + dir * h * 0.3, y - h * 0.86);
+        ctx.stroke();
+        for (const [r, c] of [[0.1, "#F08A2C"], [0.065, "#FFD36B"], [0.03, "#FFF6D8"]]) {
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.ellipse(x + dir * h * 0.3, y - h * 0.94, h * r * 0.8, h * r * (1.5 + 0.2 * Math.sin(t * 13)), 0, 0, 7);
+          ctx.fill();
+        }
+      },
       espias(x, y, h, t, dir) {
         brilho(x, y - h * 0.5, h, "255,214,130", 0.4);
         pessoa(x - dir * h * 0.5, y, h * 0.96, t + 1, 0.05, "#4C5670", { anda: 1.2, manto: "#A08E6C" });
@@ -22748,6 +22996,771 @@ void main(){
       ctx.translate(-tx, -ty);
       moldura(1);
     }
+    const PAULO = "#8A5A3A", SILAS = "#5F7F78", SAMARIA = ["#2F7F86", "#E8D6B0"];
+    /** Cântaro de barro, com a base em (x, y). */
+    function cantaro(x, y, h, gira = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(gira);
+      ctx.scale(h, h);
+      const g = ctx.createLinearGradient(-0.32, 0, 0.32, 0);
+      [[0, "#8E4E2C"], [0.35, "#D98B56"], [0.55, "#C97844"], [1, "#6E381E"]].forEach(([p, c]) => g.addColorStop(p, c));
+      ctx.strokeStyle = "#A8623A";
+      ctx.lineWidth = 0.055;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(s * 0.1, -0.9);
+        ctx.bezierCurveTo(s * 0.32, -0.92, s * 0.34, -0.74, s * 0.24, -0.62);
+        ctx.stroke();
+      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-0.14, 0);
+      ctx.bezierCurveTo(-0.36, -0.2, -0.4, -0.56, -0.11, -0.78);
+      ctx.lineTo(-0.1, -0.92);
+      ctx.lineTo(0.1, -0.92);
+      ctx.lineTo(0.11, -0.78);
+      ctx.bezierCurveTo(0.4, -0.56, 0.36, -0.2, 0.14, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "rgba(70,30,14,.45)";
+      ctx.lineWidth = 0.02;
+      for (const [yy, w] of [[-0.62, 0.24], [-0.56, 0.28]]) {
+        ctx.beginPath();
+        ctx.moveTo(-w, yy);
+        ctx.quadraticCurveTo(0, yy + 0.07, w, yy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#5A2C16";
+      ctx.beginPath();
+      ctx.ellipse(0, -0.92, 0.125, 0.036, 0, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    /** O poço de Jacó. `frente` desenha só a parte que tapa quem está atrás. */
+    function poco(x, y, w, frente) {
+      const ry = w * 0.26, h = w * 0.62;
+      if (!frente) {
+        ctx.fillStyle = "#C9AA78";
+        ctx.beginPath();
+        ctx.ellipse(x, y - h, w, ry, 0, 0, 7);
+        ctx.fill();
+        ctx.fillStyle = "#1A1210";
+        ctx.beginPath();
+        ctx.ellipse(x, y - h + 4, w * 0.76, ry * 0.7, 0, 0, 7);
+        ctx.fill();
+        return;
+      }
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, y - h, w, ry, 0, Math.PI, 0, true);
+      ctx.lineTo(x + w, y);
+      ctx.ellipse(x, y, w, ry, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fillStyle = "#A98658";
+      ctx.fill();
+      ctx.clip();
+      fiadas(x - w, y - h, w * 2, h + ry, w * 0.2, 31);
+      const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+      g.addColorStop(0, "rgba(255,230,180,.28)");
+      g.addColorStop(0.5, "rgba(0,0,0,0)");
+      g.addColorStop(1, "rgba(40,20,10,.5)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - w, y - h, w * 2, h + ry * 2);
+      ctx.restore();
+      ctx.strokeStyle = "#D9BC8A";
+      ctx.lineWidth = w * 0.13;
+      ctx.beginPath();
+      ctx.ellipse(x, y - h, w * 0.94, ry * 0.9, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+    /** Chão claro com pedrinhas, para as cenas de dia. */
+    function chaoDeDia(H, cores = [[0, "#DDBD80"], [0.4, "#B98D50"], [1, "#3B2614"]]) {
+      ctx.fillStyle = degrade(H, A, cores);
+      ctx.fillRect(0, H, L, A - H);
+      const g = acaso(61);
+      for (let i = 0; i < 80; i++) {
+        const y = H + 24 + g() * 560, s = 4 + (y - H) * 0.03;
+        ctx.fillStyle = `rgba(${g() > 0.5 ? "255,236,190" : "80,48,24"},${0.08 + g() * 0.14})`;
+        ctx.beginPath();
+        ctx.ellipse(g() * L, y, s * 2.4, s * 0.6, 0, 0, 7);
+        ctx.fill();
+      }
+    }
+    /** Jesus junto ao poço, ao meio-dia, e a mulher que chega (João 4:6-7). chega: ela anda · balde: a corda desce e sobe. */
+    function cenaPoco(t, e) {
+      const H = 830, p = passo(t, e.chega), px = 610, py = 1180;
+      ctx.fillStyle = degrade(0, H, [[0, "#3E86C4"], [0.6, "#A8D3E6"], [1, "#FFF0C8"]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      brilho(300, 430, 400, "255,248,214", 0.62);
+      // os montes Gerizim e Ebal, com a cidade entre eles
+      morros(H - 30, 190, "#8E9C74", 1.9, 230);
+      cidade(60, 340, H - 8, 66, "#EAD7AC", "#CDB483", t, { semente: 14 });
+      morros(H + 24, 60, "#B9A062", 0.4, 300);
+      chaoDeDia(H + 26);
+      oliveira(935, 1110, 640, t, "#6E4C2E", ["#5F7F3C", "#75944A", "#4E6B34", "#8AA85A"], 9);
+      ctx.fillStyle = "rgba(50,28,12,.30)";
+      ctx.beginPath();
+      ctx.ellipse(820, 1150, 330, 60, 0, 0, 7);
+      ctx.fill();
+      poco(px, py, 190, false);
+      mestre(px + 138, py + 34, 430, t * 0.3, { br: 0.04 + 0.12 * (e.braco ? vida(t, e.braco[0], e.braco[1], 0.5, 0.6) : 0) });
+      poco(px, py, 190, true);
+      const mx = mix(-150, 268, p), my = py + 46, bal = e.balde ? passo(t, e.balde) : 0;
+      if (bal > 0) {
+        ctx.strokeStyle = "#E3CC9A";
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.moveTo(mx + 118, my - 236);
+        ctx.quadraticCurveTo(px - 60, py - 250, px - 36, py - 112 + 10 * Math.sin(t * 3));
+        ctx.stroke();
+      }
+      sombraNoChao(mx, my + 2, 105, 0.35);
+      pessoa(mx, my, 430, t, p < 1 ? 0.08 : 0.26 + 0.05 * Math.sin(t * 2), SAMARIA[0], { anda: p > 0 && p < 1 ? 1 : 0, manto: SAMARIA[1], mulher: true });
+      if (p < 1) cantaro(mx + 74, my - 290 + Math.abs(Math.sin(t * 6)) * -6, 170, 0.14);
+      else {
+        sombraNoChao(mx - 140, my + 24, 60, 0.35);
+        cantaro(mx - 140, my + 24, 170);
+      }
+      moldura(1);
+    }
+    /** A água viva: uma fonte que jorra (João 4:14). */
+    function cenaFonte(t, e) {
+      const x = CX, y = 1120, k = passo(t, e.jorra);
+      ctx.fillStyle = degrade(0, A, [[0, "#04152E"], [0.55, "#0C4470"], [1, "#03101F"]]);
+      ctx.fillRect(0, 0, L, A);
+      brilho(x, y - 240, 760, "120,210,255", 0.75 * k);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 11; i++) {
+        const a = -Math.PI / 2 + (i - 5) * 0.2 + 0.04 * Math.sin(t * 0.7 + i), g = ctx.createLinearGradient(x, y, x + Math.cos(a) * 1000, y + Math.sin(a) * 1000);
+        g.addColorStop(0, `rgba(180,230,255,${0.16 * k})`);
+        g.addColorStop(1, "rgba(120,200,255,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a - 0.05) * 1100, y + Math.sin(a - 0.05) * 1100);
+        ctx.lineTo(x + Math.cos(a + 0.05) * 1100, y + Math.sin(a + 0.05) * 1100);
+        ctx.fill();
+      }
+      ctx.restore();
+      for (let i = 0; i < 6; i++) {
+        const f = (t * 0.32 + i / 6) % 1;
+        ctx.strokeStyle = `rgba(200,238,255,${0.55 * (1 - f) * k})`;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 20, 90 + 480 * f, 22 + 104 * f, 0, 0, 7);
+        ctx.stroke();
+      }
+      const r = acaso(414);
+      for (let i = 0; i < 260; i++) {
+        const v = 0.7 + r() * 0.5, f = (t * v * 0.75 + r()) % 1, lado = (r() - 0.5) * 2, alto = (300 + r() * 330) * k;
+        const gx = x + lado * 300 * f * (0.35 + 0.65 * k), gy = y + 10 - alto * 4 * f * (1 - f) * (1 - 0.35 * Math.abs(lado)), s = 3 + r() * 7;
+        ctx.fillStyle = `rgba(${r() > 0.4 ? "214,242,255" : "120,200,250"},${(0.35 + r() * 0.6) * k})`;
+        ctx.beginPath();
+        ctx.ellipse(gx, gy, s * 0.7, s * 1.35, lado * f * 0.9, 0, 7);
+        ctx.fill();
+      }
+      brilho(x, y - 40, 260, "235,250,255", 0.9 * k);
+    }
+    /** O cântaro ficou, e a mulher foi para a cidade (João 4:28). anda: ela se afasta. */
+    function cenaCantaro(t, e) {
+      const H = 790, p = passo(t, e.vai);
+      ctx.fillStyle = degrade(0, H, [[0, "#4A8DC4"], [0.6, "#B9DAE4"], [1, "#FFEDC0"]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      brilho(210, 470, 380, "255,248,214", 0.6);
+      morros(H - 30, 170, "#8E9C74", 1.2, 250);
+      cidade(600, 1010, H + 4, 116, "#EAD7AC", "#CDB483", t, { semente: 14 });
+      chaoDeDia(H + 6);
+      // a estrada até a porta da cidade
+      ctx.fillStyle = degrade(H, 1420, [[0, "rgba(255,238,196,.6)"], [0.55, "rgba(255,238,196,.4)"], [1, "rgba(255,238,196,0)"]]);
+      ctx.beginPath();
+      ctx.moveTo(330, 1560);
+      ctx.bezierCurveTo(600, 1160, 700, 960, 790, H + 12);
+      ctx.lineTo(822, H + 12);
+      ctx.bezierCurveTo(800, 980, 860, 1160, 900, 1560);
+      ctx.fill();
+      const x = mix(640, 800, p), y = mix(1210, H + 40, p), h = mix(400, 76, Math.pow(p, 0.8));
+      sombraNoChao(x, y, h * 0.24, 0.35);
+      pessoa(x, y - Math.abs(Math.sin(t * 6)) * h * 0.015, h, t * 1.3, 0.12, SAMARIA[0], { costas: true, anda: p < 1 ? 1.2 : 0, manto: SAMARIA[1], mulher: true });
+      ctx.save();
+      ctx.translate(-120, 40);
+      poco(120, 1150, 210, false);
+      poco(120, 1150, 210, true);
+      ctx.restore();
+      brilho(330, 1070, 330, "255,226,160", 0.55);
+      sombraNoChao(330, 1236, 130, 0.45);
+      cantaro(330, 1236, 380);
+      moldura(1);
+    }
+    /** Gente que vem ao encontro, com campos claros em volta (João 4:30-35). */
+    function cenaMultidao(t, e) {
+      const H = 760, k = faixa(t, e.de, e.ate);
+      ctx.fillStyle = degrade(0, H, [[0, "#5B93BE"], [0.55, "#F2D9A6"], [1, "#FFE2A0"]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      brilho(540, 640, 620, "255,238,180", 0.9);
+      morros(H - 26, 150, "#A79866", 2.2, 240);
+      cidade(330, 750, H + 6, 128, "#F0DDB2", "#CDB483", t, { semente: 14 });
+      ctx.fillStyle = degrade(H, A, [[0, "#EBD08A"], [0.35, "#C99B4C"], [1, "#4B3014"]]);
+      ctx.fillRect(0, H + 4, L, A);
+      ctx.fillStyle = degrade(H, 1460, [[0, "rgba(255,244,214,.6)"], [0.6, "rgba(255,244,214,.42)"], [1, "rgba(255,244,214,0)"]]);
+      ctx.beginPath();
+      ctx.moveTo(520, H + 6);
+      ctx.lineTo(560, H + 6);
+      ctx.lineTo(1250, 1800);
+      ctx.lineTo(-170, 1800);
+      ctx.fill();
+      const r = acaso(77), gente = [];
+      for (let i = 0; i < 46; i++) {
+        const f = (i + r() * 0.8) / 46, z = Math.pow(lim(f * 0.72 + 0.03 + k * 0.2), 1.35);
+        gente.push({ z, x: CX + (r() - 0.5) * mix(60, 900, z), i, m: r() > 0.5 });
+      }
+      gente.sort((a, b) => a.z - b.z).forEach((g) => {
+        const y = mix(H + 26, 1200, g.z), h = mix(40, 330, g.z);
+        if (g.z > 0.66 && Math.abs(g.x - CX) < 130) return;
+        pessoa(g.x, y, h, t + g.i, 0.05, ROUPAS[g.i % 8], { anda: 1, manto: g.i % 3 ? "#E9DCC0" : null, mulher: g.m });
+      });
+      const y = mix(1130, 1200, k);
+      brilho(CX, y - 190, 330, "255,232,180", 0.7);
+      sombraNoChao(CX, y, 100, 0.35);
+      pessoa(CX, y, 400, t, 0.62 + 0.2 * Math.sin(t * 3), SAMARIA[0], { anda: 1, manto: SAMARIA[1], mulher: true });
+      moldura(1);
+    }
+    /** A estrada de Emaús, com o dia caindo. junta: Jesus alcança os dois · anoitece: o sol se põe. */
+    function cenaCaminhada(t, e) {
+      const H = 830, n = passo(t, e.anoitece), j = e.junta ? passo(t, e.junta) : 1;
+      const cor = (a, b) => `rgb(${a.map((v, i) => mix(v, b[i], n) | 0).join(",")})`;
+      ctx.fillStyle = degrade(0, H, [[0, cor([66, 118, 168], [28, 30, 72])], [0.55, cor([206, 206, 190], [168, 84, 92])], [1, cor([255, 226, 160], [255, 158, 84])]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      const sy = mix(560, 790, n);
+      brilho(250, sy, 520, "255,214,130", 0.95);
+      ctx.fillStyle = cor([255, 246, 214], [255, 206, 120]);
+      ctx.beginPath();
+      ctx.arc(250, sy, 58, 0, 7);
+      ctx.fill();
+      morros(H - 34, 150, cor([150, 146, 116], [92, 58, 82]), 0.8, 240);
+      morros(H + 16, 76, cor([172, 150, 98], [74, 46, 62]), 2.6, 300);
+      chaoDeDia(H + 24, [[0, cor([214, 182, 120], [128, 82, 66])], [0.4, cor([170, 128, 74], [82, 50, 44])], [1, "#1E1210"]]);
+      ctx.fillStyle = cor([238, 212, 156], [176, 120, 90]);
+      ctx.beginPath();
+      ctx.moveTo(-10, 1130);
+      ctx.quadraticCurveTo(CX, 1090, L + 10, 1126);
+      ctx.lineTo(L + 10, 1270);
+      ctx.quadraticCurveTo(CX, 1240, -10, 1276);
+      ctx.fill();
+      // as oliveiras passam: quem anda são eles
+      const folha = n > 0.5 ? ["#3B4A34", "#4A5A3C", "#2F3C2C"] : ["#5F7F3C", "#75944A", "#4E6B34", "#8AA85A"];
+      for (let i = 0; i < 4; i++) {
+        const x = ((i * 430 + t * 46) % 1720) - 320;
+        oliveira(x, 1100 - (i % 2) * 40, 400 - (i % 2) * 90, t, cor([110, 76, 46], [58, 36, 34]), folha, 3 + i);
+      }
+      const gente = (x, y, h, c, m, f) => {
+        sombraNoChao(x, y, h * 0.24, 0.4);
+        pessoa(x, y - Math.abs(Math.sin(t * 5 + f)) * h * 0.012, h, t + f, 0.05, c, { anda: 1, manto: m, gira: (1 - j) * 0.035 });
+      };
+      gente(330, 1210, 420, "#6E7FA6", "#E3D3B2", 0);
+      gente(560, 1222, 430, "#8E4A36", null, 1.4);
+      if (j > 0) {
+        const x = mix(1240, 806, j);
+        sombraNoChao(x, 1216, 104, 0.35);
+        mestre(x, 1216 - Math.abs(Math.sin(t * 5 + 2)) * 5, 450, t + 2, { anda: 1 });
+      }
+      moldura(1);
+    }
+    /** O rolo das Escrituras se abre (Lucas 24:27). abre: desenrola · enche: a luz corre pelas linhas. */
+    function cenaRolo(t, e) {
+      const k = passo(t, e.abre), w = mix(70, 430, k), y0 = 560, y1 = 1130, luz = faixa(t, e.enche[0], e.enche[1]);
+      ctx.fillStyle = degrade(0, A, [[0, "#150C12"], [0.5, "#4A2A1C"], [1, "#0D0709"]]);
+      ctx.fillRect(0, 0, L, A);
+      brilho(CX, 840, 780, "255,190,104", 0.8);
+      ctx.fillStyle = degrade(y0, y1, [[0, "#F4E3B8"], [0.5, "#EBD29A"], [1, "#CFAE72"]]);
+      ctx.fillRect(CX - w, y0, w * 2, y1 - y0);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(CX - w, y0, w * 2, y1 - y0);
+      ctx.clip();
+      const r = acaso(23), linhas = 11;
+      for (let c = 0; c < 2; c++) for (let i = 0; i < linhas; i++) {
+        // escrita de enfeite, da direita para a esquerda, sem imitar texto nenhum
+        const y = y0 + 62 + i * 44, x1 = CX + (c ? -30 : 400), fim = x1 - 360, aceso = suave(luz * 2 * linhas - (c * linhas + i));
+        for (let x = x1; x > fim;) {
+          const lw = 16 + r() * 34;
+          ctx.fillStyle = `rgba(${mix(74, 196, aceso) | 0},${mix(44, 96, aceso) | 0},${mix(26, 20, aceso) | 0},${mix(0.55, 1, aceso)})`;
+          ctx.fillRect(x - lw, y, lw, 5);
+          for (let q = 0; q < lw - 6; q += 11) ctx.fillRect(x - lw + q, y, 5, 13 + r() * 9);
+          x -= lw + 12;
+        }
+        if (aceso > 0.02 && aceso < 0.98) brilho(x1 - 360 * aceso, y + 10, 130, "255,200,90", 0.9);
+      }
+      ctx.restore();
+      for (const s of [-1, 1]) {
+        const x = CX + s * w, g = ctx.createLinearGradient(x - 42, 0, x + 42, 0);
+        g.addColorStop(0, "#B98F56");
+        g.addColorStop(0.45, "#FBEBC2");
+        g.addColorStop(1, "#8E6636");
+        ctx.fillStyle = "#6B3E1E";
+        ctx.beginPath();
+        ctx.roundRect(x - 13, y0 - 92, 26, y1 - y0 + 184, 12);
+        ctx.fill();
+        ctx.fillStyle = "#A9713C";
+        for (const yy of [y0 - 100, y1 + 74]) {
+          ctx.beginPath();
+          ctx.roundRect(x - 24, yy, 48, 28, 12);
+          ctx.fill();
+        }
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(x - 42, y0 - 16, 84, y1 - y0 + 32, 18);
+        ctx.fill();
+      }
+      moldura(1);
+    }
+    /** Lamparina de barro acesa. */
+    function lamparina(x, y, h, t) {
+      brilho(x + h * 0.4, y - h * 0.5, h * 4.4, "255,190,100", 0.8 + 0.06 * Math.sin(t * 9));
+      ctx.fillStyle = "#B9764A";
+      ctx.beginPath();
+      ctx.moveTo(x - h * 0.6, y - h * 0.3);
+      ctx.quadraticCurveTo(x - h * 0.5, y, x, y);
+      ctx.quadraticCurveTo(x + h * 0.4, y, x + h * 0.62, y - h * 0.38);
+      ctx.fill();
+      for (const [k, c] of [[1, "#FF9A3C"], [0.62, "#FFD36B"], [0.3, "#FFF6D8"]]) {
+        const s = 1 + 0.1 * Math.sin(t * 11 + k);
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.moveTo(x + h * (0.5 - 0.2 * k), y - h * 0.36);
+        ctx.quadraticCurveTo(x + h * (0.5 - 0.24 * k), y - h * (0.36 + 0.4 * k), x + h * 0.5, y - h * (0.36 + 0.95 * k * s));
+        ctx.quadraticCurveTo(x + h * (0.5 + 0.24 * k), y - h * (0.36 + 0.4 * k), x + h * (0.5 + 0.2 * k), y - h * 0.36);
+        ctx.fill();
+      }
+    }
+    /** Sala de casa simples, de noite, com janela. */
+    function sala(t, chao) {
+      ctx.fillStyle = degrade(0, chao, [[0, "#2A1712"], [0.5, "#7A4A2C"], [1, "#8E5A36"]]);
+      ctx.fillRect(0, 0, L, chao + 4);
+      ctx.save();
+      ctx.globalAlpha *= 0.55;
+      fiadas(-20, 330, L + 40, chao - 330, 74, 19);
+      ctx.restore();
+      ctx.fillStyle = "#3A2116";
+      for (let i = 0; i < 6; i++) ctx.fillRect(40 + i * 190, 330, 46, 60);
+      ctx.fillRect(0, 316, L, 30);
+      ctx.fillStyle = "#23130E";
+      ctx.beginPath();
+      ctx.roundRect(76, 500, 190, 250, [95, 95, 6, 6]);
+      ctx.fill();
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(92, 516, 158, 222, [79, 79, 4, 4]);
+      ctx.clip();
+      ctx.fillStyle = degrade(516, 740, [[0, "#141C44"], [1, "#5A3C62"]]);
+      ctx.fillRect(80, 500, 190, 250);
+      ctx.fillStyle = "#FFF3D0";
+      [[128, 570, 3], [196, 552, 4], [222, 620, 3], [150, 640, 2.5], [176, 600, 2.5]].forEach(([x, y, r], i) => {
+        ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 2 + i);
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, 7);
+        ctx.fill();
+      });
+      ctx.restore();
+      ctx.fillStyle = degrade(chao, A, [[0, "#5E3A22"], [0.4, "#38200F"], [1, "#0F0805"]]);
+      ctx.fillRect(0, chao, L, A);
+    }
+    /** O pão partido em Emaús (Lucas 24:30-31). parte: o pão · gloria: eles o reconhecem · some: ele desaparece. */
+    function cenaMesa(t, e) {
+      const chao = 1130, my = 1070, p = passo(t, e.parte), g = passo(t, e.gloria), s = passo(t, e.some);
+      sala(t, chao);
+      brilho(CX, 780, 700, "255,196,110", 0.5);
+      if (g > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        for (let i = 0; i < 16; i++) {
+          const a = i / 16 * 6.283 + t * 0.08;
+          ctx.fillStyle = `rgba(255,226,150,${0.10 * g * (1 - 0.7 * s)})`;
+          ctx.beginPath();
+          ctx.moveTo(CX, 800);
+          ctx.lineTo(CX + Math.cos(a - 0.08) * 1200, 800 + Math.sin(a - 0.08) * 1200);
+          ctx.lineTo(CX + Math.cos(a + 0.08) * 1200, 800 + Math.sin(a + 0.08) * 1200);
+          ctx.fill();
+        }
+        ctx.restore();
+        brilho(CX, 800, 620, "255,236,180", 0.85 * g * (1 - 0.6 * s));
+      }
+      ctx.save();
+      ctx.globalAlpha *= 1 - s;
+      mestre(CX, my + 160, 520, t * 0.3, { br: 0.2 + 0.06 * p });
+      ctx.restore();
+      if (s > 0 && s < 1) {
+        const r = acaso(24);
+        for (let i = 0; i < 70; i++) {
+          const a = r() * 6.283, d = r() * 130 + s * 170 * r();
+          brilho(CX + Math.cos(a) * d, 860 + Math.sin(a) * d * 1.6 - s * 190 * r(), 16 + r() * 22, "255,236,180", (1 - s) * 0.95);
+        }
+      }
+      const espanto = 0.06 + 0.5 * g;
+      pessoa(236, my + 166, 480, t * 0.4, espanto, "#6E7FA6", { manto: "#E3D3B2", gira: 0.05 - 0.09 * g });
+      pessoa(846, my + 168, 486, t * 0.4 + 2, espanto, "#8E4A36", { gira: -0.05 + 0.09 * g });
+      ctx.fillStyle = degrade(my - 20, my + 170, [[0, "#A56B3A"], [0.16, "#7C4A26"], [1, "#3A2010"]]);
+      ctx.beginPath();
+      ctx.roundRect(70, my - 14, L - 140, 196, 16);
+      ctx.fill();
+      ctx.fillStyle = "#C58A52";
+      ctx.beginPath();
+      ctx.roundRect(56, my - 26, L - 112, 34, 14);
+      ctx.fill();
+      // o cálice, o prato e a luz
+      ctx.fillStyle = "#8C4A2A";
+      ctx.beginPath();
+      ctx.moveTo(300, my - 78);
+      ctx.quadraticCurveTo(304, my - 36, 330, my - 36);
+      ctx.quadraticCurveTo(356, my - 36, 360, my - 78);
+      ctx.fill();
+      ctx.fillRect(323, my - 40, 14, 18);
+      lamparina(740, my - 24, 54, t);
+      // o pão: inteiro, e depois em dois
+      const py = mix(my - 66, my - 116, vida(t, e.parte[0] - 0.4, e.some[0] + 0.3, 0.5, 0.6)), ab = 58 * p;
+      brilho(CX, py, 230, "255,226,150", 0.35 + 0.6 * p);
+      for (const q of [-1, 1]) {
+        ctx.save();
+        ctx.translate(CX + q * ab, py + 8 * p);
+        ctx.rotate(q * 0.22 * p);
+        ctx.fillStyle = "#C98A48";
+        ctx.beginPath();
+        ctx.moveTo(0, -40);
+        ctx.quadraticCurveTo(q * 100, -44, q * 100, 4);
+        ctx.quadraticCurveTo(q * 98, 36, 0, 36);
+        for (let i = 1; i < 6; i++) ctx.lineTo((i % 2 ? 7 : -5) * q * p, 36 - i * 13);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,226,170,.5)";
+        ctx.beginPath();
+        ctx.ellipse(q * 46, -16, 32, 9, q * 0.16, 0, 7);
+        ctx.fill();
+        if (p > 0.02) {
+          ctx.fillStyle = "#FFF0CC";
+          ctx.beginPath();
+          ctx.ellipse(q * 5, 0, 8, 31, 0, 0, 7);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      moldura(0.8);
+    }
+    /** A visão em Trôade: o homem da Macedônia, do outro lado do mar (Atos 16:9). */
+    function cenaVisao(t, e) {
+      const H = 850, k = passo(t, e.gloria), b = passo(t, e.braco);
+      ctx.fillStyle = degrade(0, H, [[0, "#050A20"], [0.6, "#16265A"], [1, "#3C4A86"]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      estrelado(t, H - 60, 0.95, 190, 33);
+      morros(H - 6, 90, "#1B2450", 1.4, 220);
+      ctx.fillStyle = degrade(H, 1090, [[0, "#1C3C74"], [1, "#0B1838"]]);
+      ctx.fillRect(0, H, L, 260);
+      const r = acaso(12);
+      for (let i = 0; i < 70; i++) {
+        const y = H + 12 + r() * 200, x = r() * L, w = 20 + r() * 70 * (y - H) / 120;
+        ctx.fillStyle = `rgba(${i % 2 ? "255,226,160" : "160,196,255"},${(0.1 + 0.25 * r()) * (0.6 + 0.4 * Math.sin(t * 1.8 + i))})`;
+        ctx.fillRect(x + 14 * Math.sin(t * 0.8 + i), y, w, 3);
+      }
+      if (k > 0) {
+        brilho(650, 650, 520, "255,226,160", 0.85 * k);
+        ctx.save();
+        ctx.globalAlpha *= k;
+        pessoa(650, 864, 470, t * 0.5, mix(0.05, 0.55, b) + 0.07 * b * Math.sin(t * 3.2), "#B5533F", { manto: null });
+        ctx.strokeStyle = "#F2E8CF";
+        ctx.lineCap = "round";
+        ctx.lineWidth = 26;
+        ctx.beginPath();
+        ctx.moveTo(596, 560);
+        ctx.quadraticCurveTo(660, 640, 726, 736);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.fillStyle = degrade(1050, A, [[0, "#3A3358"], [0.3, "#1E1A34"], [1, "#07060F"]]);
+      ctx.beginPath();
+      ctx.moveTo(-10, 1090);
+      ctx.quadraticCurveTo(360, 1010, L + 10, 1100);
+      ctx.lineTo(L + 10, A);
+      ctx.lineTo(-10, A);
+      ctx.fill();
+      deitado(390, 1190, 560, PAULO, t * 0.6, { dir: -1 });
+      moldura(1);
+    }
+    /** À beira do rio, Lídia ouve (Atos 16:13-14). gloria: a luz no coração dela. */
+    function cenaLidia(t, e) {
+      const H = 780, k = passo(t, e.gloria);
+      ctx.fillStyle = degrade(0, H, [[0, "#5AA0CC"], [0.6, "#C4E2E4"], [1, "#FFF2CE"]]);
+      ctx.fillRect(0, 0, L, H + 10);
+      brilho(850, 450, 380, "255,248,214", 0.6);
+      morros(H - 40, 170, "#7F9A7C", 0.3, 260);
+      cidade(80, 380, H - 14, 70, "#EDE3CB", "#CBBFA2", t, { semente: 22 });
+      morros(H + 10, 50, "#7E9A54", 2.2, 280);
+      ctx.fillStyle = degrade(H, A, [[0, "#8DAA5C"], [0.4, "#5C7638"], [1, "#1B2410"]]);
+      ctx.fillRect(0, H + 10, L, A);
+      ctx.fillStyle = degrade(H + 30, 960, [[0, "#8CC9E2"], [1, "#3B86B2"]]);
+      ctx.beginPath();
+      ctx.moveTo(-10, H + 70);
+      ctx.bezierCurveTo(300, H + 20, 700, H + 90, L + 10, H + 40);
+      ctx.lineTo(L + 10, 930);
+      ctx.bezierCurveTo(740, 990, 330, 900, -10, 970);
+      ctx.fill();
+      for (let i = 0; i < 26; i++) {
+        const x = (i * 97 + t * 60) % 1180 - 60, y = H + 78 + i * 37 % 82;
+        ctx.fillStyle = "rgba(240,252,255,.55)";
+        ctx.fillRect(x, y, 34 + i % 4 * 14, 4);
+      }
+      oliveira(70, 1040, 520, t, "#5E4A2E", ["#5F8A3C", "#7FA64A", "#4E7334", "#93B85A"], 12);
+      pessoa(300, 1176, 420, t * 0.6, 0.26 + 0.08 * Math.sin(t * 2.2), PAULO);
+      pessoa(170, 1160, 400, t * 0.5 + 1, 0.05, SILAS, { manto: "#D9C6A0" });
+      [[610, 1130, "#A3574A", "#E9DCC0"], [930, 1130, "#6E7FA6", "#EFE6D2"], [1010, 1226, "#8A8A5E", "#F2E8CF"]].forEach(([x, y, c, m]) => ajoelhado(x, y, 330, c, -1, { manto: m, maos: false }));
+      // Lídia, vendedora de púrpura
+      brilho(770, 1050, 340, "255,232,160", 0.35 + 0.6 * k);
+      ajoelhado(790, 1222, 400, "#7A2C86", -1, { manto: "#C9A0D6" });
+      if (k > 0) brilho(764, 1072, 100, "255,240,190", k * (0.8 + 0.2 * Math.sin(t * 5)));
+      [["#6A1F78", 0], ["#8C2F8E", 1], ["#B04A9C", 2]].forEach(([c, i]) => {
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.roundRect(520 - i * 6, 1230 - i * 30, 150 + i * 6, 30, 15);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,220,250,.3)";
+        ctx.fillRect(536, 1237 - i * 30, 110, 5);
+      });
+      moldura(1);
+    }
+    /** Nota de música feita de luz. */
+    function nota(x, y, s, a) {
+      ctx.save();
+      ctx.globalAlpha *= a;
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = ctx.strokeStyle = "#FFE2A0";
+      ctx.lineWidth = 0.13;
+      ctx.beginPath();
+      ctx.ellipse(-0.3, 0.5, 0.24, 0.17, -0.35, 0, 7);
+      ctx.ellipse(0.42, 0.38, 0.24, 0.17, -0.35, 0, 7);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.1, 0.45);
+      ctx.lineTo(-0.1, -0.5);
+      ctx.lineTo(0.62, -0.62);
+      ctx.lineTo(0.62, 0.33);
+      ctx.stroke();
+      ctx.restore();
+    }
+    /**
+     * A prisão de Filipos (Atos 16:24-29). canta: eles cantam · treme: o terremoto ·
+     * abre: as portas · quebra: as correntes caem · tocha: o carcereiro entra.
+     */
+    function cenaCarcere(t, e) {
+      const J = (j) => j ? passo(t, j) : 0, chao = 1150, tr = e.treme ? vida(t, e.treme[0], e.treme[1], 0.2, 0.9) : 0, abre = J(e.abre), solta = J(e.quebra), canta = e.canta ? vida(t, e.canta[0], e.canta[1], 0.8, 0.5) : 0, toc = J(e.tocha);
+      const tx = tr * 15 * Math.sin(t * 47), ty = tr * 11 * Math.cos(t * 41);
+      ctx.fillStyle = "#07060C";
+      ctx.fillRect(0, 0, L, A);
+      ctx.translate(tx, ty);
+      ctx.fillStyle = degrade(300, chao, [[0, "#1B1A2A"], [0.6, "#3A3646"], [1, "#2A2632"]]);
+      ctx.fillRect(-30, -30, L + 60, chao + 40);
+      fiadas(-30, 0, L + 60, chao, 92, 44, "8,8,18");
+      brilho(400, 860, 560, "255,196,120", 0.16 + 0.42 * canta + 0.3 * toc);
+      // a porta de grades, à direita, e a noite lá fora
+      const dx = 742, dy = 560, dw = 270, dh = chao - dy;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(dx, dy, dw, dh + 10, [135, 135, 0, 0]);
+      ctx.fillStyle = "#0A0912";
+      ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = degrade(dy, chao, [[0, "#2A3E7C"], [1, "#6A7FB8"]]);
+      ctx.globalAlpha *= 0.25 + 0.75 * abre;
+      ctx.fillRect(dx, dy, dw, dh + 10);
+      brilho(dx + dw / 2, dy + 170, 260, "214,228,255", 0.8 * abre);
+      ctx.restore();
+      ctx.save();
+      ctx.translate(dx + dw, 0);
+      ctx.scale(mix(1, 0.16, abre), 1);
+      ctx.strokeStyle = "#0F0E16";
+      ctx.lineWidth = 20;
+      for (let i = 0; i <= 5; i++) {
+        const x = -dw + 10 + i * (dw - 20) / 5, topo = dy + 135 - Math.sqrt(Math.max(0, 135 * 135 - Math.pow(x + dw / 2, 2)));
+        ctx.beginPath();
+        ctx.moveTo(x, topo);
+        ctx.lineTo(x, chao);
+        ctx.stroke();
+      }
+      for (const y of [740, 930, 1100]) {
+        ctx.beginPath();
+        ctx.moveTo(-dw, y);
+        ctx.lineTo(0, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+      // o arco de pedra
+      ctx.strokeStyle = "#565266";
+      ctx.lineWidth = 34;
+      ctx.beginPath();
+      ctx.moveTo(dx - 12, chao);
+      ctx.lineTo(dx - 12, dy + 135);
+      ctx.arc(dx + dw / 2, dy + 135, dw / 2 + 12, Math.PI, 0);
+      ctx.lineTo(dx + dw + 12, chao);
+      ctx.stroke();
+      // rachaduras
+      if (tr > 0 || solta > 0) {
+        const q = Math.max(solta, e.treme ? faixa(t, e.treme[0], e.treme[0] + 0.9) : 0), r = acaso(16);
+        ctx.strokeStyle = "rgba(4,3,8,.9)";
+        ctx.lineJoin = "round";
+        for (let i = 0; i < 4; i++) {
+          let x = 110 + i * 200, y = 400 + r() * 60;
+          ctx.lineWidth = 9 - i;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (let k = 0; k < 9 * q; k++) {
+            x += (r() - 0.5) * 90;
+            y += 34 + r() * 30;
+            ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = degrade(chao, A, [[0, "#3A3540"], [0.3, "#1E1A22"], [1, "#050408"]]);
+      ctx.fillRect(-30, chao, L + 60, A);
+      // outros presos, no escuro, escutando
+      ctx.save();
+      ctx.globalAlpha *= 0.62 + 0.3 * canta;
+      pessoa(66, chao - 2, 300, t * 0.3, 0.05, "#3E3C4C", { pele: "#8E705C" });
+      pessoa(655, chao - 4, 290, t * 0.3 + 1, 0.05, "#45404E", { pele: "#8E705C" });
+      ctx.restore();
+      // Paulo e Silas, com os pés no tronco
+      const levanta = mix(0.1, 0.5, canta) + 0.05 * canta * Math.sin(t * 2.4), y = chao + 74;
+      [[260, PAULO, 0], [490, SILAS, 1.7]].forEach(([x, c, f]) => {
+        const mao = [x - 148, 838 - 60 * canta], pend = 0.5 + 0.5 * solta;
+        pessoa(x, y, 420, t * 0.4 + f, levanta, c, { gira: 0.02 * Math.sin(t * 1.3 + f) * canta });
+        // correntes presas na parede
+        for (const s of [-1, 1]) {
+          const px = x + s * 118, py = 640, qx = solta > 0 ? px : x + s * mix(148, 142, canta), qy = mix(mix(1010, 850, canta), 900 + 40 * Math.sin(t * 5 + s) * (1 - solta), solta);
+          ctx.fillStyle = "#1A1822";
+          ctx.fillRect(px - 14, py - 14, 28, 28);
+          for (let i = 0; i <= 15; i++) {
+            const u = i / 15, gx = mix(px, qx, u), gy = mix(py, qy, u) + 34 * Math.sin(Math.PI * u) * (1 - solta) * pend;
+            ctx.strokeStyle = i % 2 ? "#A7A9B8" : "#7C7E90";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.ellipse(gx, gy, i % 2 ? 6 : 10, 12, 0, 0, 7);
+            ctx.stroke();
+          }
+        }
+      });
+      const sob = 60 * solta;
+      ctx.save();
+      ctx.translate(376, chao + 58);
+      const viga = (d, c, g) => {
+        ctx.save();
+        ctx.translate(0, d);
+        ctx.rotate(g);
+        ctx.fillStyle = c;
+        ctx.beginPath();
+        ctx.roundRect(-270, -26, 540, 50, 8);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,220,170,.16)";
+        ctx.fillRect(-262, -22, 524, 8);
+        ctx.fillStyle = "#120A08";
+        for (const x of [-150, -84, 80, 146]) {
+          ctx.beginPath();
+          ctx.arc(x, d < 0 ? 24 : -26, 20, 0, 7);
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+      viga(-24 - sob * 0.3, "#7A5030", -0.10 * solta);
+      viga(28, "#5E3B22", 0);
+      ctx.restore();
+      if (canta > 0) for (let i = 0; i < 13; i++) {
+        const f = (t * 0.2 + i / 13) % 1, x = 376 + Math.sin(i * 2.4 + f * 4) * (110 + 210 * f), yy = 830 - 430 * f, a = canta * Math.sin(Math.PI * f);
+        brilho(x, yy, 60, "255,214,130", 0.6 * a);
+        nota(x, yy, 34, a);
+      }
+      if (e.treme && t > e.treme[0]) {
+        const r = acaso(26), d = t - e.treme[0];
+        for (let i = 0; i < 70; i++) {
+          const s = r() * 1.7, q = d - s, x = r() * L, w = 6 + r() * 26, y0 = 260 + r() * 120, fim = chao + 10 + r() * 150;
+          if (q < 0) continue;
+          const yy = Math.min(fim, y0 + 900 * q * q);
+          ctx.fillStyle = i % 2 ? "#6A6676" : "#4A4656";
+          ctx.save();
+          ctx.translate(x, yy);
+          ctx.rotate(yy < fim ? q * 5 + i : i);
+          ctx.fillRect(-w / 2, -w / 2, w, w * 0.7);
+          ctx.restore();
+        }
+        const po = lim(d / 0.6) * (1 - 0.8 * suave(faixa(d, 1.4, 3.6)));
+        for (let i = 0; i < 16; i++) brilho(r() * L, 700 + r() * 480, 150 + r() * 160, "190,176,170", 0.26 * po);
+      }
+      if (toc > 0) {
+        // o carcereiro pede luz e se prostra (16:29)
+        const x = mix(930, 800, toc), de = suave(faixa(t, e.tocha[1], e.tocha[1] + 0.6)), y2 = chao + 84;
+        brilho(x - 60, 900, 540, "255,170,80", 0.8 * toc + 0.05 * Math.sin(t * 11));
+        if (de < 0.5) pessoa(x, y2, 410, t * 1.3, 0.12, "#7A2432", { anda: toc < 1 ? 1.2 : 0 });
+        else ajoelhado(x, y2, 420, "#7A2432", -1);
+        const fx = de < 0.5 ? x - 118 : x + 130, fy = de < 0.5 ? 900 : 1080;
+        ctx.strokeStyle = "#6B4526";
+        ctx.lineWidth = 16;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + 100);
+        ctx.lineTo(fx, fy);
+        ctx.stroke();
+        for (const [k, c] of [[1, "#F08A2C"], [0.66, "#FFC857"], [0.36, "#FFF1C2"]]) {
+          const o = 8 * Math.sin(t * 12 + k * 5);
+          ctx.fillStyle = c;
+          ctx.beginPath();
+          ctx.moveTo(fx - 32 * k, fy + 4);
+          ctx.quadraticCurveTo(fx - 40 * k, fy - 54 * k, fx + o, fy - 112 * k);
+          ctx.quadraticCurveTo(fx + 42 * k, fy - 50 * k, fx + 32 * k, fy + 4);
+          ctx.fill();
+        }
+      }
+      ctx.translate(-tx, -ty);
+      moldura(0.8);
+    }
+    /** Em casa, o carcereiro lava as feridas dos dois (Atos 16:33-34). */
+    function cenaFeridas(t, e) {
+      const chao = 1130;
+      sala(t, chao);
+      brilho(560, 800, 640, "255,196,110", 0.55);
+      // a família dele, com luz
+      [[560, "#A3574A", "#E9DCC0", true, 340], [680, "#B08A4F", null, false, 230], [770, "#7D5A7A", "#F2E8CF", true, 260]].forEach(([x, c, m, f, h], i) => pessoa(x, chao + 4, h, t * 0.5 + i, 0.05, c, { manto: m, mulher: f, barba: false }));
+      ctx.fillStyle = "#6B4024";
+      ctx.fillRect(90, 1080, 440, 34);
+      ctx.fillStyle = "#4A2A16";
+      ctx.fillRect(120, 1112, 34, 100);
+      ctx.fillRect(470, 1112, 34, 100);
+      pessoa(210, 1236, 440, t * 0.4, 0.05, PAULO);
+      pessoa(410, 1236, 432, t * 0.4 + 1, 0.05, SILAS, { manto: "#D9C6A0" });
+      const v = 0.5 + 0.5 * Math.sin(t * 2.4);
+      sombraNoChao(690, 1246, 150, 0.45);
+      ajoelhado(700, 1244, 430, "#7A2432", -1);
+      ctx.fillStyle = "#F4EEDF";
+      ctx.beginPath();
+      ctx.ellipse(566 - 26 * v, 1052 + 16 * v, 42, 24, 0.4, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "#8C4A2A";
+      ctx.beginPath();
+      ctx.moveTo(520, 1210);
+      ctx.quadraticCurveTo(530, 1272, 590, 1272);
+      ctx.quadraticCurveTo(650, 1272, 660, 1210);
+      ctx.fill();
+      ctx.fillStyle = "#8CC9E2";
+      ctx.beginPath();
+      ctx.ellipse(590, 1210, 70, 16, 0, 0, 7);
+      ctx.fill();
+      for (let i = 0; i < 4; i++) {
+        const f = (t * 1.2 + i / 4) % 1;
+        ctx.fillStyle = `rgba(190,232,250,${1 - f})`;
+        ctx.beginPath();
+        ctx.ellipse(562 + i * 12 - 20 * v, 1076 + 130 * f * f, 5, 9, 0, 0, 7);
+        ctx.fill();
+      }
+      lamparina(900, 800, 58, t);
+      ctx.fillStyle = "#4A2A16";
+      ctx.fillRect(840, 800, 150, 20);
+      moldura(0.8);
+    }
     /** A janela de Raabe no muro, de noite (Josué 2:15-21). desce: o cordão · volta: os dois vão embora. */
     function cenaCordao(t, e) {
       const jx = 610, jy = 640, w = 250, h = 320, solta = passo(t, e.desce), vai = passo(t, e.volta), chao = 1180;
@@ -23488,7 +24501,7 @@ void main(){
       }
     };
     // Cenas que tomam a tela toda: cada uma recebe o tempo e os próprios instantes.
-    Object.entries({ manjedoura: cenaManjedoura, pastores: cenaPastores, entrada: cenaEntrada, jardim: cenaJardim, calvario: cenaCalvario, sepulcro: cenaSepulcro, despedida: cenaDespedida, cevada: cenaCevada, gruta: cenaGruta, zimbro: cenaZimbro, horebe: cenaHorebe, muros: cenaMuros, cordao: cenaCordao }).forEach(([nome, cena]) => {
+    Object.entries({ manjedoura: cenaManjedoura, pastores: cenaPastores, entrada: cenaEntrada, jardim: cenaJardim, calvario: cenaCalvario, sepulcro: cenaSepulcro, despedida: cenaDespedida, cevada: cenaCevada, gruta: cenaGruta, zimbro: cenaZimbro, horebe: cenaHorebe, muros: cenaMuros, cordao: cenaCordao, poco: cenaPoco, fonte: cenaFonte, cantaro: cenaCantaro, multidao: cenaMultidao, caminhada: cenaCaminhada, rolo: cenaRolo, mesa: cenaMesa, visao: cenaVisao, lidia: cenaLidia, carcere: cenaCarcere, feridas: cenaFeridas }).forEach(([nome, cena]) => {
       ELEMENTOS[nome] = (e, t, R, a) => {
         ctx.save();
         ctx.globalAlpha = a;
@@ -23545,7 +24558,7 @@ void main(){
     // ─────────────────────────────────────────────── tempo e quadro
     // Campos que guardam um instante, ou uma lista de instantes.
     const INSTANTES = ["de", "ate", "morde", "entra", "duvida", "promessa", "revela", "boaz", "anjo", "acorda", "voz"];
-    const JANELAS = ["traca", "apaga", "para", "conta", "cresce", "enche", "vira", "forte", "abre", "cai", "caravana", "prata", "quebra", "nada", "perto", "longe", "porao", "homem", "desce", "dias", "zoom", "pe", "braco", "clareia", "trevas", "fecha", "volta", "corta", "vento", "terremoto", "fogo", "gloria"];
+    const JANELAS = ["traca", "apaga", "para", "conta", "cresce", "enche", "vira", "forte", "abre", "cai", "caravana", "prata", "quebra", "nada", "perto", "longe", "porao", "homem", "desce", "dias", "zoom", "pe", "braco", "clareia", "trevas", "fecha", "volta", "corta", "vento", "terremoto", "fogo", "gloria", "chega", "balde", "jorra", "vai", "junta", "anoitece", "parte", "some", "canta", "treme", "tocha"];
     const CLIMAS = ["tempestade", "noite", "escuro", "seca", "calma", "raios"];
     /** Prende uma viagem ao tempo da fala: todo "c+.3" vira segundos. */
     function compilar(v, linha) {
@@ -28274,6 +29287,61 @@ void main(){
         o.frequency.setValueAtTime(hz(n) * 0.94, dentro(t + q));
         o.frequency.linearRampToValueAtTime(hz(n), dentro(t + q + 0.2));
       }),
+      /** Barro pousando no chão. */
+      cantaro: (t) => [0, 0.09].forEach((d, i) => {
+        ruido(t + d, t + d + 0.12, filtro("bandpass", 520 + 260 * i, batida(t + d, 0.32 - 0.14 * i, 0.09, lado(-0.25, efeitos), 2e-3), 1.4));
+        tom("triangle", 232 + 70 * i, t + d, t + d + 0.3, batida(t + d, 0.13 - 0.045 * i, 0.26, lado(-0.25, efeitos), 2e-3));
+      }),
+      /** O balde bate na água, lá no fundo. */
+      balde: (t) => {
+        ruido(t, t + 0.7, filtro("bandpass", 900, batida(t, 0.2, 0.55, efeitos, 0.012), 0.6));
+        ruido(t, t + 0.5, filtro("lowpass", 300, batida(t, 0.26, 0.4, efeitos)));
+        [0.12, 0.26, 0.37, 0.55, 0.78, 1.05].forEach((d, i) => {
+          const f = 560 + 170 * (i * 5 % 4), o = tom("sine", f, t + d, t + d + 0.12, batida(t + d, 0.05 - 0.005 * i, 0.1, lado(-0.3 + 0.12 * i, efeitos)));
+          o.frequency.linearRampToValueAtTime(f * 1.7, dentro(t + d + 0.1));
+        });
+      },
+      /** Correntes: elos de ferro que se batem. */
+      correntes: (t) => {
+        for (let i = 0; i < 15; i++) {
+          const q = t + Math.pow(i / 15, 0.8) * 0.75 + sorte(0, 0.03), f = sorte(1500, 3600), p = lado(sorte(-0.5, 0.5), efeitos), v = 0.05 * (1 - i / 20);
+          [1, 1.47, 2.09].forEach((h, k) => tom("triangle", f * h, q, q + 0.16, batida(q, v / (1 + k), 0.13, p, 1e-3)));
+          ruido(q, q + 0.05, filtro("highpass", 2600, batida(q, v * 0.9, 0.04, p, 1e-3)));
+        }
+      },
+      /** Porta pesada: range e bate. */
+      porta: (t) => {
+        const o = tom("sawtooth", 96, t, t + 0.6, filtro("bandpass", 620, envelope(t, t + 0.6, 0.085, 0.12, 0.2, lado(0.4, efeitos)), 3.5));
+        o.frequency.linearRampToValueAtTime(172, dentro(t + 0.35));
+        o.frequency.linearRampToValueAtTime(118, dentro(t + 0.6));
+        ruido(t + 0.58, t + 1, filtro("bandpass", 240, batida(t + 0.58, 0.34, 0.3, lado(0.4, efeitos), 2e-3), 0.8));
+        tom("sine", 62, t + 0.58, t + 1.2, batida(t + 0.58, 0.2, 0.5, efeitos, 3e-3));
+      },
+      /** Pergaminho se desenrolando. */
+      rolo: (a, b) => {
+        ruido(a, b, filtro("bandpass", 2300, envelope(a, b, 0.035, 0.2, 0.4, efeitos), 0.6));
+        for (let t = a; t < b; t += sorte(0.03, 0.11)) ruido(t, t + 0.05, filtro("bandpass", sorte(1500, 4200), batida(t, sorte(0.02, 0.07), 0.045, lado(sorte(-0.5, 0.5), efeitos), 1e-3), 1));
+        tom("triangle", 170, a, a + 0.2, batida(a, 0.06, 0.16, efeitos, 2e-3));
+      },
+      /** A casca do pão se partindo. */
+      pao: (t) => {
+        for (let i = 0; i < 16; i++) {
+          const q = t + Math.pow(i / 16, 1.4) * 0.42;
+          ruido(q, q + 0.05, filtro("bandpass", sorte(900, 3000), batida(q, sorte(0.1, 0.26), 0.035, lado(sorte(-0.2, 0.2), efeitos), 1e-3), 1.2));
+        }
+      },
+      /** Some no ar: um sopro que sobe, com sinos miúdos. */
+      sumico: (t) => {
+        passa(t, 1.3, 0.1);
+        [77, 81, 84, 89, 93, 96].forEach((n, i) => sino(t + 0.2 + 0.11 * i, n, 0.026 - 0.002 * i, -0.4 + 0.16 * i, 1.5));
+      },
+      /** O coração batendo. */
+      coracao: (a, b) => {
+        for (let t = a; t < b - 0.3; t += 0.92) [[0, 0.3], [0.24, 0.2]].forEach(([d, v]) => {
+          const o = tom("sine", 74, t + d, t + d + 0.25, batida(t + d, v, 0.2, efeitos, 8e-3));
+          o.frequency.exponentialRampToValueAtTime(46, dentro(t + d + 0.14));
+        });
+      },
       /** O muro vem abaixo. */
       desaba: (t) => {
         grave(t, 0.27, 38);
@@ -28286,6 +29354,58 @@ void main(){
       }
     };
     const AMBIENTES = {
+      /** Pássaros ao longe, de dia. */
+      passaros: (a, b, v = 1) => {
+        for (let t = a + sorte(0.1, 0.5); t < b - 0.5; t += sorte(0.55, 1.5)) {
+          const p = lado(sorte(-0.8, 0.8), efeitos), base = sorte(2300, 3700), n = 2 + Math.floor(sorte(0, 4)), f = sorte(0.6, 1) * v;
+          for (let i = 0; i < n; i++) {
+            const q = t + i * 0.13, o = tom("sine", base, q, q + 0.1, batida(q, 0.027 * f, 0.085, p, 0.012));
+            o.frequency.setValueAtTime(base * (i % 2 ? 1.16 : 1), dentro(q));
+            o.frequency.linearRampToValueAtTime(base * (i % 2 ? 0.92 : 1.24), dentro(q + 0.08));
+          }
+        }
+      },
+      /** Água correndo. */
+      fonte: (a, b, v = 1) => {
+        [-0.4, 0.4].forEach((p, i) => {
+          const g = envelope(a, b, 0.05 * v, 0.9, 0.9, lado(p, efeitos)), o = no("Gain", { gain: 0.75 }, g);
+          balanco(o.gain, 0.7 + 0.3 * i, 0.2, a, b);
+          ruido(a, b, filtro("bandpass", 1300 + 500 * i, o, 0.5));
+          ruido(a, b, filtro("highpass", 4200, no("Gain", { gain: 0.3 }, o)));
+        });
+        for (let t = a + 0.2; t < b - 0.3; t += sorte(0.07, 0.24)) {
+          const f = sorte(520, 1300), o = tom("sine", f, t, t + 0.09, batida(t, 0.022 * v * sorte(0.4, 1), 0.075, lado(sorte(-0.6, 0.6), efeitos)));
+          o.frequency.linearRampToValueAtTime(f * 1.55, dentro(t + 0.08));
+        }
+      },
+      /** Gente falando ao longe, sem palavra nenhuma. */
+      povo: (a, b, v = 1) => {
+        const g = envelope(a, b, 0.5 * v, 1, 1, efeitos);
+        for (let t = a; t < b; t += sorte(0.05, 0.13)) {
+          const d = sorte(0.1, 0.24), f = sorte(105, 230), o = tom("sawtooth", f, t, t + d, filtro("bandpass", sorte(420, 1100), batida(t, sorte(0.04, 0.12), d, lado(sorte(-0.8, 0.8), g), 0.03), 2.4));
+          o.frequency.linearRampToValueAtTime(f * sorte(0.85, 1.2), dentro(t + d));
+        }
+      },
+      /** O chão tremendo. */
+      tremor: (a, b, v = 1) => {
+        const g = envelope(a, b, 0.62 * v, 0.15, 1.1, efeitos), o = no("Gain", { gain: 0.7 }, g);
+        balanco(o.gain, 9.3, 0.3, a, b);
+        ruido(a, b, filtro("lowpass", 120, o));
+        ruido(a, b, filtro("bandpass", 330, no("Gain", { gain: 0.16 }, o), 0.7));
+        for (let t = a + 0.2; t < b - 0.6; t += sorte(0.1, 0.32)) ruido(t, t + 0.12, filtro("bandpass", sorte(400, 1500), batida(t, sorte(0.03, 0.1) * v, 0.1, lado(sorte(-0.7, 0.7), efeitos), 2e-3), 1.3));
+      },
+      /** Dois homens cantando de boca fechada: melodia nossa, na escala de fá. */
+      coro: (a, b, v = 1) => {
+        const m = [53, 57, 60, 58, 57, 55, 57, 60, 62, 60, 57, 55, 53], d = 0.62;
+        const g = envelope(a, b, 0.15 * v, 0.35, 0.4, efeitos);
+        [[0, -0.22, 1], [-5, 0.22, 0.7]].forEach(([desce, p, q], k) => {
+          const f1 = filtro("bandpass", 430, no("Gain", { gain: q }, lado(p, g)), 1.6), f2 = filtro("bandpass", 980, no("Gain", { gain: q * 0.3 }, lado(p, g)), 2.4), soma = no("Gain", { gain: 1 }, f1, f2);
+          for (let i = 0; a + i * d < b; i++) {
+            const t = a + i * d + 0.02 * k, n = hz(m[i % m.length] + desce), o = tom("sawtooth", n, t, t + d + 0.08, envelope(t, t + d + 0.08, 0.9, 0.09, 0.12, soma));
+            balanco(o.frequency, 5.1 + 0.4 * k, n * 0.007, t, t + d);
+          }
+        });
+      },
       mar: (a, b, v = 0.05) => [-0.3, 0.3].forEach((p, i) => {
         const g = envelope(a, b, v, 1, 1, lado(p, efeitos)), o = no("Gain", { gain: 0.7 }, g);
         balanco(o.gain, 0.17 + 0.03 * i, 0.35, a, b);
