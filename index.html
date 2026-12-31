@@ -714,6 +714,7 @@ canvas { display: block; }
   background: rgba(8, 11, 22, .8); border: 1px solid var(--filete);
 }
 .celular--modal canvas { width: min(360px, 78vw); }
+.legenda-redes[hidden] { display: none; }
 .fotos-previa { display: flex; gap: 12px; width: min(360px, 82vw); overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-lg); }
 .fotos-previa img { flex: 0 0 100%; width: 100%; height: auto; scroll-snap-align: center; border-radius: var(--r-lg); }
 .modal__ref { font-size: var(--t-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--neutro); }
@@ -13193,7 +13194,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.28.0",
+    versao: "1.29.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13333,6 +13334,9 @@ window.SEMEAR_LIVROS = {
     rotaSom: true,
     // "Segue o SemeiaFé, comenta e compartilha!" no fim. Desde a v1.28.0, em todos os formatos.
     rotaConvite: true,
+    // v1.29.0: versículo aleatório da Bíblia inteira, em vídeo ou em foto.
+    aleatorioSaida: "video",
+    aleatorioFaixa: "mensagem",
     // Versão dos padrões já aplicada neste aparelho (ver atualizarPadroes).
     padroes: 2
   };
@@ -18308,8 +18312,8 @@ window.SEMEAR_LIVROS = {
         const c = this._compor(v.texto, { largura: 800, altura: 860, maior: 104, menor: 40 }), y = 850 - c.alto / 2;
         ctx.font = `600 ${c.tam}px Fraunces, Georgia, serif`;
         this._linhas(c, y, item.config.destaque === false ? [] : palavrasDestaque(v.texto, v.tema));
-        this._rotulo("VERSÍCULO DO DIA", y - 178, 36);
-        this._rotulo(item.foto.rotulo, y - 122, 34, "#FFFFFF", 0.02);
+        this._rotulo(item.foto.selo || "VERSÍCULO DO DIA", y - (item.foto.rotulo ? 178 : 130), 36);
+        if (item.foto.rotulo) this._rotulo(item.foto.rotulo, y - 122, 34, "#FFFFFF", 0.02);
         this._filete(y - 74);
         this._rotulo(v.referencia, y + c.alto + 78, 48, "#FFD467", 0.01);
         if (item.config.marcaDagua) this._rotulo("SemeiaFé", 1560, 34, "rgba(255,255,255,.88)", 0.02);
@@ -18372,15 +18376,57 @@ window.SEMEAR_LIVROS = {
       return { versiculo: ordenado[n], foto: { data: `${dia.getFullYear()}-${dois(dia.getMonth() + 1)}-${dois(dia.getDate())}`, rotulo: dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) } };
     });
   }
-  function criarLoteDeFotos(dias, p) {
+  /** Dois versículos antes e dois depois, no mesmo capítulo: o contexto, sem interpretação. */
+  async function contextoDoVersiculo(v) {
+    try {
+      const doc = await carregar2(), m = /^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/.exec(v.referencia);
+      const cap = m && (doc.livros.find((l) => l.n === m[1]) || doc.livros.find((l) => l.n.startsWith(`${m[1]} `)))?.c[m[2] - 1];
+      if (!cap) return null;
+      const de = Number(m[3]), ate = Number(m[4] || de), linhas = [];
+      for (let n = Math.max(1, de - 2); n <= Math.min(cap.length, ate + 2); n++) if (n < de || n > ate) linhas.push({ n, antes: n < de, texto: limparMarcasAA(cap[n - 1]) });
+      // Cena dura não vai para a legenda: cai o lado inteiro, para não cortar a história no meio.
+      const duro = [true, false].filter((lado) => linhas.some((l) => l.antes === lado && FORA_DO_SORTEIO.test(l.texto)));
+      return { capitulo: `${m[1]} ${m[2]}`, linhas: linhas.filter((l) => !duro.includes(l.antes)) };
+    } catch {
+      return null;
+    }
+  }
+  /**
+   * Título e descrição da publicação em foto. O TikTok dá campos separados nas
+   * fotos: título de até 90 letras e descrição de até 4.000.
+   */
+  var TITULO_DA_FOTO = 90;
+  function textosDaFoto(item, tags) {
+    const v = item.versiculo, busca = tituloDeBusca(v), gancho = ganchoProprio(v) || v.abertura, c = item.foto.contexto;
+    const trecho = (lista) => lista.map((l) => `${l.n}. ${l.texto}`);
+    const antes = c?.linhas.filter((l) => l.antes) || [], depois = c?.linhas.filter((l) => !l.antes) || [];
+    const descricao = [
+      gancho ? `${busca}\n${gancho}` : busca,
+      "",
+      `"${v.texto}"`,
+      `— ${v.referencia} (${CREDITO_TRADUCAO})`,
+      "",
+      ...antes.length ? [`📖 O que vem antes, em ${c.capitulo}:`, ...trecho(antes), ""] : [],
+      ...depois.length ? [`📖 E o que vem depois${antes.length ? "" : `, em ${c.capitulo}`}:`, ...trecho(depois), ""] : [],
+      `💬 ${textoDoEncerramento(item.config, v)}`,
+      ...item.config.rotaConvite !== false ? ["", "Segue o SemeiaFé, comenta e compartilha com quem precisa ler isto hoje. 🙏"] : [],
+      "",
+      tags.join(" ")
+    ].join("\n");
+    const titulo = gancho && `${gancho} | ${v.referencia}`.length <= TITULO_DA_FOTO ? `${gancho} | ${v.referencia}` : busca;
+    return { titulo: cortarTitulo(titulo, TITULO_DA_FOTO), descricao: descricao.slice(0, 4e3) };
+  }
+  async function criarLoteDeFotos(dias, p, { soMontar = false } = {}) {
+    for (const d of dias) d.foto.contexto = await contextoDoVersiculo(d.versiculo);
     const escolhido = fundoEscolhido(), versiculos = dias.map((d) => d.versiculo), usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
     const fundos = escolhido ? dias.map(() => escolhido) : distribuirPorAfinidade(obterFundos(), versiculos);
     const itens = dias.map(({ versiculo, foto }, i) => {
-      const { duracao: _, ...resto } = p, config = { ...resto, foto: true, gancho: false, narracao: false, rotuloLote: PRESETS_FORMATO.foto.rotulo, largura: FOTO.largura, altura: FOTO.altura };
+      const { duracao: _, ...resto } = p, config = { ...resto, foto: true, gancho: false, narracao: false, rotuloLote: p.modo === "aleatorio" ? "Versículo aleatório em foto" : PRESETS_FORMATO.foto.rotulo, largura: FOTO.largura, altura: FOTO.altura };
       if (!["pergunta", "compartilhe", "amem"].includes(config.encerramento)) config.encerramento = "pergunta";
       variarFrases(config, versiculo, usadas);
       return { id: `foto-${versiculo.id}-${Date.now()}-${i}`, foto, versiculo, fundo: fundos[i], musica: null, config };
     });
+    if (soMontar) return itens;
     definirLote(itens);
     registrarLote(itens);
     avisar(`${itens.length} versículo(s) em foto: a mensagem e a pergunta com o convite.`, "ok");
@@ -18413,6 +18459,92 @@ window.SEMEAR_LIVROS = {
       }).join("");
     } catch (erro) {
       modal.querySelector(".fotos-previa p").textContent = erro.message;
+    }
+  }
+
+  // js/data/aleatorio.js — v1.29.0: um versículo qualquer da Bíblia inteira.
+  //
+  // Sorteia primeiro o LIVRO e depois o versículo: sorteando direto, os livros
+  // longos tomariam quase todas as vezes. Livro com mais opções pesa um pouco mais. Ficam de fora os pedaços que não se
+  // sustentam sozinhos (frase que continua, lista de nomes) e as cenas duras.
+  var FORA_DO_SORTEIO = /prostitu|adult[eé]r|fornica|concubin|nudez|carne nua|estupr|viol(ou|ent)|menstru|s[eê]men|(^|[^a-zà-ú])mat(ou|aram|ar|ai|am|ará|arei|arás)(?![a-zà-ú])|feri(u|ram|r|rei|rá)(?![a-zà-ú])|degol|apedrej|enforc|cad[aá]ver|esquartej|holocausto|gerou|meretri|incircunci|prepúcio|excremento|esterco|fio da espada|lepros|imund|escrav/i;
+  var PALAVRAS_DE_MENSAGEM = /(^|[^a-zà-ú])(senhor|deus|jesus|cristo|espírito|fé|amor|amai|amad[oa]s?|ama|paz|esperança|esperai|espera|coração|corações|graça|misericórdia|benignidade|sabedoria|alegr[a-zà-ú]*|regozij[a-zà-ú]*|confi[a-zà-ú]*|louv[a-zà-ú]*|orai|oração|salvação|perdo[a-zà-ú]*|consol[a-zà-ú]*|fiel|fidelidade|vida|luz|verdade|bondade|força|humild[a-zà-ú]*|mans[a-zà-ú]*)(?![a-zà-ú])/i;
+  // Mensagem fala com alguém: "vos", "teu", "nosso", "minha", "quem", "todos"…
+  var FALA_COM_ALGUEM = /(^|[^a-zà-ú])(vós|vos|vosso[s]?|vossa[s]?|tu|te|ti|teus?|tuas?|nós|nos|nossos?|nossas?|me|mim|meus?|minhas?|quem|aquele que|aqueles que|os que|todos|tudo|bem-aventurad[oa]s?|cada um|melhor)(?![a-zà-ú])/i;
+  var FORA_DA_MENSAGEM = /(^|[^a-zà-ú])(iras?|furor|espadas?|guerras?|castig[a-zà-ú]*|maldi[a-zà-ú]*|destru[a-zà-ú]*|desol[a-zà-ú]*|ídolos?|deuses|abomin[a-zà-ú]*|opróbrio|ignomínias?|conden[a-zà-ú]*|inc[ui]rcunci[a-zà-ú]*|combat[a-zà-ú]*|mentiros[oa]s?|estrangeir[oa]s|desprez[a-zà-ú]*|maquin[a-zà-ú]*|blasf[a-zà-ú]*|sangue|mort[eo]s?|morr[a-zà-ú]*|inimig[a-zà-ú]*|adversári[a-zà-ú]*|exércitos?|sacrifícios?|altar|côvados?|tribos?|siclos?|vingança|inferno|perec[a-zà-ú]*|consumi[a-zà-ú]*|pragas?|pestilência|saúda[a-zà-ú]*|saudai|dirigida|queim[a-zà-ú]*|fogo|ímpios?|iníqu[a-zà-ú]*|pecou|pecaram|disse|disseram|respond[a-zà-ú]*|reis?|rainha|príncipes?|gado|animal|boi|bois|novilho|arca|santuário|tabernáculo|sacerdotes?|levitas?|réprobos?|fals[oa]s?|sensua[a-zà-ú]*|anzóis|negam|rejeit[a-zà-ú]*|jurou|vergonha|confundid[a-zà-ú]*|envergonh[a-zà-ú]*|angústias?|calamidade|circuncis[a-zà-ú]*|batizad[a-zà-ú]*|ai d[a-zà-ú]+|foi|foram|era|eram|fez|veio|tinham?|estava|estavam|[a-zà-ú]+(aram|eram|iram))(?![a-zà-ú])/i;
+  /** Nome próprio no meio da frase (fora Deus, Jesus…) é história de alguém, não mensagem. */
+  var temNomeProprio = (t) => (t.match(/[a-zà-ÿ,;] [A-ZÀ-Ý][a-zà-ÿ]+/g) || []).some((x) => !/ (Senhor|Deus|Jesus|Cristo|Espírito|Santo|Pai|Filho|Altíssimo|Salvador|Cordeiro|Todo)$/.test(x));
+  function serveSozinho(t) {
+    return t.length >= 45 && t.length <= 230 && /^[A-ZÀ-Ý]/.test(t) && /[.!?]$/.test(t) && !/[{}()[\]\d]/.test(t)
+      && !/^(E|Então|Também|Porém|Mas) /.test(t) && !FORA_DO_SORTEIO.test(t)
+      && (t.match(/(^|\s)filh[oa]s? d[eao]/g) || []).length < 2
+      && (t.match(/[ ,][A-ZÀ-Ý][a-zà-ÿ]+/g) || []).length < 6;
+  }
+  var ehMensagem = (t) => t.length <= 190 && PALAVRAS_DE_MENSAGEM.test(t) && FALA_COM_ALGUEM.test(t) && !FORA_DA_MENSAGEM.test(t) && !temNomeProprio(t);
+  /** Livro → versículos que podem ser sorteados. Montado uma vez por faixa. */
+  var sorteaveis = /* @__PURE__ */ new Map();
+  async function livrosDoSorteio(faixa) {
+    const doc = await carregar2();
+    if (!sorteaveis.has(faixa)) {
+      const livros = [];
+      for (const l of doc.livros) {
+        const itens = [];
+        l.c.forEach((cap, c) => cap.forEach((bruto, v) => {
+          const texto = limparMarcasAA(bruto);
+          if (serveSozinho(texto) && (faixa === "tudo" || ehMensagem(texto))) itens.push({ id: `${l.a}-${c + 1}-${v + 1}`, texto: bruto, referencia: `${l.n} ${c + 1}:${v + 1}`, livro: l.n, capitulo: c + 1, versiculo: v + 1, versao: doc.meta?.versao || "AA" });
+        }));
+        if (itens.length) livros.push(itens);
+      }
+      sorteaveis.set(faixa, livros);
+    }
+    return sorteaveis.get(faixa);
+  }
+  var ABERTURAS_DO_SORTEIO = [
+    (l) => `Você já leu este versículo de ${l}?`,
+    (l) => `Uma palavra de ${l} para hoje`,
+    (l) => `Abri a Bíblia em ${l} e encontrei isto`,
+    () => "Talvez você não lembre deste versículo",
+    (l) => `Você conhece o livro de ${l}?`
+  ];
+  async function sortearDaBiblia(quantos, faixa, fora = []) {
+    const livros = (await livrosDoSorteio(faixa)).map((l) => [Math.pow(Math.random(), 1 / Math.sqrt(l.length)), l]).sort((a, b) => b[0] - a[0]).map(([, l]) => l), recentes = /* @__PURE__ */ new Set([...idsRecentes(), ...fora]), usos = lerUsos(), saida = [];
+    for (let i = 0; saida.length < quantos && i < quantos + livros.length; i++) {
+      const livre = livros[i % livros.length].filter((v) => !recentes.has(`biblia-${v.id}`) && !usos[`biblia-${v.id}`] && !saida.some((s) => s.id === `biblia-${v.id}`));
+      if (!livre.length) continue;
+      const v = paraVersiculo(livre[Math.floor(Math.random() * livre.length)], "Bíblia");
+      // João e Pedro têm cartas: "o livro de João" é o evangelho, e as cartas não são "livro de".
+      const carta = /^[1-3] |^(Romanos|Gálatas|Efésios|Filipenses|Colossenses|Tito|Filemom|Hebreus|Tiago|Judas)$/.test(v.livro);
+      const frases = ABERTURAS_DO_SORTEIO.slice(0, carta ? 4 : 5).filter((_, k) => k !== 3 || faixa === "tudo");
+      saida.push({ ...v, abertura: frases[(i + Math.floor(Math.random() * 2)) % frases.length](v.livro) });
+    }
+    marcarComoRecentes(saida.map((v) => v.id));
+    return saida;
+  }
+  async function itensAleatorios(p, versiculos) {
+    const config = { ...PRESETS_FORMATO.aleatorio.config, modo: "aleatorio" };
+    if (p.encerramento && p.encerramento !== "nenhum") delete config.encerramento;
+    if (p.aleatorioSaida === "foto") return criarLoteDeFotos(versiculos.map((versiculo) => ({ versiculo, foto: { data: diaISO(/* @__PURE__ */ new Date()), rotulo: "", selo: "UMA PALAVRA DA BÍBLIA" } })), { ...p, modo: "aleatorio" }, { soMontar: true });
+    return criarLoteCom(versiculos, { ...config, rotuloLote: PRESETS_FORMATO.aleatorio.rotulo }, { soMontar: true });
+  }
+  /** Troca um versículo do lote por outro, sem mexer nos demais. */
+  async function trocarAleatorio(item, botao) {
+    if (baixandoLote) return;
+    botao.disabled = true;
+    try {
+      const lote = obterLote(), p = { ...obter().preferencias, aleatorioSaida: item.foto ? "foto" : "video" };
+      const [v] = await sortearDaBiblia(1, item.config.aleatorioFaixa || p.aleatorioFaixa, lote.map((i) => i.versiculo.id));
+      const [novo] = v ? await itensAleatorios(p, [v]) : [];
+      if (!novo) throw new Error("não achei outro versículo");
+      novo.fundo = item.fundo;
+      novo.musica = item.musica;
+      if (item.fundos) novo.fundos = item.fundos;
+      // O que saiu não foi usado: sai também do Histórico.
+      estado.historico = estado.historico.filter((h) => h.uid !== item.id);
+      definirLote(lote.map((i) => i === item ? novo : i));
+      registrarLote([novo]);
+    } catch (erro) {
+      botao.disabled = false;
+      avisar(`Não consegui trocar: ${erro.message}.`, "erro", 6e3);
     }
   }
 
@@ -18489,6 +18621,7 @@ window.SEMEAR_LIVROS = {
     serie31: { rotulo: "Provérbios em 31 dias", config: { gancho: true, revelarEmPartes: true, corteNaVirada: true, encerramento: "serie" } },
     diario: { rotulo: "Versículo do dia", config: { gancho: true, encerramento: "pergunta" } },
     foto: { rotulo: "Versículo do dia em foto", config: { encerramento: "pergunta" } },
+    aleatorio: { rotulo: "Versículo aleatório", config: { gancho: true, encerramento: "pergunta" } },
     reflexao: { rotulo: "Reflexão bíblica", config: { gancho: true, estiloAbertura: "reflexao", revelarEmPartes: true, ritmo: "calmo", encerramento: "pergunta" } },
     promessa: { rotulo: "Promessas bíblicas", categorias: ["promessas", "protecao"], config: { gancho: true, estiloAbertura: "promessa", encerramento: "amem" } },
     encorajamento: { rotulo: "Encorajamento", categorias: ["coragem", "esperanca", "perseveranca", "ansiedade"], config: { gancho: true, estiloAbertura: "situacao", encerramento: "compartilhe" } },
@@ -18589,6 +18722,17 @@ window.SEMEAR_LIVROS = {
         if (!leituras.length) return avisar("Não consegui ler as orações na Bíblia.", "erro");
         if (!opcoes.soMontar) await garantirFundos({ ...p, tema: "Oração", categorias: ["oracao"] }, botao);
         return criarLoteDeLeituras(leituras, p, preset.rotulo, opcoes);
+      }
+      if (p.modo === "aleatorio") {
+        const vs = await sortearDaBiblia(p.quantidade, p.aleatorioFaixa);
+        if (!vs.length) return avisar("Não consegui sortear na Bíblia.", "erro");
+        await garantirFundos({ ...p, categorias: [] }, botao, vs);
+        const itens = await itensAleatorios(p, vs);
+        definirLote(itens);
+        registrarLote(itens);
+        avisar(`${itens.length} versículo(s) sorteado(s) na Bíblia inteira. Não gostou de algum? Toque em Trocar.`, "ok", 5e3);
+        irPara("videos");
+        return;
       }
       const cats = p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
@@ -31436,6 +31580,7 @@ void main(){
     curiosidade: "Um fato da Bíblia que pouca gente conhece, com o versículo que prova. Cada fato foi conferido contra o texto inteiro.",
     diario: "Um vídeo com o versículo do dia (o mesmo o dia inteiro), abertura com a data e pergunta no final.",
     foto: "O versículo do dia em imagem, sem vídeo: a primeira foto é a mensagem, a segunda traz a pergunta e o convite. A quantidade é quantos dias gerar, a partir de hoje.",
+    aleatorio: "Um versículo sorteado na Bíblia inteira. Escolha se sai em vídeo ou em foto; no cartão, o botão Trocar sorteia outro.",
     reflexao: "Frase de reflexão, versículo revelado aos poucos no ritmo calmo e pergunta para comentar.",
     promessa: "Promessas e proteção de Deus, com abertura de promessa e chamada para o Amém.",
     encorajamento: "Coragem, esperança e perseverança, com chamada para enviar a quem precisa.",
@@ -31456,6 +31601,7 @@ void main(){
     curiosidade: "Gerar curiosidades",
     diario: "Gerar versículo do dia",
     foto: "Gerar fotos",
+    aleatorio: "Sortear versículos",
     reflexao: "Gerar reflexões",
     promessa: "Gerar promessas",
     encorajamento: "Gerar encorajamento",
@@ -31469,7 +31615,7 @@ void main(){
     return `${icone("raio", { tamanho: 20 })}<span>${n ? `Gerar ${n} da lista` : ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
   };
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "foto", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana", "rotas", "livros"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "foto", "aleatorio", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana", "rotas", "livros"];
   // v1.28.0: a mesma opção aparece nas histórias e na Direção criativa.
   var opcaoDoConvite = (p) => `<label class="opcao"><input type="checkbox" data-pref="rotaConvite" ${p.rotaConvite ? "checked" : ""}><span>Convite no fim: “Segue o SemeiaFé, comenta e compartilha!”</span></label>
             <p class="auto-fundos__nota">Vale para todos os formatos. São uns 4 segundos a mais e, com a narração ligada, ${textoFalado(CONVITE_DA_ROTA.t).length} letras da ElevenLabs.</p>`;
@@ -31552,6 +31698,15 @@ void main(){
             <p class="auto-fundos__nota">Um vídeo a mais por dia, com o capítulo do dia do mês. Em janeiro entra sozinho.</p>
             <label class="campo__sub" for="opcao-rota-semana">História de quinta-feira</label>
             <select class="seletor" id="opcao-rota-semana">${[["passagem", "Passagem em etapas"], ["rotas", "História no mapa"], ["livros", "Livro ilustrado"]].map(([v, r]) => `<option value="${v}" ${historiaDeQuinta() === v ? "selected" : ""}>${r}</option>`).join("")}</select>`)}
+        </div>
+
+        <div id="bloco-aleatorio" ${p.modo === "aleatorio" ? "" : "hidden"}>
+          ${bloco("Sorteio na Bíblia", "", `
+            <p class="campo__sub">Sair em</p>
+            <div class="chips">${[["video", "Vídeo"], ["foto", "Foto"]].map(([id, nome]) => chip("aleatorioSaida", id, nome, (p.aleatorioSaida || "video") === id)).join("")}</div>
+            <p class="campo__sub">Sortear entre</p>
+            <div class="chips">${[["mensagem", "Versículos com mensagem"], ["tudo", "Qualquer versículo"]].map(([id, nome]) => chip("aleatorioFaixa", id, nome, (p.aleatorioFaixa || "mensagem") === id)).join("")}</div>
+            <p class="auto-fundos__nota">"Com mensagem" percorre a Bíblia atrás de textos de fé, paz, amor e sabedoria. "Qualquer" usa os 66 livros, com histórias e leis. Listas de nomes, frases cortadas e cenas duras ficam de fora.</p>`)}
         </div>
 
         <div id="bloco-serie" ${p.modo === "serie31" ? "" : "hidden"}>
@@ -31903,6 +32058,7 @@ void main(){
           document.getElementById("bloco-tema-passagem").hidden = valor !== "passagem";
           document.getElementById("bloco-proverbios").hidden = valor !== "proverbios";
           document.getElementById("bloco-serie").hidden = valor !== "serie31";
+          document.getElementById("bloco-aleatorio").hidden = valor !== "aleatorio";
           document.getElementById("bloco-semana").hidden = valor !== "semana";
           document.getElementById("bloco-rotas").hidden = valor !== "rotas";
           document.getElementById("bloco-livros").hidden = valor !== "livros";
@@ -32233,6 +32389,10 @@ void main(){
       const n = marcadas || Math.min(p.quantidade, lista.length);
       const duracoes = lista.map((r) => tempoEstimado(r).dur);
       dica.textContent = `${n} vídeo(s) · ${marcadas ? "da sua lista" : "prioriza histórias nunca usadas"} · de ${Math.min(...duracoes)} a ${Math.max(...duracoes)} s · ${p.narracao ? "com" : "sem"} narração.`;
+      return;
+    }
+    if (dica && p.modo === "aleatorio") {
+      dica.textContent = `${p.quantidade} ${p.aleatorioSaida === "foto" ? "versículo(s) em foto, 2 fotos cada" : "vídeo(s)"} · sorteio na Bíblia inteira · sem repetir os que já saíram.`;
       return;
     }
     if (dica && p.modo === "foto") {
@@ -33066,6 +33226,7 @@ void main(){
         config.episodio = { n: s.n, total: s.total, rotulo: "DIA", livro: s.livro };
         config.textoGancho = s.gancho;
       }
+      if (versiculo.abertura) config.textoGancho = versiculo.abertura;
       variarFrases(config, versiculo, usadas);
       // Tempo de tela pelo tamanho do texto: nunca abaixo do mínimo de leitura.
       const { ideal, minimo } = duracaoIdeal(versiculo, config);
@@ -36857,6 +37018,7 @@ ${tags.join(" ")}`
   };
   function tituloDoTema(tema) {
     if (TITULO_POR_TEMA[tema]) return TITULO_POR_TEMA[tema];
+    if (tema === "Bíblia") return "Versículo da Bíblia";
     const cat = categoriaDeTema(tema);
     if (!cat) return "Versículo do dia";
     if (cat.grupo === "proverbios") return `Provérbio sobre ${cat.nome.toLowerCase()}`;
@@ -37004,7 +37166,7 @@ ${tags.join(" ")}`
     const duracoes = itens.map((i) => Number(i.config.duracao) || 0);
     const menor = Math.min(...duracoes);
     const maior = Math.max(...duracoes);
-    const faixa = itens[0].foto ? "2 fotos por dia" : menor === maior ? `${menor}s` : `${menor}–${maior}s`;
+    const faixa = itens[0].foto ? `2 fotos por ${itens[0].foto.rotulo ? "dia" : "versículo"}` : menor === maior ? `${menor}s` : `${menor}–${maior}s`;
     const primeiro = itens[0];
     const rotuloLote = p.rotuloLote || (primeiro.par ? "Profecia e cumprimento"
       : primeiro.pergunta ? "Pergunta e resposta"
@@ -37016,7 +37178,7 @@ ${tags.join(" ")}`
     raiz.innerHTML = `
     <div class="barra-lote">
       <div>
-        <p class="barra-lote__titulo">${itens.length} ${itens[0].foto ? "dia" : "vídeo"}${itens.length > 1 ? "s" : ""} · ${rotuloLote}</p>
+        <p class="barra-lote__titulo">${itens.length} ${itens[0].foto ? itens[0].foto.rotulo ? "dia" : "versículo" : "vídeo"}${itens.length > 1 ? "s" : ""} · ${rotuloLote}</p>
         <p class="barra-lote__meta">${faixa} · ${primeiro.foto ? `${FOTO.largura}×${FOTO.altura}` : `${perfilDe(p).largura}×${perfilDe(p).altura}`}${primeiro.rota || primeiro.foto ? "" : ` · fonte ${p.fonte}`}</p>
       </div>
       <div class="barra-lote__acoes">
@@ -37050,7 +37212,7 @@ ${tags.join(" ")}`
     </div>
 
     <div class="card__corpo">
-      ${item.dia ? `<p class="card__dia">${item.dia.rotulo} · ${item.dia.tipo}</p>` : item.foto ? `<p class="card__dia">${item.foto.rotulo}</p>` : ""}
+      ${item.dia ? `<p class="card__dia">${item.dia.rotulo} · ${item.dia.tipo}</p>` : item.foto?.rotulo ? `<p class="card__dia">${item.foto.rotulo}</p>` : ""}
       <p class="card__texto">${item.passagem?.titulo || item.curiosidade?.titulo || item.rota && v.titulo || v.texto}</p>
       <p class="card__ref">${v.referencia}</p>
       ${globalThis.SemearAuditoria?.seloHTML(item) || ""}
@@ -37062,6 +37224,7 @@ ${tags.join(" ")}`
         ${icone("coracao", { tamanho: 18, preenchido: favorito })}
       </button>
       <button type="button" class="botao botao--fantasma botao--pequeno" data-legenda="${item.id}">Legenda</button>
+      ${item.config.modo === "aleatorio" && !item.dia ? `<button type="button" class="botao botao--fantasma botao--bloco" data-trocar="${item.id}">Trocar versículo</button>` : ""}
       ${podeEnviar() ? `<button type="button" class="botao botao--principal botao--bloco" data-enviar="${item.id}" aria-label="Enviar para o TikTok">
         ${icone("enviar", { tamanho: 17 })}<span>Enviar</span>
       </button>` : ""}
@@ -37114,6 +37277,7 @@ ${tags.join(" ")}`
     });
     card.querySelector(`[data-baixar="${item.id}"]`)?.addEventListener("click", (e) => baixarItem(item, e.currentTarget));
     card.querySelector(`[data-enviar="${item.id}"]`)?.addEventListener("click", (e) => enviarItem(item, e.currentTarget));
+    card.querySelector(`[data-trocar="${item.id}"]`)?.addEventListener("click", (e) => trocarAleatorio(item, e.currentTarget));
     card.querySelector(`[data-legenda="${item.id}"]`)?.addEventListener("click", () => abrirLegenda(item));
     card.querySelector("[data-favoritar]")?.addEventListener("click", (e) => {
       const botao = e.currentTarget;
@@ -37162,10 +37326,13 @@ ${tags.join(" ")}`
       if (!navigator.userActivation?.isActive) return pedirSegundoToque(botao);
     }
     // Copia de novo: entre um toque e outro, a pessoa pode ter copiado outra coisa.
-    const copia = copiar(textosDoItem(item).tiktok);
+    const textos = textosDoItem(item);
+    // Na foto vão os dois: o título primeiro, e a descrição por último, que é a que o "colar" traz.
+    const copia = item.foto ? copiar(textos.titulo).then(() => copiar(textos.descricao)) : copiar(textos.tiktok);
+    if (item.foto) await copia;
     try {
       await navigator.share({ files: [].concat(arquivo) });
-      avisar(await copia ? "Cole a legenda na publicação: ela já está copiada." : "Enviado. Copie a legenda no botão Legenda.", "ok", 7e3);
+      avisar(await copia ? item.foto ? "Cole a descrição: ela já está copiada. O título está no botão Legenda e, em muitos teclados, no histórico de cópias." : "Cole a legenda na publicação: ela já está copiada." : "Enviado. Copie a legenda no botão Legenda.", "ok", 7e3);
     } catch (erro) {
       // Fechou a janela sem escolher: não é erro.
       if (erro?.name === "AbortError" || erro?.name === "InvalidStateError") return;
@@ -37511,12 +37678,17 @@ ${linhas.join("\n")}`;
       const yt = legendaYouTube(item.versiculo, opcoes);
       item.textos = { legenda: tk.legenda, hashtags: tk.hashtags, tiktok: tk.texto, titulo: yt.titulo, descricao: yt.descricao, comentario: comentarioParaFixar(item) };
     }
+    // Lote de antes da v1.29.0 também ganha o título e a descrição da foto.
+    if (item.foto && !item.textos.foto) {
+      const f = textosDaFoto(item, item.textos.hashtags);
+      item.textos = { ...item.textos, foto: true, tiktok: f.descricao, titulo: f.titulo, descricao: f.descricao };
+    }
     return item.textos;
   }
   /** Textos de todos os vídeos do lote, na ordem dos cartões. */
   function legendasDoLote(itens) {
     return itens.map((item, i) => {
-      const nome = item.dia ? `${item.dia.rotulo} · ${item.dia.tipo}` : `Vídeo ${i + 1}`;
+      const nome = item.dia ? `${item.dia.rotulo} · ${item.dia.tipo}` : item.foto ? item.foto.rotulo || `Foto ${i + 1}` : `Vídeo ${i + 1}`;
       // A referência é o que casa a legenda com o nome do arquivo baixado.
       return { nome: `${nome} · ${item.versiculo.referencia}`, ...textosDoItem(item) };
     });
@@ -37524,7 +37696,7 @@ ${linhas.join("\n")}`;
   function textoDasLegendas(lista, rede) {
     return lista.map((l) => `▶ ${l.nome.toUpperCase()}
 
-${rede === "youtube" ? `Título:
+${rede === "youtube" || l.foto ? `Título:
 ${l.titulo}
 
 Descrição:
@@ -37563,7 +37735,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       modal.querySelector(".legendas-lote").innerHTML = lista.map((l, i) => `
         <section class="legendas-lote__item">
           <h4>${esc(l.nome)}</h4>
-          ${rede === "youtube" ? `
+          ${rede === "youtube" || l.foto ? `
           <pre class="legenda-texto legenda-texto--titulo">${esc(l.titulo)}</pre>
           <pre class="legenda-texto">${esc(l.descricao)}</pre>
           <div class="modal__acoes">
@@ -37604,7 +37776,9 @@ ${l.comentario}`).join("\n\n————————————\n\n");
     // v1.7.0: o mesmo vídeo vai para o YouTube, que pede título e descrição.
     const yt = item.textos;
     const escYt = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-    let rede = ler("legenda-rede", "tiktok") === "youtube" ? "youtube" : "tiktok";
+    // Na foto, o TikTok pede título e descrição em campos separados.
+    const maximo = item.foto ? TITULO_DA_FOTO : 100;
+    let rede = item.foto || ler("legenda-rede", "tiktok") === "youtube" ? "youtube" : "tiktok";
     const modal = document.createElement("div");
     modal.className = "modal";
     modal.innerHTML = `
@@ -37612,7 +37786,8 @@ ${l.comentario}`).join("\n\n————————————\n\n");
     <div class="modal__caixa modal__caixa--texto" role="dialog" aria-modal="true" aria-label="Legenda da postagem">
       <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">${icone("fechar")}</button>
       <h3 class="modal__titulo">Legenda · ${item.versiculo.referencia}</h3>
-      <div class="chips legenda-redes" role="group" aria-label="Rede">
+      ${item.foto ? '<p class="legenda-rotulo">Para publicar a foto no TikTok</p>' : ""}
+      <div class="chips legenda-redes" role="group" aria-label="Rede" ${item.foto ? "hidden" : ""}>
         <button type="button" class="chip" data-rede="tiktok">TikTok e Reels</button>
         <button type="button" class="chip" data-rede="youtube">YouTube</button>
       </div>
@@ -37625,9 +37800,9 @@ ${l.comentario}`).join("\n\n————————————\n\n");
         </div>
       </div>
       <div class="legenda-painel" data-painel="youtube">
-        <p class="legenda-rotulo">Título <b>${yt.titulo.length}/100</b></p>
+        <p class="legenda-rotulo">Título <b>${yt.titulo.length}/${maximo}</b></p>
         <pre class="legenda-texto legenda-texto--titulo">${escYt(yt.titulo)}</pre>
-        <p class="legenda-rotulo">Descrição</p>
+        <p class="legenda-rotulo">Descrição${item.foto ? ` <b>${yt.descricao.length}/4000</b>` : ""}</p>
         <pre class="legenda-texto">${escYt(yt.descricao)}</pre>
         <div class="modal__acoes">
           <button type="button" class="botao botao--fantasma" data-copiar="titulo">Copiar título</button>
@@ -37877,7 +38052,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
   ];
   var REDES = { tiktok: "TikTok", youtube: "YouTube" };
   function rotuloDoFormato(item) {
-    if (item.foto) return PRESETS_FORMATO.foto.rotulo;
+    if (item.foto) return item.config?.modo === "aleatorio" ? "Versículo aleatório em foto" : PRESETS_FORMATO.foto.rotulo;
     if (item.versiculo?.serie) return item.versiculo.serie.nome;
     if (item.versiculo?.comparacao) return PRESETS_FORMATO.comparacao.rotulo;
     if (item.par) return "Profecia e cumprimento";
