@@ -714,6 +714,8 @@ canvas { display: block; }
   background: rgba(8, 11, 22, .8); border: 1px solid var(--filete);
 }
 .celular--modal canvas { width: min(360px, 78vw); }
+.fotos-previa { display: flex; gap: 12px; width: min(360px, 82vw); overflow-x: auto; scroll-snap-type: x mandatory; border-radius: var(--r-lg); }
+.fotos-previa img { flex: 0 0 100%; width: 100%; height: auto; scroll-snap-align: center; border-radius: var(--r-lg); }
 .modal__ref { font-size: var(--t-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--neutro); }
 
 /* ------------------------------ Avisos ------------------------------ */
@@ -13191,7 +13193,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.27.0",
+    versao: "1.28.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13329,7 +13331,7 @@ window.SEMEAR_LIVROS = {
     narracao: false,
     // v1.19.0 — trilha e efeitos das Rotas da Bíblia e dos livros, feitos pelo próprio app.
     rotaSom: true,
-    // v1.25.0: "Segue o SemeiaFé, curte e compartilha!" no fim das Rotas.
+    // "Segue o SemeiaFé, comenta e compartilha!" no fim. Desde a v1.28.0, em todos os formatos.
     rotaConvite: true,
     // Versão dos padrões já aplicada neste aparelho (ver atualizarPadroes).
     padroes: 2
@@ -13551,6 +13553,7 @@ window.SEMEAR_LIVROS = {
   }
   function definirLote(itens) {
     globalThis.SemearAuditoria?.carimbarLote(itens);
+    itens.forEach(porConvite);
     itens.forEach((item) => {
       try {
         textosDoItem(item);
@@ -16399,6 +16402,11 @@ window.SEMEAR_LIVROS = {
   // Escolha do renderizador num lugar só: espalhada pelos quatro pontos que
   // desenham, bastaria esquecer um para o vídeo sair diferente da prévia.
   function criarRenderizador(canvas, item) {
+    if (item?.foto) return new RenderizadorFoto(canvas, item);
+    const r = renderizadorDoFormato(canvas, item);
+    return conviteDoItem(item) ? comConviteNoFim(r, item) : r;
+  }
+  function renderizadorDoFormato(canvas, item) {
     if (item?.rota && rotaPorId(item.rota.id)) return new RenderizadorRota(canvas, item);
     if (item?.versiculo?.comparacao) {
       return new RenderizadorComparacao(canvas, { versiculo: item.versiculo, config: item.config, fundo: item.fundo });
@@ -18022,7 +18030,8 @@ window.SEMEAR_LIVROS = {
         mudarDuracao(item, duracao);
         return { segmentos };
       }
-      let d = Number(item.config.duracao) || 15;
+      const convite = conviteDoItem(item);
+      let d = (Number(item.config.duracao) || 15) - convite;
       let segs = segmentosDeNarracao(item, d).filter((s) => s.texto);
       if (!segs.length) return null;
       const vozes = [];
@@ -18038,8 +18047,13 @@ window.SEMEAR_LIVROS = {
         d = Math.min(90, Math.ceil(d * fator + 0.5));
         segs = segmentosDeNarracao(item, d).filter((s) => s.texto);
       }
-      mudarDuracao(item, d);
-      return { segmentos: segs.map((s, i) => ({ blob: vozes[i].blob, buffer: vozes[i].buffer, inicio: s.inicio })) };
+      const segmentos = segs.map((s, i) => ({ blob: vozes[i].blob, buffer: vozes[i].buffer, inicio: s.inicio }));
+      if (convite) {
+        const texto = textoFalado(CONVITE_DA_ROTA.t), blob = await narrar(texto);
+        segmentos.push({ blob, buffer: await decodificarAudio(`voz:${configNarracao().voz}|${texto}`, () => blob), inicio: d + 0.4 });
+      }
+      mudarDuracao(item, d + convite);
+      return { segmentos };
     } catch (e) {
       if (item.rota) {
         // Sem a voz, a história volta ao ritmo de leitura.
@@ -18048,6 +18062,357 @@ window.SEMEAR_LIVROS = {
       }
       avisar(`Narração indisponível (${e.message}). O vídeo segue sem voz.`, "aviso", 8e3);
       return null;
+    }
+  }
+
+  // js/render/convite.js — v1.28.0: o convite no fim de todos os formatos.
+  //
+  // As Rotas e o livro têm o convite como uma fala da história. Nos outros, ele
+  // entra depois do vídeo pronto: `config.comConvite` soma SEGUNDOS_DO_CONVITE à
+  // duração, e o formato continua desenhando só a parte dele, como sempre foi.
+  var SEGUNDOS_DO_CONVITE = 4;
+  /** Desenhos das medalhas, em torno do zero, num círculo de raio 80. */
+  var ICONES_DO_CONVITE = {
+    segue(c) {
+      c.beginPath();
+      c.arc(-10, -20, 19, 0, 7);
+      c.fill();
+      c.beginPath();
+      c.moveTo(-46, 38);
+      c.bezierCurveTo(-44, 0, 24, 0, 26, 38);
+      c.closePath();
+      c.fill();
+      c.beginPath();
+      c.moveTo(40, -34);
+      c.lineTo(40, -2);
+      c.moveTo(24, -18);
+      c.lineTo(56, -18);
+      c.stroke();
+    },
+    comenta(c) {
+      c.beginPath();
+      c.moveTo(-26, -38);
+      c.lineTo(26, -38);
+      c.quadraticCurveTo(46, -38, 46, -18);
+      c.lineTo(46, 2);
+      c.quadraticCurveTo(46, 22, 26, 22);
+      c.lineTo(2, 22);
+      c.lineTo(-22, 44);
+      c.lineTo(-22, 22);
+      c.quadraticCurveTo(-46, 22, -46, 2);
+      c.lineTo(-46, -18);
+      c.quadraticCurveTo(-46, -38, -26, -38);
+      c.closePath();
+      c.stroke();
+      for (const x of [-20, 0, 20]) {
+        c.beginPath();
+        c.arc(x, -8, 6.5, 0, 7);
+        c.fill();
+      }
+    },
+    compartilha(c) {
+      c.beginPath();
+      c.moveTo(-38, 32);
+      c.quadraticCurveTo(-32, -10, 20, -12);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(10, -42);
+      c.lineTo(48, -11);
+      c.lineTo(10, 20);
+      c.closePath();
+      c.fill();
+    }
+  };
+  /** Medalhas douradas numa linha; `luz(i)` de 0 a 1 acende cada uma. Tela de 1080. */
+  function medalhasDoConvite(ctx, y, luz) {
+    [["segue", "Segue", 270], ["comenta", "Comenta", 540], ["compartilha", "Compartilha", 810]].forEach(([id, nome, x], i) => {
+      const k = luz(i), pulo = 1 + 0.18 * Math.sin(Math.PI * k);
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.save();
+      ctx.scale(pulo, pulo);
+      ctx.beginPath();
+      ctx.arc(0, 0, 80, 0, 7);
+      ctx.fillStyle = "rgba(10,14,28,.72)";
+      ctx.fill();
+      ctx.save();
+      ctx.globalAlpha *= k;
+      ctx.fillStyle = "#FFD467";
+      ctx.fill();
+      ctx.restore();
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = "#FFD467";
+      ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle = k > 0.5 ? "#33210A" : "#FFD467";
+      ctx.lineWidth = 11;
+      ctx.lineCap = ctx.lineJoin = "round";
+      ICONES_DO_CONVITE[id](ctx);
+      ctx.restore();
+      ctx.globalAlpha *= 0.6 + 0.4 * k;
+      ctx.font = "700 42px Sora, sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.shadowColor = "rgba(0,0,0,.7)";
+      ctx.shadowBlur = 14;
+      ctx.fillText(nome, 0, 146);
+      ctx.restore();
+    });
+  }
+  /** O convite inteiro. `t` em segundos desde que ele começou. */
+  function desenharConvite(ctx, largura, t) {
+    const suave = (q) => easeInOutCubic(limitar(q));
+    ctx.save();
+    ctx.scale(largura / 1080, largura / 1080);
+    ctx.fillStyle = "rgba(6,9,20,.62)";
+    ctx.fillRect(0, 0, 1080, 1920);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(0,0,0,.7)";
+    ctx.shadowBlur = 22;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 66px Sora, sans-serif";
+    ctx.fillText("Segue o", 540, 470);
+    ctx.fillStyle = "#FFD467";
+    ctx.font = "800 124px Sora, sans-serif";
+    ctx.fillText("SemeiaFé", 540, 588);
+    ctx.shadowBlur = 0;
+    medalhasDoConvite(ctx, 790, (i) => suave((t - [0.35, 1.35, 1.95][i]) / 0.36));
+    ctx.restore();
+  }
+  /** Marca o item para ganhar o convite. Pode ser chamada de novo: só vale uma vez. */
+  function porConvite(item) {
+    if (!item?.config || item.foto) return item;
+    // A história já traz o convite na linha do tempo dela: só acerta a duração.
+    if (item.rota) {
+      if (rotaPorId(item.rota.id)) item.config = { ...item.config, duracao: temposDoItem(item).dur };
+      return item;
+    }
+    if (item.config.comConvite != null) return item;
+    const quer = item.config.rotaConvite !== false, d = Number(item.config.duracao) || 15;
+    item.config = { ...item.config, comConvite: quer, duracao: quer ? d + SEGUNDOS_DO_CONVITE : d };
+    return item;
+  }
+  var conviteDoItem = (item) => item?.config?.comConvite && !item.rota ? SEGUNDOS_DO_CONVITE : 0;
+  /** O formato desenha até o convite; dali em diante, a paisagem dele com as medalhas. */
+  function comConviteNoFim(r, item) {
+    const desenhar = r.desenhar.bind(r), clipe = r.fundoNoTempo?.bind(r);
+    let cena = null;
+    r.desenhar = (t, duracao) => {
+      const base = duracao - SEGUNDOS_DO_CONVITE;
+      if (t < base) return desenhar(t, base);
+      const fundos = r.fundosPreparados || item.fundos, fundo = fundos?.length > 1 && (r.fundosPreparados || item.config.transicao) ? fundos[fundos.length - 1] : item.fundo;
+      cena = cena || new RenderizadorVersiculo(r.canvas, { versiculo: { texto: "", referencia: "" }, config: item.config, fundo });
+      const { ctx } = r, q = t - base, L = r.canvas.width, A = r.canvas.height;
+      cena._tempoAtual = t;
+      cena._duracaoAtual = duracao;
+      ctx.save();
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, L, A);
+      cena._desenharFundo(1.04);
+      cena._aplicarEstilo();
+      desenharConvite(ctx, L, q);
+      const escuro = 1 - limitar(q / 0.35);
+      if (escuro > 0) {
+        ctx.fillStyle = `rgba(0,0,0,${escuro})`;
+        ctx.fillRect(0, 0, L, A);
+      }
+      ctx.restore();
+    };
+    // O exportador pergunta qual clipe está no ar: a conta é a do formato, sem o convite.
+    if (clipe) r.fundoNoTempo = (t, duracao) => clipe(t, duracao - SEGUNDOS_DO_CONVITE);
+    return r;
+  }
+
+  // js/render/foto.js — v1.28.0: o versículo em foto, para postar como imagem.
+  //
+  // Duas imagens de 1080 × 1920: a mensagem e, para quem arrasta, a pergunta com
+  // o convite. A paisagem é um quadro do clipe do Pexels; sem ele, o gradiente.
+  var FOTO = { largura: 1080, altura: 1920, paginas: 2 };
+  var RenderizadorFoto = class {
+    constructor(canvas, item, pagina = 0) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.item = item;
+      this.pagina = pagina;
+      this.instanteDaCapa = 0;
+      this.cena = new RenderizadorVersiculo(canvas, { versiculo: { texto: "", referencia: "" }, config: item.config, fundo: item.fundo });
+    }
+    /** Palavras com lugar, no maior corpo que cabe na caixa. */
+    _compor(texto, { largura, altura, maior, menor, peso = 600, entre = 1.24 }) {
+      const { ctx } = this;
+      let tam = maior, linhas = [];
+      for (; tam > menor; tam -= 2) {
+        ctx.font = `${peso} ${tam}px Fraunces, Georgia, serif`;
+        linhas = this.cena._quebrarLinhas(texto, largura);
+        if (linhas.length * tam * entre <= altura && linhas.every((l) => ctx.measureText(l).width <= largura)) break;
+      }
+      // Mesmo número de linhas na menor largura: sem palavra sozinha no fim.
+      let a = largura * 0.5, b = largura;
+      while (b - a > 4) {
+        const m = (a + b) / 2, l = this.cena._quebrarLinhas(texto, m);
+        if (l.length > linhas.length || l.some((x) => ctx.measureText(x).width > m)) a = m;
+        else b = m;
+      }
+      linhas = this.cena._quebrarLinhas(texto, b);
+      return { tam, linhas, passo: tam * entre, alto: linhas.length * tam * entre };
+    }
+    _linhas(c, y, destaques = []) {
+      const { ctx } = this;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.6)";
+      ctx.shadowBlur = c.tam * 0.36;
+      c.linhas.forEach((l, i) => {
+        let x = 540 - ctx.measureText(l).width / 2;
+        l.split(" ").forEach((w) => {
+          ctx.fillStyle = destaques.includes(normalizarPalavra(w)) ? "#FFD467" : "#FFFFFF";
+          ctx.fillText(w, x, y + (i + 0.5) * c.passo);
+          x += ctx.measureText(`${w} `).width;
+        });
+      });
+      ctx.shadowBlur = 0;
+      ctx.textAlign = "center";
+    }
+    _filete(y) {
+      this.ctx.fillStyle = "#E7B84B";
+      this.ctx.fillRect(480, y, 120, 4);
+    }
+    _rotulo(texto, y, tam, cor = "#FFD467", espaco = 0.2) {
+      const { ctx } = this;
+      ctx.font = `600 ${tam}px Sora, sans-serif`;
+      ctx.fillStyle = cor;
+      ctx.textBaseline = "middle";
+      ctx.shadowColor = "rgba(0,0,0,.7)";
+      ctx.shadowBlur = 14;
+      this.cena._textoEspacado(texto, 540, y, tam * espaco);
+      ctx.shadowBlur = 0;
+    }
+    desenhar() {
+      const { ctx, canvas, item, cena } = this, v = item.versiculo, k = canvas.width / FOTO.largura;
+      ctx.save();
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      cena._tempoAtual = 1.2;
+      cena._duracaoAtual = 15;
+      cena._desenharFundo(1.02);
+      cena._aplicarEstilo();
+      ctx.scale(k, k);
+      const veu = ctx.createLinearGradient(0, 0, 0, 1920);
+      [[0, 0.42], [0.25, 0.5], [0.6, 0.56], [1, 0.62]].forEach(([p, a]) => veu.addColorStop(p, `rgba(6,9,20,${a})`));
+      ctx.fillStyle = veu;
+      ctx.fillRect(0, 0, 1080, 1920);
+      ctx.textAlign = "center";
+      if (this.pagina) this._final();
+      else {
+        const c = this._compor(v.texto, { largura: 800, altura: 860, maior: 104, menor: 40 }), y = 850 - c.alto / 2;
+        ctx.font = `600 ${c.tam}px Fraunces, Georgia, serif`;
+        this._linhas(c, y, item.config.destaque === false ? [] : palavrasDestaque(v.texto, v.tema));
+        this._rotulo("VERSÍCULO DO DIA", y - 178, 36);
+        this._rotulo(item.foto.rotulo, y - 122, 34, "#FFFFFF", 0.02);
+        this._filete(y - 74);
+        this._rotulo(v.referencia, y + c.alto + 78, 48, "#FFD467", 0.01);
+        if (item.config.marcaDagua) this._rotulo("SemeiaFé", 1560, 34, "rgba(255,255,255,.88)", 0.02);
+      }
+      ctx.restore();
+    }
+    _final() {
+      const { ctx, item } = this, convite = item.config.rotaConvite !== false;
+      const c = this._compor(textoDoEncerramento(item.config, item.versiculo), { largura: 800, altura: 420, maior: 92, menor: 44 }), y = (convite ? 560 : 850) - c.alto / 2;
+      this._filete(y - 60);
+      ctx.font = `600 ${c.tam}px Fraunces, Georgia, serif`;
+      this._linhas(c, y);
+      if (!convite) return;
+      ctx.shadowColor = "rgba(0,0,0,.7)";
+      ctx.shadowBlur = 18;
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 48px Sora, sans-serif";
+      ctx.fillText("Segue o", 540, 930);
+      ctx.fillStyle = "#FFD467";
+      ctx.font = "800 92px Sora, sans-serif";
+      ctx.fillText("SemeiaFé", 540, 1016);
+      ctx.shadowBlur = 0;
+      medalhasDoConvite(ctx, 1200, () => 1);
+    }
+  };
+  /** As imagens prontas, em JPG. Espera a paisagem ter um quadro para mostrar. */
+  async function gerarFotos(item) {
+    await prepararFontes();
+    const video = item.fundo?.tipo === "video" ? item.fundo.elemento : null;
+    if (video) {
+      video.pause();
+      await aguardarVideoPronto(video).catch(() => {
+      });
+    }
+    const arquivos = [];
+    for (let i = 0; i < FOTO.paginas; i++) {
+      const canvas = document.createElement("canvas");
+      canvas.width = FOTO.largura;
+      canvas.height = FOTO.altura;
+      new RenderizadorFoto(canvas, item, i).desenhar();
+      const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.92));
+      if (!blob) throw new Error("O aparelho não conseguiu montar a foto.");
+      arquivos.push(new File([blob], nomeArquivo(item.versiculo, "jpg", { data: item.foto.data, tipo: `foto ${i + 1}` }), { type: "image/jpeg" }));
+      canvas.width = canvas.height = 0;
+    }
+    return arquivos;
+  }
+  /** Um versículo para cada dia, a partir de hoje: o de hoje é o mesmo do vídeo. */
+  function versiculosDosDias(pool, quantos) {
+    const ordenado = [...pool].sort((a, b) => a.referencia.localeCompare(b.referencia)), usados = new Set();
+    return Array.from({ length: Math.min(quantos, ordenado.length) }, (_, i) => {
+      const dia = /* @__PURE__ */ new Date();
+      dia.setHours(12, 0, 0, 0);
+      dia.setDate(dia.getDate() + i);
+      let n = hashTexto(dia.toDateString()) % ordenado.length;
+      while (usados.has(n)) n = (n + 1) % ordenado.length;
+      usados.add(n);
+      const dois = (x) => String(x).padStart(2, "0");
+      return { versiculo: ordenado[n], foto: { data: `${dia.getFullYear()}-${dois(dia.getMonth() + 1)}-${dois(dia.getDate())}`, rotulo: dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) } };
+    });
+  }
+  function criarLoteDeFotos(dias, p) {
+    const escolhido = fundoEscolhido(), versiculos = dias.map((d) => d.versiculo), usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
+    const fundos = escolhido ? dias.map(() => escolhido) : distribuirPorAfinidade(obterFundos(), versiculos);
+    const itens = dias.map(({ versiculo, foto }, i) => {
+      const { duracao: _, ...resto } = p, config = { ...resto, foto: true, gancho: false, narracao: false, rotuloLote: PRESETS_FORMATO.foto.rotulo, largura: FOTO.largura, altura: FOTO.altura };
+      if (!["pergunta", "compartilhe", "amem"].includes(config.encerramento)) config.encerramento = "pergunta";
+      variarFrases(config, versiculo, usadas);
+      return { id: `foto-${versiculo.id}-${Date.now()}-${i}`, foto, versiculo, fundo: fundos[i], musica: null, config };
+    });
+    definirLote(itens);
+    registrarLote(itens);
+    avisar(`${itens.length} versículo(s) em foto: a mensagem e a pergunta com o convite.`, "ok");
+    irPara("videos");
+  }
+  /** A prévia da foto é a própria foto: dá para segurar o dedo e salvar. */
+  async function abrirFotos(item) {
+    fecharPrevia();
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.innerHTML = `
+    <div class="modal__fundo" data-fechar></div>
+    <div class="modal__caixa" role="dialog" aria-modal="true" aria-label="Prévia da foto">
+      <button type="button" class="modal__fechar" data-fechar aria-label="Fechar">${icone("fechar")}</button>
+      <div class="fotos-previa" tabindex="0"><p>Montando as fotos…</p></div>
+      <p class="modal__ref">${item.versiculo.referencia} · arraste para ver a segunda</p>
+    </div>`;
+    document.body.appendChild(modal);
+    document.body.classList.add("sem-rolagem");
+    const urls = [];
+    previaModal = { elemento: modal, parar: () => urls.forEach((u) => URL.revokeObjectURL(u)) };
+    modal.querySelectorAll("[data-fechar]").forEach((el) => el.addEventListener("click", fecharPrevia));
+    document.addEventListener("keydown", aoPressionarEsc);
+    try {
+      const fotos = await gerarFotos(item);
+      if (!modal.isConnected) return;
+      modal.querySelector(".fotos-previa").innerHTML = fotos.map((f, i) => {
+        urls.push(URL.createObjectURL(f));
+        return `<img src="${urls[i]}" alt="${i ? "Pergunta e convite" : "Versículo do dia"}">`;
+      }).join("");
+    } catch (erro) {
+      modal.querySelector(".fotos-previa p").textContent = erro.message;
     }
   }
 
@@ -18123,6 +18488,7 @@ window.SEMEAR_LIVROS = {
   var PRESETS_FORMATO = {
     serie31: { rotulo: "Provérbios em 31 dias", config: { gancho: true, revelarEmPartes: true, corteNaVirada: true, encerramento: "serie" } },
     diario: { rotulo: "Versículo do dia", config: { gancho: true, encerramento: "pergunta" } },
+    foto: { rotulo: "Versículo do dia em foto", config: { encerramento: "pergunta" } },
     reflexao: { rotulo: "Reflexão bíblica", config: { gancho: true, estiloAbertura: "reflexao", revelarEmPartes: true, ritmo: "calmo", encerramento: "pergunta" } },
     promessa: { rotulo: "Promessas bíblicas", categorias: ["promessas", "protecao"], config: { gancho: true, estiloAbertura: "promessa", encerramento: "amem" } },
     encorajamento: { rotulo: "Encorajamento", categorias: ["coragem", "esperanca", "perseveranca", "ansiedade"], config: { gancho: true, estiloAbertura: "situacao", encerramento: "compartilhe" } },
@@ -18227,8 +18593,13 @@ window.SEMEAR_LIVROS = {
       const cats = p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
         : preset.categorias || p.categorias || [];
-      const pool = await montarPool(p.modo === "diario" ? CATEGORIAS.filter((c) => !c.grupo && (!c.sazonal || c.sazonal.includes((/* @__PURE__ */ new Date()).getMonth() + 1))).map((c) => c.id) : cats, p.tema);
+      const pool = await montarPool(p.modo === "diario" || p.modo === "foto" ? CATEGORIAS.filter((c) => !c.grupo && (!c.sazonal || c.sazonal.includes((/* @__PURE__ */ new Date()).getMonth() + 1))).map((c) => c.id) : cats, p.tema);
       if (!pool.length) return avisar("Nenhum versículo encontrado para essa seleção.", "erro");
+      if (p.modo === "foto") {
+        const dias = versiculosDosDias(pool, p.quantidade);
+        await garantirFundos({ ...p, categorias: [] }, botao, dias.map((d) => d.versiculo));
+        return criarLoteDeFotos(dias, p);
+      }
       if (p.modo === "sequencia") {
         const quantos = Math.min(p.quantidade, 5);
         const usados = sortearInteligente(pool, quantos * 3, { evitarRecentes: p.evitarRepetidos });
@@ -24739,43 +25110,9 @@ void main(){
         ctx.restore();
         escrito(nome, x, y + 146, { tam: 42, peso: 700, alfa: a * mix(0.6, 1, k) });
       };
-      medalha(270, mix(x1.ini, x1.fim, 0.2), "Segue", () => {
-        ctx.beginPath();
-        ctx.arc(-10, -20, 19, 0, 7);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-46, 38);
-        ctx.bezierCurveTo(-44, 0, 24, 0, 26, 38);
-        ctx.closePath();
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(40, -34);
-        ctx.lineTo(40, -2);
-        ctx.moveTo(24, -18);
-        ctx.lineTo(56, -18);
-        ctx.stroke();
-      });
-      medalha(540, x2.ini, "Curte", () => {
-        ctx.beginPath();
-        ctx.moveTo(0, 42);
-        ctx.bezierCurveTo(-66, -2, -44, -48, -18, -40);
-        ctx.quadraticCurveTo(-4, -36, 0, -20);
-        ctx.quadraticCurveTo(4, -36, 18, -40);
-        ctx.bezierCurveTo(44, -48, 66, -2, 0, 42);
-        ctx.fill();
-      });
-      medalha(810, meio, "Compartilha", () => {
-        ctx.beginPath();
-        ctx.moveTo(-38, 32);
-        ctx.quadraticCurveTo(-32, -10, 20, -12);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(10, -42);
-        ctx.lineTo(48, -11);
-        ctx.lineTo(10, 20);
-        ctx.closePath();
-        ctx.fill();
-      });
+      medalha(270, mix(x1.ini, x1.fim, 0.2), "Segue", () => ICONES_DO_CONVITE.segue(ctx));
+      medalha(540, x2.ini, "Comenta", () => ICONES_DO_CONVITE.comenta(ctx));
+      medalha(810, meio, "Compartilha", () => ICONES_DO_CONVITE.compartilha(ctx));
       ctx.restore();
     }
     /** Desenha a viagem compilada `R` no instante `t`. */
@@ -25829,6 +26166,8 @@ void main(){
       const porId = Object.fromEntries(tempos.falas.map((f) => [f.id, f]));
       const T = (id, i = 0) => porId[id].trechos[i].ini, F = (id, i = null) => i == null ? porId[id].fim : porId[id].trechos[i].fim;
       let antes = null;
+      // v1.28.0 — com o convite na linha do tempo, o livro ganha a última página.
+      if (porId.q) h.paginas = [...h.paginas, convite({ tema: h.tema })];
       const paginas = h.paginas.map((p, i) => {
         const falas = p.falas.map((id) => porId[id]), ini = falas[0].ini, fim = falas[falas.length - 1].fim, dv = i === 1 ? CAPA : VIRA;
         const vira = i ? antes + (h.paginas[i - 1].segura ?? 0.12) : -9, o = { ...p, i, falas, ini, fim, vira, dv, t0: i ? vira + dv * 0.62 : 0 };
@@ -26200,11 +26539,61 @@ void main(){
         }
       };
     }
+    /** A última página: o convite, na mesma etiqueta da pergunta, com três medalhas de papel. */
+    function convite({ tema = TEMA } = {}) {
+      return {
+        id: "convite",
+        falas: ["q"],
+        semTexto: true,
+        texto: { tam: 78, largura: 620, x: 500, y: 606, linha: 1.14 },
+        fundo: (k) => cola(k, { ...guarda(tema), x0: 0, y0: 0, w: 2e3, h: PH }),
+        cena(ctx, { t, T, F, pg }) {
+          cola(ctx, uma(`convite|${tema.pano}`, () => peca(90, 330, 820, 900, (c) => {
+            folha(c, tesoura([[140, 380], [860, 380], [860, 1170], [140, 1170]], 1.6, 5), FOLHA, { alto: 14 });
+            c.lineWidth = 5;
+            c.strokeStyle = tema.pano;
+            c.stroke(caixa(172, 412, 656, 726, 12));
+            c.lineWidth = 2;
+            c.stroke(caixa(184, 424, 632, 702, 8));
+            broto(c, 500, 484, 34, "#B4412C");
+          })));
+          escrever(ctx, pg.palavras, t, { fraco: 0.2 });
+          const horas = [mix(T("q"), F("q", 0), 0.2), T("q", 1), mix(T("q", 1), F("q", 1), 0.38)];
+          [["segue", "Segue"], ["comenta", "Comenta"], ["compartilha", "Compartilha"]].forEach(([icone2, nome], i) => {
+            const x = 292 + i * 208, k = suave(entre(t, horas[i] - 0.08, horas[i] + 0.28)), pulo = 1 + 0.2 * Math.sin(Math.PI * entre(t, horas[i] - 0.08, horas[i] + 0.42));
+            ctx.save();
+            ctx.translate(x, 950);
+            ctx.scale(0.92 * pulo, 0.92 * pulo);
+            const medalha = (cor, letraCor) => uma(`medalha|${icone2}|${cor}`, () => peca(-100, -100, 200, 200, (c) => {
+              folha(c, gomos(0, 0, 80, 80, 16, 3, 1.1), cor, { alto: 6 });
+              c.fillStyle = c.strokeStyle = letraCor;
+              c.lineWidth = 11;
+              c.lineCap = c.lineJoin = "round";
+              c.scale(0.86, 0.86);
+              ICONES_DO_CONVITE[icone2](c);
+            }));
+            cola(ctx, medalha("#E6D6B8", "#8A7658"));
+            ctx.globalAlpha = k;
+            if (k > 0) cola(ctx, medalha(i === 1 ? OURO : i ? "#2F6B6B" : "#B4412C", i === 1 ? "#33210A" : "#FFF6E4"));
+            ctx.restore();
+            ctx.save();
+            ctx.globalAlpha = 0.5 + 0.5 * k;
+            ctx.font = "600 31px Sora, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillStyle = "#2C2622";
+            ctx.fillText(nome, x, 1084);
+            ctx.restore();
+          });
+        }
+      };
+    }
     /** Som das folhas, igual em toda história; o resto é a partitura de cada uma. */
     const partitura = (R) => {
       const p = R.h.partitura(R), g = R.paginas.slice(1).map((x, i) => i ? ["pagina", x.vira, x.vira + x.dv] : ["capaAbre", x.vira]);
       [0, 0.17, 0.34].forEach((d) => g.push(["pagina", R.fecha + d, R.fecha + d + 0.5, 0.6]));
       g.push(["capaFecha", R.fecha + 1.36], ["fecho", R.fecha + 1.45]);
+      if (R.paginas[R.paginas.length - 1].id === "convite") g.push(["sinos", R.T("q"), R.F("q") + 0.3, 3]);
       return { ...p, golpes: [...g, ...p.golpes] };
     };
     // Mesma conversa do mapa: nada para baixar, só as letras.
@@ -30094,7 +30483,7 @@ void main(){
    * v1.25.0 — a viagem com o convite no fim, depois da pergunta. É uma cópia: a
    * base continua como foi conferida pela auditoria.
    */
-  var CONVITE_DA_ROTA = { id: "q", t: "Segue o *SemeiaFé,* | curte e *compartilha!*", g: "convite" };
+  var CONVITE_DA_ROTA = { id: "q", t: "Segue o *SemeiaFé,* | comenta e *compartilha!*", g: "convite" };
   var comConvite = /* @__PURE__ */ new Map();
   function rotaComConvite(rota) {
     if (!comConvite.has(rota.id)) {
@@ -30102,7 +30491,7 @@ void main(){
       comConvite.set(rota.id, {
         ...rota,
         convite: true,
-        falas: [...rota.falas.map((f, i) => i === n ? { ...f, p: 0.9 } : f), CONVITE_DA_ROTA],
+        falas: [...rota.falas.map((f, i) => i === n ? { ...f, p: rota.ilustrado ? 1.7 : 0.9 } : f), CONVITE_DA_ROTA],
         som: { ...som, acordes: [...som.acordes || [], ["q", "Bb"], ["q>-.1", "F"]], golpes: [...som.golpes || [], ["sinos", "q", "q>-.2", 3], ["fecho", "q>"]] }
       });
     }
@@ -30111,7 +30500,7 @@ void main(){
   /** A viagem do item. Com a voz já gerada, valem as falas que ela gravou. */
   function rotaDoItem(item) {
     const rota = rotaPorId(item.rota.id);
-    if (!rota || rota.ilustrado) return rota;
+    if (!rota) return rota;
     const tem = item.rota.tempos ? item.rota.tempos.falas.some((f) => f.id === "q") : item.config?.rotaConvite === true;
     return tem ? rotaComConvite(rota) : rota;
   }
@@ -31046,6 +31435,7 @@ void main(){
     passagem: "Uma história da Bíblia em três etapas, fechando com o versículo que a sustenta. De 25 a 45 segundos, pelo tamanho do texto.",
     curiosidade: "Um fato da Bíblia que pouca gente conhece, com o versículo que prova. Cada fato foi conferido contra o texto inteiro.",
     diario: "Um vídeo com o versículo do dia (o mesmo o dia inteiro), abertura com a data e pergunta no final.",
+    foto: "O versículo do dia em imagem, sem vídeo: a primeira foto é a mensagem, a segunda traz a pergunta e o convite. A quantidade é quantos dias gerar, a partir de hoje.",
     reflexao: "Frase de reflexão, versículo revelado aos poucos no ritmo calmo e pergunta para comentar.",
     promessa: "Promessas e proteção de Deus, com abertura de promessa e chamada para o Amém.",
     encorajamento: "Coragem, esperança e perseverança, com chamada para enviar a quem precisa.",
@@ -31065,6 +31455,7 @@ void main(){
     passagem: "Gerar passagens",
     curiosidade: "Gerar curiosidades",
     diario: "Gerar versículo do dia",
+    foto: "Gerar fotos",
     reflexao: "Gerar reflexões",
     promessa: "Gerar promessas",
     encorajamento: "Gerar encorajamento",
@@ -31078,7 +31469,10 @@ void main(){
     return `${icone("raio", { tamanho: 20 })}<span>${n ? `Gerar ${n} da lista` : ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
   };
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana", "rotas", "livros"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "foto", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana", "rotas", "livros"];
+  // v1.28.0: a mesma opção aparece nas histórias e na Direção criativa.
+  var opcaoDoConvite = (p) => `<label class="opcao"><input type="checkbox" data-pref="rotaConvite" ${p.rotaConvite ? "checked" : ""}><span>Convite no fim: “Segue o SemeiaFé, comenta e compartilha!”</span></label>
+            <p class="auto-fundos__nota">Vale para todos os formatos. São uns 4 segundos a mais e, com a narração ligada, ${textoFalado(CONVITE_DA_ROTA.t).length} letras da ElevenLabs.</p>`;
   // Histórias com narração própria: a lista, a voz e os efeitos num bloco só.
   var blocoDeHistorias = (modo, p, efeitos) => `
         <div id="bloco-${modo}" ${p.modo === modo ? "" : "hidden"}>
@@ -31087,8 +31481,7 @@ void main(){
             <label class="opcao"><input type="checkbox" data-pref="narracao" ${p.narracao ? "checked" : ""}><span>Contar com a narração</span></label>
             <p class="auto-fundos__nota">A voz conta e a legenda acompanha. Cada vídeo usa de ${letrasDasRotas(FONTES_DA_ESCOLHA[modo].lista()).join(" a ")} letras da ElevenLabs, gastas só ao ouvir com som ou ao baixar.</p>
             <label class="opcao"><input type="checkbox" data-pref="rotaSom" ${p.rotaSom ? "checked" : ""}><span>Trilha e efeitos (${efeitos})</span></label>
-            ${modo === "rotas" ? `<label class="opcao"><input type="checkbox" data-pref="rotaConvite" ${p.rotaConvite ? "checked" : ""}><span>Convite no fim: “Segue o SemeiaFé, curte e compartilha!”</span></label>
-            <p class="auto-fundos__nota">Entra depois da pergunta, com uns 4 segundos a mais. Com a narração ligada, são mais ${textoFalado(CONVITE_DA_ROTA.t).length} letras.</p>` : ""}
+            ${opcaoDoConvite(p)}
             <p class="auto-fundos__nota">Feitos pelo app, sem direito autoral. Com uma música sua carregada, ela toca no lugar da trilha e os efeitos continuam.</p>`)}
         </div>`;
   // A história de quinta-feira na Semana pronta. Até a v1.21.0 era sim ou não para o mapa.
@@ -31352,6 +31745,7 @@ void main(){
           <div class="chips">${ESTILOS_ABERTURA.map(([id, nome]) => chip("estiloAbertura", id, nome, (p.estiloAbertura || "situacao") === id)).join("")}</div>
           <p class="campo__sub">Encerramento</p>
           <div class="chips">${TIPOS_ENCERRAMENTO.map(([id, nome]) => chip("encerramento", id, nome, (p.encerramento || "nenhum") === id)).join("")}</div>
+          ${opcaoDoConvite(p)}
         </details>
 
         ${bloco("Abertura", "", `
@@ -31839,6 +32233,10 @@ void main(){
       const n = marcadas || Math.min(p.quantidade, lista.length);
       const duracoes = lista.map((r) => tempoEstimado(r).dur);
       dica.textContent = `${n} vídeo(s) · ${marcadas ? "da sua lista" : "prioriza histórias nunca usadas"} · de ${Math.min(...duracoes)} a ${Math.max(...duracoes)} s · ${p.narracao ? "com" : "sem"} narração.`;
+      return;
+    }
+    if (dica && p.modo === "foto") {
+      dica.textContent = `${p.quantidade} dia(s), a partir de hoje · 2 fotos por dia, em 1080×1920 · o de hoje é o mesmo versículo do vídeo do dia.`;
       return;
     }
     if (dica && (MODOS_CRIATIVOS.includes(p.modo) || p.modo === "versiculo" && p.categorias?.length)) {
@@ -33093,7 +33491,7 @@ void main(){
           reabertosDoPainel.delete(a.id);
           avisar(outras.length ? "A paisagem deste vídeo não abriu: usei outra das que estão carregadas." : "A paisagem deste vídeo não abriu: ele vai com fundo em gradiente. Com internet, tente de novo.", "aviso", 7e3);
         }
-        return { ...item, id: `hoje-${a.id}` };
+        return porConvite({ ...item, id: `hoje-${a.id}` });
       })();
       reabertosDoPainel.set(a.id, pedido);
       pedido.catch(() => reabertosDoPainel.delete(a.id));
@@ -36606,7 +37004,7 @@ ${tags.join(" ")}`
     const duracoes = itens.map((i) => Number(i.config.duracao) || 0);
     const menor = Math.min(...duracoes);
     const maior = Math.max(...duracoes);
-    const faixa = menor === maior ? `${menor}s` : `${menor}–${maior}s`;
+    const faixa = itens[0].foto ? "2 fotos por dia" : menor === maior ? `${menor}s` : `${menor}–${maior}s`;
     const primeiro = itens[0];
     const rotuloLote = p.rotuloLote || (primeiro.par ? "Profecia e cumprimento"
       : primeiro.pergunta ? "Pergunta e resposta"
@@ -36618,8 +37016,8 @@ ${tags.join(" ")}`
     raiz.innerHTML = `
     <div class="barra-lote">
       <div>
-        <p class="barra-lote__titulo">${itens.length} vídeo${itens.length > 1 ? "s" : ""} · ${rotuloLote}</p>
-        <p class="barra-lote__meta">${faixa} · ${perfilDe(p).largura}×${perfilDe(p).altura}${primeiro.rota ? "" : ` · fonte ${p.fonte}`}</p>
+        <p class="barra-lote__titulo">${itens.length} ${itens[0].foto ? "dia" : "vídeo"}${itens.length > 1 ? "s" : ""} · ${rotuloLote}</p>
+        <p class="barra-lote__meta">${faixa} · ${primeiro.foto ? `${FOTO.largura}×${FOTO.altura}` : `${perfilDe(p).largura}×${perfilDe(p).altura}`}${primeiro.rota || primeiro.foto ? "" : ` · fonte ${p.fonte}`}</p>
       </div>
       <div class="barra-lote__acoes">
         <button type="button" class="botao botao--fantasma" id="botao-regerar">Gerar outro lote</button>
@@ -36646,13 +37044,13 @@ ${tags.join(" ")}`
     <div class="card__midia" data-previa="${item.id}" role="button" tabindex="0"
          aria-label="Ver prévia de ${item.versiculo.referencia}">
       <canvas class="card__canvas" width="270" height="480" data-mini="${item.id}"></canvas>
-      <span class="card__play" aria-hidden="true">${icone("play", { tamanho: 14, preenchido: true })}</span>
-      <span class="card__duracao">${item.config.duracao}s</span>
+      ${item.foto ? "" : `<span class="card__play" aria-hidden="true">${icone("play", { tamanho: 14, preenchido: true })}</span>`}
+      <span class="card__duracao">${item.foto ? "2 fotos" : `${item.config.duracao}s`}</span>
       ${item.musica ? `<span class="card__trilha" title="${item.musica.nome}">${icone("play", { tamanho: 11 })}${item.musica.nome}</span>` : ""}
     </div>
 
     <div class="card__corpo">
-      ${item.dia ? `<p class="card__dia">${item.dia.rotulo} · ${item.dia.tipo}</p>` : ""}
+      ${item.dia ? `<p class="card__dia">${item.dia.rotulo} · ${item.dia.tipo}</p>` : item.foto ? `<p class="card__dia">${item.foto.rotulo}</p>` : ""}
       <p class="card__texto">${item.passagem?.titulo || item.curiosidade?.titulo || item.rota && v.titulo || v.texto}</p>
       <p class="card__ref">${v.referencia}</p>
       ${globalThis.SemearAuditoria?.seloHTML(item) || ""}
@@ -36668,7 +37066,7 @@ ${tags.join(" ")}`
         ${icone("enviar", { tamanho: 17 })}<span>Enviar</span>
       </button>` : ""}
       <button type="button" class="botao ${podeEnviar() ? "botao--fantasma" : "botao--principal"} botao--bloco" data-baixar="${item.id}">
-        ${icone("baixar", { tamanho: 17 })}<span>Baixar MP4</span>
+        ${icone("baixar", { tamanho: 17 })}<span>${item.foto ? "Baixar fotos" : "Baixar MP4"}</span>
       </button>
     </div>
 
@@ -36751,7 +37149,7 @@ ${tags.join(" ")}`
   }
   function pedirSegundoToque(botao) {
     botao.innerHTML = `${icone("enviar", { tamanho: 17 })}<span>Enviar agora</span>`;
-    avisar("Vídeo pronto e legenda copiada. Toque em Enviar agora e escolha o TikTok.", "ok", 8e3);
+    avisar("Pronto, e a legenda está copiada. Toque em Enviar agora e escolha o TikTok.", "ok", 8e3);
   }
   async function enviarItem(item, botao) {
     let arquivo = arquivosProntos.get(item.id);
@@ -36766,14 +37164,14 @@ ${tags.join(" ")}`
     // Copia de novo: entre um toque e outro, a pessoa pode ter copiado outra coisa.
     const copia = copiar(textosDoItem(item).tiktok);
     try {
-      await navigator.share({ files: [arquivo] });
-      avisar(await copia ? "Cole a legenda na publicação: ela já está copiada." : "Vídeo enviado. Copie a legenda no botão Legenda.", "ok", 7e3);
+      await navigator.share({ files: [].concat(arquivo) });
+      avisar(await copia ? "Cole a legenda na publicação: ela já está copiada." : "Enviado. Copie a legenda no botão Legenda.", "ok", 7e3);
     } catch (erro) {
       // Fechou a janela sem escolher: não é erro.
       if (erro?.name === "AbortError" || erro?.name === "InvalidStateError") return;
       console.warn("[enviar]", erro);
-      baixar(arquivo, arquivo.name);
-      avisar("O celular não abriu o envio direto, então baixei o vídeo. Publique pela galeria: a legenda está copiada.", "aviso", 8e3);
+      [].concat(arquivo).forEach((f) => baixar(f, f.name));
+      avisar("O celular não abriu o envio direto, então baixei o arquivo. Publique pela galeria: a legenda está copiada.", "aviso", 8e3);
     }
   }
   async function baixarItem(item, botao, entregar = baixar) {
@@ -36783,7 +37181,20 @@ ${tags.join(" ")}`
     }
     const pronto = arquivosProntos.get(item.id);
     if (pronto) {
-      entregar(pronto, pronto.name);
+      [].concat(pronto).forEach((f) => entregar(f, f.name));
+      return;
+    }
+    if (item.foto) {
+      try {
+        const fotos = await gerarFotos(item);
+        arquivosProntos.set(item.id, fotos);
+        while (arquivosProntos.size > 3) arquivosProntos.delete(arquivosProntos.keys().next().value);
+        fotos.forEach((f) => entregar(f, f.name));
+        registrarExportacao(1);
+      } catch (erro) {
+        console.error(erro);
+        avisar(`Não consegui montar as fotos: ${erro.message}`, "erro", 8e3);
+      }
       return;
     }
     // O aviso vem ANTES da exportação: gerar um vídeo leva minutos, e
@@ -36931,7 +37342,7 @@ FFmpeg: ${ffmpegMotivoFalha}` : "");
     const rotulo = botao.innerHTML;
     botao.disabled = true;
     const segundos = itens.reduce((soma, i) => soma + (Number(i.config.duracao) || 15), 0);
-    avisar(`Gravando ${itens.length} vídeos — cerca de ${Math.ceil(segundos / 60)} min. Mantenha a aba aberta.`, "info", 6e3);
+    if (!itens[0].foto) avisar(`Gravando ${itens.length} vídeos — cerca de ${Math.ceil(segundos / 60)} min. Mantenha a aba aberta.`, "info", 6e3);
     // Uma trava só para o lote inteiro: entre um vídeo e outro a tela não
     // pode ter chance de apagar.
     await manterTelaAcesa();
@@ -37275,6 +37686,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
   // v1.9.0: prévia do resultado final — mesmo renderizador do arquivo, com
   // pausa, linha do tempo e som (música e narração mixadas como no MP4).
   function abrirPrevia(item) {
+    if (item.foto) return abrirFotos(item);
     fecharPrevia();
     const temSom = Boolean(item.musica || item.config.narracao && !item.lugar || item.rota && item.config.rotaSom !== false);
     const modal = document.createElement("div");
@@ -37465,6 +37877,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
   ];
   var REDES = { tiktok: "TikTok", youtube: "YouTube" };
   function rotuloDoFormato(item) {
+    if (item.foto) return PRESETS_FORMATO.foto.rotulo;
     if (item.versiculo?.serie) return item.versiculo.serie.nome;
     if (item.versiculo?.comparacao) return PRESETS_FORMATO.comparacao.rotulo;
     if (item.par) return "Profecia e cumprimento";
@@ -37599,7 +38012,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       const v = (x) => x == null ? "-" : x;
       return [
         r.postadoEm ? r.postadoEm.replace("T", " ") : `criado ${String(h.criadoEm || "").slice(0, 10)}`, REDES[r.rede] || "TikTok", formatoDoRegistro(h), temaDoRegistro(h), tituloDoRegistro(h) || h.referencia,
-        aberturaDoRegistro(h), `${h.config?.duracao ?? "-"}s`, h.config?.narracao ? "sim" : "não",
+        aberturaDoRegistro(h), h.config?.foto ? "foto" : `${h.config?.duracao ?? "-"}s`, h.config?.narracao ? "sim" : "não",
         v(r.views), v(r.completo), v(r.comentarios), v(r.salvos), v(r.compartilhamentos), v(r.seguidores)
       ].join(" | ");
     });
@@ -37851,7 +38264,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
             <p class="linha-versiculo__texto">${titulo ? escapar2(titulo) : h.texto}</p>
             <p class="linha-versiculo__meta">
               <strong>${h.referencia}</strong> · ${formatoDoRegistro(h)} · ${temaDoRegistro(h)} ·
-              ${h.config?.duracao ?? "—"}s · ${h.postadoEm ? `postado ${dataCurta2(h.postadoEm)}` : h.para ? `para ${h.para}` : dataCurta2(h.criadoEm)}
+              ${h.config?.foto ? "foto" : `${h.config?.duracao ?? "—"}s`} · ${h.postadoEm ? `postado ${dataCurta2(h.postadoEm)}` : h.para ? `para ${h.para}` : dataCurta2(h.criadoEm)}
             </p>
             ${linhaDoResultado(h.resultado)}
           </div>
