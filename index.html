@@ -13102,7 +13102,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.24.0",
+    versao: "1.25.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13240,6 +13240,8 @@ window.SEMEAR_LIVROS = {
     narracao: false,
     // v1.19.0 — trilha e efeitos das Rotas da Bíblia e dos livros, feitos pelo próprio app.
     rotaSom: true,
+    // v1.25.0: "Segue o SemeiaFé, curte e compartilha!" no fim das Rotas.
+    rotaConvite: true,
     // Versão dos padrões já aplicada neste aparelho (ver atualizarPadroes).
     padroes: 2
   };
@@ -24605,6 +24607,82 @@ void main(){
         cobre: lista.filter((e) => e.cobre).map((e) => [e.de + (e.e ?? 0.6), e.ate - (e.s ?? 0.6)])
       };
     }
+    /** O convite do fim: três medalhas que acendem com a fala. Desenho nosso. */
+    function convite(t, f, a) {
+      if (a <= 4e-3) return;
+      const [x1, x2] = f.trechos, meio = mix(x2.ini, x2.fim, 0.38);
+      // Nomes e luzes do mapa ficam para trás.
+      ctx.fillStyle = `rgba(6,9,20,${0.74 * a})`;
+      ctx.fillRect(0, 0, L, A);
+      ctx.save();
+      ctx.globalAlpha *= a;
+      brilho(CX, 640, 620, "255,206,110", 0.30);
+      escrito("Segue o", CX, 470, { tam: 66, peso: 700, alfa: a });
+      escrito("SemeiaFé", CX, 588, { tam: 124, peso: 800, alfa: a, cor: "#FFD467" });
+      const medalha = (x, quando, nome, desenho) => {
+        const k = suave(faixa(t, quando - 0.08, quando + 0.28)), pulo = 1 + 0.2 * Math.sin(Math.PI * faixa(t, quando - 0.08, quando + 0.42)), y = 790;
+        brilho(x, y, 170, "255,212,120", 0.75 * k);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(pulo, pulo);
+        ctx.fillStyle = "rgba(10,14,28,.72)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 80, 0, 7);
+        ctx.fill();
+        ctx.save();
+        ctx.globalAlpha *= k;
+        ctx.fillStyle = "#FFD467";
+        ctx.fill();
+        ctx.restore();
+        ctx.strokeStyle = "#FFD467";
+        ctx.lineWidth = 6;
+        ctx.stroke();
+        ctx.fillStyle = ctx.strokeStyle = k > 0.5 ? "#33210A" : "#FFD467";
+        ctx.lineWidth = 11;
+        ctx.lineCap = ctx.lineJoin = "round";
+        desenho();
+        ctx.restore();
+        escrito(nome, x, y + 146, { tam: 42, peso: 700, alfa: a * mix(0.6, 1, k) });
+      };
+      medalha(270, mix(x1.ini, x1.fim, 0.2), "Segue", () => {
+        ctx.beginPath();
+        ctx.arc(-10, -20, 19, 0, 7);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-46, 38);
+        ctx.bezierCurveTo(-44, 0, 24, 0, 26, 38);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(40, -34);
+        ctx.lineTo(40, -2);
+        ctx.moveTo(24, -18);
+        ctx.lineTo(56, -18);
+        ctx.stroke();
+      });
+      medalha(540, x2.ini, "Curte", () => {
+        ctx.beginPath();
+        ctx.moveTo(0, 42);
+        ctx.bezierCurveTo(-66, -2, -44, -48, -18, -40);
+        ctx.quadraticCurveTo(-4, -36, 0, -20);
+        ctx.quadraticCurveTo(4, -36, 18, -40);
+        ctx.bezierCurveTo(44, -48, 66, -2, 0, 42);
+        ctx.fill();
+      });
+      medalha(810, meio, "Compartilha", () => {
+        ctx.beginPath();
+        ctx.moveTo(-38, 32);
+        ctx.quadraticCurveTo(-32, -10, 20, -12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(10, -42);
+        ctx.lineTo(48, -11);
+        ctx.lineTo(10, 20);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
     /** Desenha a viagem compilada `R` no instante `t`. */
     function quadro(canvasCtx, w, t, R, { marca = true } = {}) {
       ctx = canvasCtx;
@@ -24637,7 +24715,7 @@ void main(){
       const grandes = R.falas.filter((f) => f.g), ultima = R.falas[R.falas.length - 1];
       grandes.forEach((f) => {
         const fim = f === ultima ? R.dur : f.fim + 0.7;
-        C.esc = Math.max(C.esc, (f.g === "versiculo" ? 0.34 : 0.16) * vida(t, f.ini - 0.35, fim, 0.6, 0.5));
+        C.esc = Math.max(C.esc, (f.g === "versiculo" ? 0.34 : f.g === "convite" ? 0.42 : 0.16) * vida(t, f.ini - 0.35, fim, 0.6, 0.5));
       });
       C.treme = [C.temp * (2.5 * Math.sin(t * 31) + C.raio * 11 * Math.sin(t * 57)), C.temp * (2 * Math.cos(t * 27) + C.raio * 8 * Math.cos(t * 49))];
       if (!R.cobre.some(([a, b]) => t >= a && t <= b)) mapa(t, R.perto, C);
@@ -24667,7 +24745,7 @@ void main(){
         escrito(R.capa[0], CX, A * 0.209, { tam: t1, peso: 800, alfa: tit });
         escrito(R.capa[1], CX, A * 0.209 + t1 * 0.24 + t2 * 0.78, { tam: t2, peso: 800, alfa: tit, cor: "#FFD467" });
       }
-      grandes.forEach((f) => frase(t, f, vida(t, f.ini - 0.35, f === ultima ? R.dur - 0.05 : f.fim + 0.75, 0.4, f === ultima ? 0.25 : 0.4)));
+      grandes.forEach((f) => (f.g === "convite" ? convite : frase)(t, f, vida(t, f.ini - 0.35, f === ultima ? R.dur - 0.05 : f.fim + 0.75, 0.4, f === ultima ? 0.25 : 0.4)));
       let f = R.falas[0];
       for (const x of R.falas) if (t >= x.ini - 0.12) f = x;
       const antes = R.falas[R.falas.indexOf(f) - 1];
@@ -28738,6 +28816,31 @@ void main(){
     return globalThis.SEMEAR_LIVROS?.livros || [];
   }
   var rotaPorId = (id) => [...listarRotas(), ...listarLivros()].find((r) => r.id === id) || null;
+  /**
+   * v1.25.0 — a viagem com o convite no fim, depois da pergunta. É uma cópia: a
+   * base continua como foi conferida pela auditoria.
+   */
+  var CONVITE_DA_ROTA = { id: "q", t: "Segue o *SemeiaFé,* | curte e *compartilha!*", g: "convite" };
+  var comConvite = /* @__PURE__ */ new Map();
+  function rotaComConvite(rota) {
+    if (!comConvite.has(rota.id)) {
+      const n = rota.falas.length - 1, som = rota.som || {};
+      comConvite.set(rota.id, {
+        ...rota,
+        convite: true,
+        falas: [...rota.falas.map((f, i) => i === n ? { ...f, p: 0.9 } : f), CONVITE_DA_ROTA],
+        som: { ...som, acordes: [...som.acordes || [], ["q", "Bb"], ["q>-.1", "F"]], golpes: [...som.golpes || [], ["sinos", "q", "q>-.2", 3], ["fecho", "q>"]] }
+      });
+    }
+    return comConvite.get(rota.id);
+  }
+  /** A viagem do item. Com a voz já gerada, valem as falas que ela gravou. */
+  function rotaDoItem(item) {
+    const rota = rotaPorId(item.rota.id);
+    if (!rota || rota.ilustrado) return rota;
+    const tem = item.rota.tempos ? item.rota.tempos.falas.some((f) => f.id === "q") : item.config?.rotaConvite === true;
+    return tem ? rotaComConvite(rota) : rota;
+  }
   /** Quem desenha a história: o mapa ou o livro. Os dois têm a mesma conversa. */
   var motorDaRota = (rota) => rota.ilustrado ? Livro : MapaBiblico;
   var rotuloDaRota = (rota) => rota?.ilustrado ? "Livro ilustrado" : "Rotas da Bíblia";
@@ -28768,7 +28871,7 @@ void main(){
     return [mil === 1 ? "mil" : `${ate999(mil)} mil`, ate999(resto)].filter(Boolean).join(resto < 100 || resto % 100 === 0 ? " e " : " ");
   }
   /** O que a voz lê: sem os sinais da legenda e com os números por extenso. */
-  var textoFalado = (t) => t.replace(/[*|]/g, "").replace(/\s+/g, " ").trim().replace(/\d[\d.]*\d|\d/g, (n, onde, tudo) => porExtenso(Number(n.replace(/\./g, "")), /^ (pessoas|noites|horas|vezes|ovelhas|cidades)/.test(tudo.slice(onde + n.length)))).replace(/^./, (c) => c.toUpperCase());
+  var textoFalado = (t) => t.replace(/[*|]/g, "").replace(/SemeiaFé/g, "Semeia Fé").replace(/\s+/g, " ").trim().replace(/\d[\d.]*\d|\d/g, (n, onde, tudo) => porExtenso(Number(n.replace(/\./g, "")), /^ (pessoas|noites|horas|vezes|ovelhas|cidades)/.test(tudo.slice(onde + n.length)))).replace(/^./, (c) => c.toUpperCase());
   function blocosDaRota(rota) {
     const blocos = [[]];
     rota.falas.forEach((f, i) => {
@@ -28890,15 +28993,16 @@ void main(){
   }
   var estimativas = /* @__PURE__ */ new Map();
   function tempoEstimado(rota) {
-    if (!estimativas.has(rota.id)) estimativas.set(rota.id, linhaDoTempo(rota));
-    return estimativas.get(rota.id);
+    const chave = rota.id + (rota.convite ? "+convite" : "");
+    if (!estimativas.has(chave)) estimativas.set(chave, linhaDoTempo(rota));
+    return estimativas.get(chave);
   }
   /** O que o item guarda é só o id e os tempos da voz: a viagem vem sempre da base. */
-  var temposDoItem = (item) => item.rota.tempos || tempoEstimado(rotaPorId(item.rota.id));
+  var temposDoItem = (item) => item.rota.tempos || tempoEstimado(rotaDoItem(item));
   /** Pede a voz bloco a bloco e refaz a linha do tempo por ela. */
   async function narrarRota(item, aoNarrar = () => {
   }) {
-    const rota = rotaPorId(item.rota.id), vozes = [], blocos = blocosDaRota(rota);
+    const rota = rotaDoItem(item), vozes = [], blocos = blocosDaRota(rota);
     // Um pedido por vez: o plano grátis da ElevenLabs limita pedidos simultâneos.
     for (const b of blocos) {
       aoNarrar(vozes.length + 1, blocos.length);
@@ -28943,6 +29047,7 @@ void main(){
     }
     desenhar(tempo) {
       const tempos = temposDoItem(this.item);
+      if (this._de !== tempos) this.viagem = rotaDoItem(this.item);
       // O livro mede as palavras para montar a página: espera as letras chegarem.
       if (this._de !== tempos && !(this.viagem.ilustrado && this.falta)) {
         this._compilada = this.motor.compilar(this.viagem, tempos);
@@ -29504,7 +29609,7 @@ void main(){
   var sonsProntos = /* @__PURE__ */ new Map();
   /** Trilha e efeitos do vídeo, já em 44,1 kHz; com música sua, só os efeitos. */
   async function efeitosDaRota(item) {
-    const rota = item?.rota && item.config?.rotaSom !== false ? rotaPorId(item.rota.id) : null;
+    const rota = item?.rota && item.config?.rotaSom !== false ? rotaDoItem(item) : null;
     if (!rota || typeof OfflineAudioContext === "undefined") return null;
     const tempos = temposDoItem(item), cama = !item.musica, voz = Boolean(item.rota.tempos), chave = [rota.id, cama, voz, tempos.dur, tempos.inicios].join("|");
     if (!sonsProntos.has(chave)) {
@@ -29676,6 +29781,8 @@ void main(){
             <label class="opcao"><input type="checkbox" data-pref="narracao" ${p.narracao ? "checked" : ""}><span>Contar com a narração</span></label>
             <p class="auto-fundos__nota">A voz conta e a legenda acompanha. Cada vídeo usa de ${letrasDasRotas(FONTES_DA_ESCOLHA[modo].lista()).join(" a ")} letras da ElevenLabs, gastas só ao ouvir com som ou ao baixar.</p>
             <label class="opcao"><input type="checkbox" data-pref="rotaSom" ${p.rotaSom ? "checked" : ""}><span>Trilha e efeitos (${efeitos})</span></label>
+            ${modo === "rotas" ? `<label class="opcao"><input type="checkbox" data-pref="rotaConvite" ${p.rotaConvite ? "checked" : ""}><span>Convite no fim: “Segue o SemeiaFé, curte e compartilha!”</span></label>
+            <p class="auto-fundos__nota">Entra depois da pergunta, com uns 4 segundos a mais. Com a narração ligada, são mais ${textoFalado(CONVITE_DA_ROTA.t).length} letras.</p>` : ""}
             <p class="auto-fundos__nota">Feitos pelo app, sem direito autoral. Com uma música sua carregada, ela toca no lugar da trilha e os efeitos continuam.</p>`)}
         </div>`;
   // A história de quinta-feira na Semana pronta. Até a v1.21.0 era sim ou não para o mapa.
@@ -31151,7 +31258,7 @@ void main(){
       // O mapa ou o livro é o fundo; o gradiente só preenche o campo que os cartões esperam.
       fundo: fundosGradiente()[0],
       musica: musicas[i],
-      config: { ...p, duracao: tempoEstimado(rota).dur, largura: formato.largura, altura: formato.altura }
+      config: { ...p, duracao: temposDoItem({ rota: { id: rota.id }, config: p }).dur, largura: formato.largura, altura: formato.altura }
     }));
     if (soMontar) return itens;
     definirLote(itens);
