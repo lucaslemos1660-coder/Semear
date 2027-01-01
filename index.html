@@ -13470,7 +13470,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.30.0",
+    versao: "1.30.1",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -25929,7 +25929,9 @@ void main(){
     const CLIMAS = ["tempestade", "noite", "escuro", "seca", "calma", "raios"];
     /** Prende uma viagem ao tempo da fala: todo "c+.3" vira segundos. */
     function compilar(v, linha) {
-      const porId = Object.fromEntries(linha.falas.map((f) => [f.id, f]));
+      // v1.30.1: o convite também se chama "q", como uma fala de várias viagens. Aqui ele
+      // atende por "convite", senão as cenas presas à fala "q" iam parar no fim do vídeo.
+      const porId = Object.fromEntries(linha.falas.map((f) => [f.g === "convite" ? "convite" : f.id, f]));
       const T = (x) => {
         if (typeof x !== "string") return x;
         if (/^-?[\d.]+$/.test(x)) return Number(x);
@@ -31391,7 +31393,7 @@ void main(){
         ...rota,
         convite: true,
         falas: [...rota.falas.map((f, i) => i === n ? { ...f, p: rota.ilustrado ? 1.7 : 0.9 } : f), CONVITE_DA_ROTA],
-        som: { ...som, acordes: [...som.acordes || [], ["q", "Bb"], ["q>-.1", "F"]], golpes: [...som.golpes || [], ["sinos", "q", "q>-.2", 3], ["fecho", "q>"]] }
+        som: { ...som, acordes: [...som.acordes || [], ["convite", "Bb"], ["convite>-.1", "F"]], golpes: [...som.golpes || [], ["sinos", "convite", "convite>-.2", 3], ["fecho", "convite>"]] }
       });
     }
     return comConvite.get(rota.id);
@@ -31400,7 +31402,7 @@ void main(){
   function rotaDoItem(item) {
     const rota = rotaPorId(item.rota.id);
     if (!rota) return rota;
-    const tem = item.rota.tempos ? item.rota.tempos.falas.some((f) => f.id === "q") : item.config?.rotaConvite === true;
+    const tem = item.rota.tempos ? item.rota.tempos.falas.some((f) => f.g === "convite") : item.config?.rotaConvite === true;
     return tem ? rotaComConvite(rota) : rota;
   }
   /** Quem desenha a história: o mapa ou o livro. Os dois têm a mesma conversa. */
