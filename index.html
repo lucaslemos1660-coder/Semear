@@ -11508,6 +11508,105 @@ window.SEMEAR_ROTAS = {
    "auditoria": "1:883e8ba2"
   },
   {
+   "id": "rota-jaco",
+   "titulo": "Jacó fugiu do irmão e teve de voltar",
+   "busca": "A viagem de Jacó no mapa",
+   "capa": ["Jacó fugiu do irmão.", "E teve de voltar."],
+   "livro": "Gênesis",
+   "tag": "#jaco",
+   "mapa": ["oriente", "terrasanta"],
+   "resumo": "De Berseba a Harã, fugindo de Esaú. 20 anos depois, o caminho de volta, a luta no Jaboque e o abraço do irmão.",
+   "aviso": "O caminho e as distâncias são aproximados. O lugar exato da luta, no vau do Jaboque, não é conhecido.",
+   "comentarios": ["Qual abraço você está esperando?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "Eis que estou contigo, e te guardarei por onde quer que fores, e te farei tornar a esta terra; pois não te deixarei até que haja cumprido aquilo de que te tenho falado.", "referencia": "Gênesis 28:15"},
+   "lugares": {
+    "berseba": [34.79, 31.245],
+    "betel": [35.22, 31.93],
+    "hara": [39.03, 36.86],
+    "jaboque": [35.69, 32.19]
+   },
+   "caminhos": {
+    "ida": {"pts": ["berseba", [35.08, 31.52], [35.2, 31.75], "betel", [35.28, 32.21], [35.52, 32.5], [35.86, 32.95], [36.29, 33.51], [36.6, 34.3], [36.78, 35.15], [37.16, 36.2], [38.25, 36.5], "hara"]},
+    "comeco": {"pts": ["berseba", [35.08, 31.52], [35.2, 31.75], "betel"]},
+    "resto": {"pts": ["betel", [35.28, 32.21], [35.52, 32.5], [35.86, 32.95], [36.29, 33.51], [36.6, 34.3], [36.78, 35.15], [37.16, 36.2], [38.25, 36.5], "hara"]},
+    "volta": {"pts": ["hara", [38.35, 36.25], [37.3, 35.9], [36.98, 35.1], [36.8, 34.3], [36.42, 33.45], [36.08, 32.85], [35.86, 32.45], "jaboque"]},
+    "esau": {"pts": [[35.5, 30.5], [35.62, 30.95], [35.78, 31.45], [35.8, 31.85], [35.72, 32.1]]}
+   },
+   "falas": [
+    {"id": "a", "t": "Jacó *fugiu* do irmão. | 20 anos depois, | teve de *voltar.*", "ref": "Gênesis 31:3 e 41"},
+    {"id": "b", "t": "E Esaú vinha ao encontro dele | com *400 homens.*", "ref": "Gênesis 32:6", "p": 0.5},
+    {"id": "c", "t": "Em *Berseba,* Esaú queria matar Jacó | por causa da *bênção* do pai.", "ref": "Gênesis 27:41"},
+    {"id": "d", "t": "A mãe o mandou para *Harã,* | na casa do tio: | uns *800 quilômetros.*", "ref": "Gênesis 27:43", "p": 0.4},
+    {"id": "e", "t": "No caminho, o sol se pôs. | Uma *pedra* foi o travesseiro.", "ref": "Gênesis 28:11"},
+    {"id": "f", "t": "E ele sonhou com uma *escada* | que chegava ao *céu.*", "ref": "Gênesis 28:12"},
+    {"id": "g", "t": "Ali, Deus prometeu | trazê-lo *de volta.*", "ref": "Gênesis 28:15", "p": 0.6},
+    {"id": "h", "t": "Em Harã, Jacó trabalhou | *20 anos* para o tio Labão,", "ref": "Gênesis 31:41"},
+    {"id": "i", "t": "até que Deus disse: | “*Volta* para a terra de teus pais.”", "ref": "Gênesis 31:3", "p": 0.5},
+    {"id": "j", "t": "No vau do *Jaboque,* ele ficou só, | e *lutou* com um homem | até o romper do dia.", "ref": "Gênesis 32:22-24"},
+    {"id": "l", "t": "“Não te deixarei ir, | se me não *abençoares.*”", "ref": "Gênesis 32:26", "p": 0.4},
+    {"id": "m", "t": "Saiu dali mancando, | e com um nome novo: *Israel.*", "ref": "Gênesis 32:28-31", "p": 0.5},
+    {"id": "n", "t": "Então Esaú *correu,* | abraçou o irmão, | e os dois *choraram.*", "ref": "Gênesis 33:4", "p": 1.0},
+    {"id": "w", "t": "“Eis que *estou contigo,* e te guardarei por onde quer que fores, e te farei *tornar a esta terra.*”", "ref": "Gênesis 28:15", "g": "versiculo", "p": 1.0},
+    {"id": "z", "t": "Com quem você precisa *fazer as pazes?*", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 36.95, 33.95, 9.2, 14],
+    ["a>", 36.9, 33.8, 8.6, 18],
+    ["b+.9", 35.65, 31.2, 2.9, 34],
+    ["b>+.1", 35.65, 31.25, 2.8, 36],
+    ["c+1.1", 34.95, 31.35, 1.9, 38],
+    ["c>", 34.95, 31.38, 1.8, 40, 3],
+    ["d+1.3", 36.95, 33.9, 9.0, 20],
+    ["d>", 36.95, 33.9, 8.7, 22],
+    ["e+.9", 35.15, 31.68, 1.7, 38],
+    ["g>", 35.2, 31.9, 1.6, 38],
+    ["h+1.1", 38.3, 36.2, 4.4, 36],
+    ["h>", 38.5, 36.4, 4.1, 38, 3],
+    ["i+1", 37.6, 35.2, 6.6, 30],
+    ["i>", 36.6, 33.6, 5.0, 32],
+    ["j+.7", 35.78, 32.25, 1.9, 38],
+    ["n>", 35.7, 32.2, 1.8, 36],
+    ["w+1.5", 36.95, 33.8, 9.4, 12],
+    ["fim+1", 36.95, 33.8, 9.7, 10]
+   ],
+   "cena": [
+    {"k": "noite", "de": "e", "ate": "h+.4", "e": 1.0, "s": 0.8, "f": 0.6},
+    {"k": "noite", "de": "i>", "ate": "m", "e": 0.8, "s": 0.8, "f": 0.6},
+    {"k": "seta", "c": "ida", "ate": "b+.5", "e": 0},
+    {"k": "rota", "c": "ida", "traca": ["a+.2", "a>"], "vai": "jaco", "tamVai": 122, "de": "a+.1", "ate": "b+.5"},
+    {"k": "lugar", "l": "berseba", "txt": "BERSEBA", "lado": "b", "tam": 44, "ouro": true, "ate": "b+.5", "e": 0},
+    {"k": "lugar", "l": "hara", "txt": "HARÃ", "lado": "c", "tam": 46, "ouro": true, "ate": "b+.5", "e": 0},
+    {"k": "rota", "c": "esau", "tom": "claro", "larg": 6, "traca": ["b+.4", "b>+.3"], "vai": "esau", "tamVai": 120, "de": "b+.3", "ate": "c+.5"},
+    {"k": "letreiro", "em": [35.66, 32.16], "txt": "400 homens", "tam": 72, "dy": -50, "de": "b.1", "ate": "c+.3"},
+    {"k": "lugar", "l": "berseba", "txt": "BERSEBA", "lado": "b", "tam": 58, "ouro": true, "dy": 14, "forte": ["c", "c+.6"], "de": "c+.5", "ate": "d+.7"},
+    {"k": "rota", "c": "comeco", "traca": ["c.1", "c>+.9"], "vai": "jaco", "tamVai": 128, "de": "c+.5", "ate": "d+.7"},
+    {"k": "seta", "c": "ida", "de": "d+.5", "ate": "e+.5"},
+    {"k": "lugar", "l": "hara", "txt": "HARÃ", "lado": "c", "tam": 58, "ouro": true, "forte": ["d+.8", "d.1"], "de": "d+.7", "ate": "e+.5"},
+    {"k": "lugar", "l": "berseba", "txt": "BERSEBA", "lado": "b", "tam": 42, "de": "d+.8", "ate": "e+.5"},
+    {"k": "km", "em": [38.6, 33.6], "v": 800, "conta": ["d.2-.2", "d.2+.9"], "sub": "aproximados", "tam": 76, "de": "d.2-.3", "ate": "e+.4"},
+    {"k": "rota", "c": "comeco", "traca": ["e-.3", "e.1-.2"], "vai": "jaco", "tamVai": 128, "de": "e+.1", "ate": "e.1+.5"},
+    {"k": "lugar", "l": "betel", "txt": "BETEL", "lado": "d", "tam": 54, "ouro": true, "dx": 30, "de": "e+.5", "ate": "e.1+.5"},
+    {"k": "escada", "gloria": ["f.0+.3", "f.1+1"], "de": "e.1-.2", "ate": "h+.1", "e": 0.6, "s": 0.7, "cobre": true},
+    {"k": "lugar", "l": "hara", "txt": "HARÃ", "lado": "c", "tam": 60, "ouro": true, "dy": -20, "forte": ["h+.3", "h+.9"], "de": "h+.2", "ate": "i+.5"},
+    {"k": "rota", "c": "resto", "larg": 6, "de": "h", "ate": "i+.4", "f": 0.6},
+    {"k": "rebanho", "l": "hara", "dy": 190, "tam": 150, "de": "h+.5", "ate": "i+.5"},
+    {"k": "numero", "v": [1, 20], "enche": ["h.1-.3", "h>-.1"], "suf": " anos", "y": 0.24, "tam": 116, "de": "h.1-.4", "ate": "i+.2"},
+    {"k": "rota", "c": "volta", "traca": ["i+.2", "j-.1"], "vai": "jacoFamilia", "tamVai": 116, "de": "i+.1", "ate": "j.0+1.3"},
+    {"k": "lugar", "l": "jaboque", "txt": "JABOQUE", "lado": "b", "tam": 54, "ouro": true, "dy": 20, "forte": true, "de": "j+.1", "ate": "j.1"},
+    {"k": "luta", "clareia": ["j.2", "l>+.3"], "vai": ["m-.1", "m>+.4"], "de": "j.1-.5", "ate": "n+.1", "e": 0.6, "s": 0.5, "cobre": true},
+    {"k": "abraco", "junta": ["n-.1", "n.1+.3"], "de": "n-.4", "ate": "w+.2", "e": 0.5, "s": 0.8, "cobre": true},
+    {"k": "rota", "c": "ida", "larg": 7, "de": "w+.3", "e": 0.8},
+    {"k": "rota", "c": "volta", "tom": "claro", "traco": "risco", "larg": 6, "de": "w+.3", "e": 0.8},
+    {"k": "lugar", "l": "berseba", "txt": "BERSEBA", "lado": "b", "tam": 42, "de": "w+.4", "e": 0.8}
+   ],
+   "som": {
+    "acordes": [["0", "Dm"], ["a.1", "Gm"], ["b", "tenso1"], ["c", "Dm"], ["c.1", "Gm"], ["d", "F"], ["d.2", "C"], ["e", "Dm"], ["f", "Bb"], ["f.1", "F"], ["g", "C"], ["h", "Gm"], ["i", "Bb"], ["i.1", "F"], ["j", "Dm"], ["j.1", "tenso1"], ["l", "Gm"], ["m", "Bb"], ["m.1", "F"], ["n", "C"], ["n.2", "F"], ["w", "Bb"], ["w+2.4", "C"], ["z-.3", "Dm"], ["z+1.7", "F"]],
+    "ambiente": [["vento", "0", "e", 0.5], ["noite", "e", "h", 1], ["vento", "h", "j", 0.4], ["noite", "j", "l>", 0.9], ["passaros", "m-.2", "n", 0.8], ["passaros", "n>", "w", 0.8], ["vento", "w", "fim", 0.4]],
+    "golpes": [["passos", "a+.2", "a.1"], ["grave", "b.1"], ["passos", "b+.4", "b>"], ["grave", "c+.2"], ["passos", "c.1", "c>+.4"], ["chegada", "d+.8", 81], ["passos", "e-.2", "e.1-.2"], ["estrelas", "f.0+.3", "f>"], ["fecho", "g.1"], ["chegada", "h+.4", 77], ["passos", "i+.3", "j"], ["grave", "j.1"], ["coracao", "j.1+.2", "l"], ["fecho", "m.1+.3"], ["passos", "n-.1", "n.1+.2"], ["fecho", "n.2"], ["luzes", "n.2+.3", "n>+.8"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:118a39c1"
+  },
+  {
    "id": "rota-jose",
    "titulo": "Vendido pelos irmãos que ele ia salvar",
    "busca": "José do Egito no mapa",
@@ -12320,6 +12419,183 @@ window.SEMEAR_ROTAS = {
     "golpes": [["chegada", "a>-.42", 81], ["chegada", "b>-.42", 74], ["grave", "g+1.45"], ["moedas", "g.1+.22"], ["queda", "n+.66"], ["bicho", "q+.1"], ["grave", "q>-.26"], ["sinos", "r-.05", "r.1+.1", 3], ["grave", "v>-.05"], ["luzes", "x+.35", "x>"], ["fecho", "w+1.7"], ["fecho", "z+1.75"]]
    },
    "auditoria": "1:24dd6dd9"
+  },
+  {
+   "id": "rota-damasco",
+   "titulo": "Ele foi prender cristãos e acabou pregando Jesus",
+   "busca": "Saulo no caminho de Damasco no mapa",
+   "capa": ["Ele ia prender cristãos.", "Acabou pregando Jesus."],
+   "livro": "Atos",
+   "tag": "#paulodetarso",
+   "mapa": ["oriente", "terrasanta"],
+   "resumo": "De Jerusalém a Damasco, Saulo ia prender os discípulos. Uma luz do céu o parou na estrada, e ele entrou na cidade guiado pela mão.",
+   "aviso": "A estrada e a distância são aproximadas. A Bíblia só diz que foi perto de Damasco, sem o ponto exato.",
+   "comentarios": ["Quem é o seu Saulo, por quem você ora?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "Vai, porque este é para mim um vaso escolhido, para levar o meu nome perante os gentios, e os reis, e os filhos de Israel;", "referencia": "Atos 9:15"},
+   "lugares": {
+    "jerusalem": [35.235, 31.778],
+    "perto": [36.12, 33.36],
+    "damasco": [36.3, 33.51]
+   },
+   "caminhos": {
+    "toda": {"pts": ["jerusalem", [35.22, 31.95], [35.28, 32.21], [35.5, 32.5], [35.64, 32.74], [35.82, 33.02], "perto", "damasco"]},
+    "ida": {"pts": ["jerusalem", [35.22, 31.95], [35.28, 32.21], [35.5, 32.5], [35.64, 32.74], [35.82, 33.02], "perto"]},
+    "fim": {"pts": ["perto", [36.2, 33.44], "damasco"]}
+   },
+   "falas": [
+    {"id": "a", "t": "Ele ia prender | quem seguia Jesus. | E acabou *pregando Jesus.*", "ref": "Atos 9:1-20"},
+    {"id": "b", "t": "O que aconteceu | *nesta estrada?*", "ref": "Atos 9:3", "p": 0.5},
+    {"id": "c", "t": "*Saulo* saiu de Jerusalém | com cartas para *Damasco:*", "ref": "Atos 9:1-2"},
+    {"id": "d", "t": "uns *220 quilômetros.* | Quem fosse do Caminho | voltaria *preso.*", "ref": "Atos 9:2", "p": 0.4},
+    {"id": "e", "t": "Já perto da cidade, | uma *luz do céu* o cercou, | e ele caiu por terra.", "ref": "Atos 9:3-4", "p": 0.35},
+    {"id": "f", "t": "“Saulo, Saulo, | por que me *persegues?*”", "ref": "Atos 9:4", "p": 0.3},
+    {"id": "g", "t": "“Quem és tu, Senhor?”", "ref": "Atos 9:5", "p": 0.3},
+    {"id": "h", "t": "“*Eu sou Jesus,* | a quem tu persegues.”", "ref": "Atos 9:5", "p": 0.7},
+    {"id": "i", "t": "Ele se levantou, | e *não via nada.*", "ref": "Atos 9:8"},
+    {"id": "j", "t": "Entrou em Damasco | *guiado pela mão.*", "ref": "Atos 9:8", "p": 0.3},
+    {"id": "l", "t": "Foram *3 dias* sem ver, | sem comer e sem beber.", "ref": "Atos 9:9", "p": 0.45},
+    {"id": "m", "t": "*Ananias* sabia quem era Saulo. | Mas foi, pôs as mãos sobre ele, | e o chamou de *irmão.*", "ref": "Atos 9:13-17", "p": 0.35},
+    {"id": "n", "t": "Caíram como que *escamas* dos olhos. | Ele voltou a ver, | e foi *batizado.*", "ref": "Atos 9:18", "p": 0.5},
+    {"id": "o", "t": "E logo pregava a *Jesus* | nas sinagogas.", "ref": "Atos 9:20", "p": 0.6},
+    {"id": "w", "t": "“Este é para mim um *vaso escolhido,* para levar o *meu nome* perante os gentios.”", "ref": "Atos 9:15", "g": "versiculo", "p": 1.0},
+    {"id": "z", "t": "Por quem você ainda *não deixou* de orar?", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 35.72, 32.72, 3.7, 16],
+    ["a>", 35.72, 32.68, 3.5, 20],
+    ["b>", 35.75, 32.62, 3.3, 24],
+    ["c+1.1", 35.3, 31.9, 1.4, 38],
+    ["c>", 35.4, 32.1, 1.7, 36, 3],
+    ["d+1", 35.72, 32.6, 3.3, 24],
+    ["d>", 35.78, 32.6, 3.2, 26],
+    ["e+.9", 36.05, 33.25, 1.5, 38],
+    ["h>", 36.12, 33.34, 1.4, 38],
+    ["i+.8", 36.15, 33.38, 1.3, 40],
+    ["j>", 36.2, 33.44, 1.15, 42, 3],
+    ["l>", 36.25, 33.47, 1.1, 42, 4],
+    ["n>", 36.25, 33.45, 1.3, 36],
+    ["o>", 36.25, 33.45, 1.5, 34],
+    ["w+1.5", 35.75, 32.7, 3.1, 16],
+    ["fim+1", 35.75, 32.7, 3.3, 14]
+   ],
+   "cena": [
+    {"k": "escuro", "de": "i", "ate": "m+.2", "e": 0.9, "s": 0.6, "f": 0.45},
+    {"k": "seta", "c": "toda", "ate": "c+.5", "e": 0},
+    {"k": "rota", "c": "toda", "traca": [["a+.2", 0], ["b>", 0.8]], "vai": "saulo", "tamVai": 128, "de": "a+.1", "ate": "c+.5"},
+    {"k": "lugar", "l": "damasco", "txt": "DAMASCO", "lado": "e", "tam": 46, "ouro": true, "dy": -8, "ate": "c+.4", "e": 0},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 44, "ate": "c+.4", "e": 0},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 56, "ouro": true, "dy": 12, "forte": ["c+.5", "c+1"], "de": "c+.5", "ate": "e+.4"},
+    {"k": "rota", "c": "ida", "traca": [["c+.5", 0], ["c>", 0.24], ["e.1-.3", 1]], "vai": "saulo", "tamVai": 128, "de": "c+.4", "ate": "e.1+.3"},
+    {"k": "lugar", "l": "damasco", "txt": "DAMASCO", "lado": "c", "tam": 54, "ouro": true, "dx": -40, "forte": ["d+.7", "d+1.3"], "de": "d+.5", "ate": "e.1+.3"},
+    {"k": "km", "em": [36.25, 32.5], "v": 220, "conta": ["d", "d+.9"], "sub": "aproximados", "tam": 72, "de": "d+.1", "ate": "e+.3"},
+    {"k": "clarao", "gloria": ["e.1+.1", "e.1+.9"], "cai": ["e.2-.1", "e.2+.9"], "de": "e.1-.5", "ate": "i+.1", "e": 0.5, "s": 0.8, "cobre": true},
+    {"k": "rota", "c": "ida", "larg": 6, "de": "i", "ate": "m+.1", "f": 0.6},
+    {"k": "rota", "c": "fim", "traca": ["i+.9", "j>+.2"], "vai": "guiado", "tamVai": 180, "para": ["l-.1", "l+.4"], "de": "i+.1", "ate": "m+.1"},
+    {"k": "lugar", "l": "damasco", "txt": "DAMASCO", "lado": "d", "tam": 50, "ouro": true, "dx": 90, "forte": ["j", "j+.6"], "de": "i+.4", "ate": "m+.1"},
+    {"k": "conta", "n": 3, "enche": ["l", "l>"], "txt": "dias sem ver", "r": 56, "y": 0.24, "de": "l-.1", "ate": "m+.1"},
+    {"k": "ananias", "chega": ["m.0+.5", "m.1+.9"], "abre": ["n+.1", "n.1+.3"], "de": "m-.3", "ate": "o+.1", "e": 0.6, "s": 0.7, "cobre": true},
+    {"k": "lugar", "l": "damasco", "txt": "DAMASCO", "lado": "b", "tam": 56, "ouro": true, "dx": -40, "forte": true, "de": "o", "ate": "w+.3"},
+    {"k": "luzes", "l": "damasco", "raio": 0.4, "dy": -10, "achata": 0.8, "enche": ["o+.2", "o>+.4"], "de": "o", "ate": "w+.4"},
+    {"k": "rota", "c": "toda", "de": "w+.3", "e": 0.8},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "b", "tam": 42, "de": "w+.4", "e": 0.8}
+   ],
+   "som": {
+    "acordes": [["0", "Dm"], ["a.2", "Bb"], ["b", "Gm"], ["c", "Dm"], ["d", "Gm"], ["d.1", "tenso1"], ["e", "Dm"], ["e.1", "Bb"], ["e.2", "tenso2"], ["f", "Gm"], ["g", "Dm"], ["h", "F"], ["h.1", "C"], ["i", "Dm"], ["j", "Gm"], ["l", "tenso1"], ["m", "Dm"], ["m.1", "Bb"], ["m.2", "F"], ["n", "C"], ["n.2", "F"], ["o", "Bb"], ["w", "F"], ["w+2.2", "C"], ["z-.3", "Dm"], ["z+1.7", "F"]],
+    "ambiente": [["vento", "0", "e.1", 0.5], ["passaros", "c", "e", 0.6], ["vento", "h>", "m", 0.5], ["povo", "o-.1", "w", 0.9], ["vento", "w", "fim", 0.4]],
+    "golpes": [["passos", "a+.2", "b"], ["grave", "c.1"], ["passos", "c+.5", "e"], ["grave", "d.2"], ["luzes", "e.1", "e.2"], ["queda", "e.2"], ["grave", "f"], ["fecho", "h+.1"], ["grave", "i.1"], ["passos", "i+.9", "j>"], ["sinos", "l", "l>", 3], ["passos", "m.0+.5", "m.1+.8"], ["fecho", "m.2+.5"], ["luzes", "n+.1", "n.1+.3"], ["fecho", "n.2"], ["luzes", "o+.2", "o>+.4"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:6825d4f3"
+  },
+  {
+   "id": "rota-gaza",
+   "titulo": "Uma estrada deserta e um homem que lia Isaías",
+   "busca": "Filipe e o etíope no mapa",
+   "capa": ["Uma estrada deserta.", "E um homem lendo."],
+   "livro": "Atos",
+   "tag": "#filipe",
+   "mapa": ["oriente", "terrasanta"],
+   "resumo": "Filipe deixa as multidões de Samaria e vai para uma estrada deserta, por causa de um homem só.",
+   "aviso": "O caminho e as distâncias são aproximados. O lugar da água é incerto, e a Etiópia da Bíblia ficava ao sul do Egito, no atual Sudão.",
+   "comentarios": ["Quem foi o seu Filipe?", "Qual viagem da Bíblia você quer ver no mapa?"],
+   "versiculo": {"texto": "Como pois invocarão aquele em quem não creram? e como crerão naquele de quem não ouviram falar? e como ouvirão, se não há quem pregue?", "referencia": "Romanos 10:14"},
+   "lugares": {
+    "samaria": [35.19, 32.276],
+    "jerusalem": [35.235, 31.778],
+    "agua": [34.9, 31.6],
+    "gaza": [34.46, 31.5],
+    "etiopia": [33.75, 16.94]
+   },
+   "caminhos": {
+    "filipe": {"pts": ["samaria", [35.24, 32.1], [35.22, 31.93], "jerusalem", [35.12, 31.69], [35.02, 31.64]]},
+    "toda": {"pts": ["samaria", [35.24, 32.1], [35.22, 31.93], "jerusalem", [35.12, 31.69], [35.02, 31.64], "agua", [34.68, 31.54], "gaza"]},
+    "estrada": {"pts": ["jerusalem", [35.12, 31.69], [35.02, 31.64], "agua", [34.68, 31.54], "gaza"]},
+    "carro": {"pts": ["jerusalem", [35.12, 31.69], [35.02, 31.64]]},
+    "casa": {"pts": ["gaza", [33.8, 31.12], [32.6, 30.9], [31.4, 30.05], [30.85, 28.5], [31.6, 26.8], [32.75, 25.6], [32.9, 24.05], [31.6, 21.9], [30.5, 19.6], [32.3, 18.4], [33.95, 18.0], "etiopia"]}
+   },
+   "falas": [
+    {"id": "a", "t": "Uma estrada *deserta.* | E um homem que lia | sem *entender.*", "ref": "Atos 8:26-31"},
+    {"id": "b", "t": "Deus mandou alguém *até ali.*", "ref": "Atos 8:26", "p": 0.5},
+    {"id": "c", "t": "*Filipe* pregava em *Samaria,* | e multidões o escutavam.", "ref": "Atos 8:5-6"},
+    {"id": "d", "t": "Mas um anjo o mandou para o *sul,* | na estrada que desce | de Jerusalém a *Gaza.*", "ref": "Atos 8:26"},
+    {"id": "e", "t": "Ele se levantou | e *foi.*", "ref": "Atos 8:27", "p": 0.45},
+    {"id": "f", "t": "Por ali voltava um *etíope,* | que cuidava dos tesouros | da rainha *Candace.*", "ref": "Atos 8:27"},
+    {"id": "g", "t": "No carro, ele lia *Isaías.*", "ref": "Atos 8:28", "p": 0.35},
+    {"id": "h", "t": "Filipe *correu* até ele: | “Entendes, porventura, | o que estás lendo?”", "ref": "Atos 8:30"},
+    {"id": "i", "t": "“Como poderei entender, | se alguém não me *ensinar?*”", "ref": "Atos 8:31", "p": 0.5},
+    {"id": "j", "t": "O texto falava de alguém levado | como *ovelha* ao matadouro.", "ref": "Atos 8:32"},
+    {"id": "l", "t": "Começando por ali, | Filipe lhe anunciou *Jesus.*", "ref": "Atos 8:35", "p": 0.5},
+    {"id": "m", "t": "“Eis aqui água; | que impede que eu seja *batizado?*”", "ref": "Atos 8:36", "p": 0.3},
+    {"id": "n", "t": "Os dois desceram à água, | e Filipe o *batizou.*", "ref": "Atos 8:38", "p": 0.5},
+    {"id": "o", "t": "E o etíope seguiu *alegre* para casa, | a mais de *1.500 quilômetros* dali.", "ref": "Atos 8:39", "p": 0.8},
+    {"id": "w", "t": "“E como ouvirão, se não há *quem pregue?*”", "ref": "Romanos 10:14", "g": "versiculo", "p": 1.0},
+    {"id": "z", "t": "Quem *explicou a Bíblia* para você?", "g": "pergunta"}
+   ],
+   "camera": [
+    ["0", 34.98, 31.86, 1.75, 18],
+    ["a>", 34.96, 31.8, 1.55, 24],
+    ["b>", 34.98, 31.74, 1.35, 28],
+    ["c+1", 35.2, 32.2, 0.95, 38],
+    ["c>", 35.2, 32.2, 0.9, 40, 3],
+    ["d+1.2", 35.0, 31.85, 1.45, 30],
+    ["d>", 34.95, 31.75, 1.4, 32],
+    ["e>", 35.05, 31.75, 1.2, 34],
+    ["f+.8", 35.08, 31.7, 0.9, 38],
+    ["g>", 34.98, 31.64, 0.8, 40],
+    ["n>", 34.9, 31.58, 0.9, 36],
+    ["o+1.6", 32.8, 24.2, 19.5, 8],
+    ["o>+.5", 32.8, 23.9, 20, 8],
+    ["w+1.8", 34.95, 31.8, 1.7, 16],
+    ["fim+1", 34.95, 31.8, 1.8, 14]
+   ],
+   "cena": [
+    {"k": "seta", "c": "toda", "ate": "c+.4", "e": 0},
+    {"k": "rota", "c": "filipe", "traca": ["a+.2", "b>"], "vai": "filipe", "tamVai": 122, "de": "a+.1", "ate": "c+.4"},
+    {"k": "lugar", "l": "gaza", "txt": "GAZA", "lado": "b", "tam": 46, "dx": 60, "ouro": true, "ate": "c+.4", "e": 0},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "d", "tam": 40, "ate": "c+.4", "e": 0},
+    {"k": "lugar", "l": "samaria", "txt": "SAMARIA", "lado": "b", "tam": 60, "ouro": true, "dy": 30, "forte": ["c+.4", "c+1"], "de": "c+.4", "ate": "d.1"},
+    {"k": "luzes", "l": "samaria", "raio": 0.42, "dy": -30, "achata": 0.7, "enche": ["c+.5", "c>"], "de": "c+.4", "ate": "d.1"},
+    {"k": "seta", "c": "estrada", "de": "d.1-.2", "ate": "f+.3"},
+    {"k": "lugar", "l": "jerusalem", "txt": "JERUSALÉM", "lado": "d", "tam": 46, "de": "d.1", "ate": "f+.1"},
+    {"k": "lugar", "l": "gaza", "txt": "GAZA", "lado": "b", "tam": 56, "dx": 60, "ouro": true, "forte": ["d.2", "d>"], "de": "d.2-.3", "ate": "f"},
+    {"k": "regiao", "em": [35.08, 31.44], "txt": "estrada deserta", "tom": "terra", "tam": 46, "de": "d.1+.3", "ate": "f"},
+    {"k": "rota", "c": "filipe", "traca": [["d+.4", 0], ["d>", 0.45], ["e>+.3", 0.8]], "vai": "filipe", "tamVai": 128, "de": "d", "ate": "f+.2"},
+    {"k": "rota", "c": "carro", "traca": ["f", "g+.1"], "vai": "carro", "tamVai": 118, "de": "f-.1", "ate": "g+.3"},
+    {"k": "letreiro", "em": [35.05, 31.86], "txt": "o etíope", "tam": 66, "de": "f.1-.2", "ate": "g+.2"},
+    {"k": "carro", "chega": ["h-.1", "h.1+.1"], "junta": ["j-.2", "j+.9"], "de": "g-.3", "ate": "m+.2", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "batismo", "desce": ["n.1-.3", "n>+.2"], "gloria": ["n>+.1", "n>+.8"], "de": "m-.4", "ate": "o+.3", "e": 0.6, "s": 0.6, "cobre": true},
+    {"k": "rota", "c": "casa", "traca": ["o+.7", "o>+.4"], "vai": "carro", "tamVai": 96, "de": "o+.3", "ate": "w+.5"},
+    {"k": "lugar", "l": "gaza", "txt": "GAZA", "lado": "d", "tam": 42, "de": "o+.6", "ate": "w+.4"},
+    {"k": "lugar", "l": "etiopia", "txt": "ETIÓPIA", "sub": "a Cuxe antiga", "lado": "c", "dx": 90, "dy": -75, "tam": 56, "ouro": true, "forte": ["o.1", "o>"], "de": "o.1-.4", "ate": "w+.4"},
+    {"k": "km", "em": [36.4, 25.0], "txt": "+ de 1.500 km", "tam": 60, "dx": 30, "de": "o.1+.1", "ate": "w+.3"},
+    {"k": "rota", "c": "toda", "de": "w+.5", "e": 0.8},
+    {"k": "lugar", "l": "gaza", "txt": "GAZA", "lado": "b", "tam": 44, "dx": 50, "ouro": true, "forte": true, "brilho": 0.8, "de": "w+.6", "e": 0.8}
+   ],
+   "som": {
+    "acordes": [["0", "Dm"], ["a.1", "Gm"], ["b", "Bb"], ["c", "F"], ["c.1", "C"], ["d", "Dm"], ["d.2", "Gm"], ["e", "Bb"], ["f", "F"], ["f.2", "C"], ["g", "Dm"], ["h", "Gm"], ["h.1", "Dm"], ["i", "Bb"], ["j", "tenso1"], ["l", "Bb"], ["l.1", "F"], ["m", "C"], ["n", "Dm"], ["n.1", "Bb"], ["o", "F"], ["o.1", "C"], ["w", "Bb"], ["w+1.8", "F"], ["z-.3", "Gm"], ["z+1.7", "F"]],
+    "ambiente": [["vento", "0", "c", 0.6], ["povo", "c", "d", 0.9], ["vento", "d", "m", 0.5], ["passaros", "g", "o", 0.7], ["fonte", "m-.2", "o+.2", 0.8], ["vento", "o", "fim", 0.45]],
+    "golpes": [["passos", "a+.2", "b>"], ["luzes", "c+.5", "c>"], ["chegada", "d+.2", 81], ["passos", "d.1", "e>"], ["chegada", "f+.1", 77], ["rolo", "g-.1", "g>"], ["passos", "h-.1", "h.1+.1"], ["grave", "j.1"], ["fecho", "l.1+.3"], ["fecho", "n.1+.2"], ["luzes", "n>+.1", "n>+.8"], ["grave", "o.1+.1"], ["fecho", "z+1.75"]]
+   },
+   "auditoria": "1:b3c807f2"
   },
   {
    "id": "rota-filipos",
@@ -13194,7 +13470,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.29.0",
+    versao: "1.30.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -23387,6 +23663,485 @@ void main(){
       moldura(1);
     }
 
+    // ─────────────────────────────────────────────── v1.30.0: Jacó, Saulo e Filipe
+    const JACO = "#4C6E8A", ESAU = "#9A4A2E", SAULO = "#6A4A7C", ANANIAS = "#5F7F78", FILIPE = "#3F7D6A", ETIOPE = "#6E4429", VERDES = ["#5F7F3C", "#75944A", "#4E6B34", "#8AA85A"];
+    /** Cavalo de lado, olhando para a direita; `h` é a altura de uma pessoa. */
+    function cavalo(x, y, h, t, cor = "#7A5236") {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(h, h);
+      ctx.lineCap = ctx.lineJoin = "round";
+      ctx.strokeStyle = "#4A2F1E";
+      ctx.lineWidth = 0.085;
+      ctx.beginPath();
+      ctx.moveTo(-0.5, -0.72);
+      ctx.quadraticCurveTo(-0.72, -0.62 + 0.03 * Math.sin(t * 5), -0.68, -0.28);
+      ctx.stroke();
+      [[-0.4, 0, 1], [0.3, 2, 1], [-0.3, 3.1, 0], [0.4, 5.1, 0]].forEach(([px, f, longe]) => {
+        const a = 0.13 * Math.sin(t * 7 + f);
+        ctx.strokeStyle = longe ? "#5C3C27" : cor;
+        ctx.lineWidth = 0.09;
+        ctx.beginPath();
+        ctx.moveTo(px, -0.5);
+        ctx.lineTo(px + a * 0.5, -0.26);
+        ctx.lineTo(px + a, -0.02 - Math.max(0, Math.cos(t * 7 + f)) * 0.05);
+        ctx.stroke();
+      });
+      ctx.fillStyle = cor;
+      ctx.beginPath();
+      ctx.moveTo(-0.52, -0.62);
+      ctx.bezierCurveTo(-0.5, -0.86, -0.1, -0.78, 0.2, -0.82);
+      ctx.bezierCurveTo(0.36, -0.94, 0.42, -1.12, 0.56, -1.24);
+      ctx.lineTo(0.62, -1.33);
+      ctx.lineTo(0.66, -1.22);
+      ctx.bezierCurveTo(0.76, -1.16, 0.88, -1.02, 0.9, -0.95);
+      ctx.quadraticCurveTo(0.86, -0.87, 0.78, -0.92);
+      ctx.quadraticCurveTo(0.68, -1, 0.62, -0.98);
+      ctx.bezierCurveTo(0.56, -0.8, 0.54, -0.6, 0.42, -0.48);
+      ctx.bezierCurveTo(0.1, -0.38, -0.2, -0.4, -0.42, -0.44);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#3E2718";
+      ctx.lineWidth = 0.07;
+      ctx.beginPath();
+      ctx.moveTo(0.55, -1.24);
+      ctx.quadraticCurveTo(0.36, -1.06, 0.26, -0.84);
+      ctx.stroke();
+      ctx.strokeStyle = "#C79A46";
+      ctx.lineWidth = 0.035;
+      ctx.beginPath();
+      ctx.moveTo(0.24, -0.83);
+      ctx.quadraticCurveTo(0.38, -0.66, 0.34, -0.45);
+      ctx.stroke();
+      ctx.fillStyle = "#1C110B";
+      ctx.beginPath();
+      ctx.arc(0.69, -1.12, 0.018, 0, 7);
+      ctx.fill();
+      ctx.restore();
+    }
+    /** O carro do etíope (Atos 8:28). `rolo`: lê Isaías. `junto`: Filipe já se sentou com ele. */
+    function carro(x, y, h, t, dir = 1, { junto = 0, anda = 1 } = {}) {
+      const tt = anda ? t : 0.4;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      cavalo(h * 1.5, -h * 0.06, h * 0.92, tt + 0.6, "#8C6445");
+      cavalo(h * 1.38, 0, h * 0.95, tt, "#74492E");
+      ctx.strokeStyle = "#5A3A20";
+      ctx.lineWidth = h * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(h * 0.5, -h * 0.42);
+      ctx.lineTo(h * 1.5, -h * 0.56);
+      ctx.stroke();
+      // os dois sentados: só aparecem da cintura para cima
+      const sobe = -h * 0.2 + (anda ? Math.sin(t * 9) * h * 0.008 : 0);
+      if (junto > 0) {
+        ctx.save();
+        ctx.globalAlpha *= junto;
+        pessoa(-h * 0.24, sobe, h * 0.86, t * 0.5, 0.2, FILIPE, { manto: "#E9DCC0", bracos: false });
+        ctx.restore();
+      }
+      pessoa(h * 0.2, sobe, h * 0.9, t * 0.5, 0.2, "#C08A2E", { pele: ETIOPE, manto: "#F4EAD2", barba: false, bracos: false });
+      const g = ctx.createLinearGradient(0, -h * 0.66, 0, -h * 0.14);
+      g.addColorStop(0, "#B5472F");
+      g.addColorStop(1, "#6E2419");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-h * 0.62, -h * 0.62);
+      ctx.quadraticCurveTo(-h * 0.1, -h * 0.48, h * 0.5, -h * 0.66);
+      ctx.quadraticCurveTo(h * 0.62, -h * 0.4, h * 0.52, -h * 0.16);
+      ctx.lineTo(-h * 0.56, -h * 0.16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#E7B84B";
+      ctx.lineWidth = h * 0.03;
+      ctx.stroke();
+      // o rolo aberto
+      ctx.fillStyle = "#F3E3BC";
+      ctx.fillRect(h * 0.02, -h * 0.68, h * 0.36, h * 0.15);
+      ctx.fillStyle = "#A8763E";
+      for (const px of [0, 0.36]) ctx.fillRect(h * px, -h * 0.72, h * 0.045, h * 0.23);
+      ctx.fillStyle = "rgba(70,40,20,.6)";
+      for (let i = 0; i < 3; i++) ctx.fillRect(h * 0.08, -h * (0.645 - i * 0.04), h * 0.24, h * 0.012);
+      ctx.save();
+      ctx.translate(-h * 0.06, -h * 0.24);
+      ctx.rotate(anda ? t * 3.2 : 0.3);
+      ctx.strokeStyle = "#3F2714";
+      ctx.lineWidth = h * 0.055;
+      ctx.beginPath();
+      ctx.arc(0, 0, h * 0.25, 0, 7);
+      ctx.stroke();
+      ctx.strokeStyle = "#C79A46";
+      ctx.lineWidth = h * 0.024;
+      for (let i = 0; i < 4; i++) {
+        const a = i * Math.PI / 4, c = Math.cos(a) * h * 0.23, s = Math.sin(a) * h * 0.23;
+        ctx.beginPath();
+        ctx.moveTo(-c, -s);
+        ctx.lineTo(c, s);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+    Object.assign(VIAJANTES, {
+      jaco(x, y, h, t, dir) {
+        brilho(x, y - h * 0.5, h, "255,214,130", 0.45);
+        pessoa(x, y, h, t, 0.05, JACO, { anda: 1.1, manto: "#E3D3B2" });
+        cajado(x, y, h, dir);
+      },
+      // Jacó volta com a família, os camelos e o rebanho (Gênesis 31:17-18)
+      jacoFamilia(x, y, h, t, dir) {
+        [[-3, 0.05], [-2.55, -0.12], [-2.6, 0.2]].forEach(([dx, dy], i) => ovelha(x + dir * dx * h, y + dy * h, h * 0.42, t + i, dir));
+        camelo(x - dir * h * 1.75, y - h * 0.04, h, t, dir);
+        pessoa(x - dir * h * 1.02, y, h * 0.9, t + 1, 0.05, "#7D5A7A", { anda: 1, manto: "#E9DCC0", mulher: true });
+        pessoa(x - dir * h * 0.6, y + h * 0.05, h * 0.9, t + 2, 0.05, "#A3574A", { anda: 1, manto: "#D8D2C4", mulher: true });
+        pessoa(x - dir * h * 0.32, y + h * 0.07, h * 0.55, t + 3, 0.05, "#C94F3D", { anda: 1, barba: false });
+        VIAJANTES.jaco(x, y, h, t, dir);
+      },
+      esau(x, y, h, t, dir) {
+        viajante("irmaos", x - dir * h * 0.6, y, h * 0.9, t, dir);
+        pessoa(x, y, h * 1.05, t, 0.05, ESAU, { anda: 1.1, manto: "#D08A4A" });
+      },
+      saulo(x, y, h, t, dir) {
+        [[-1.05, 0.05, 1], [-0.58, -0.08, 2]].forEach(([dx, dy, c], i) => pessoa(x + dir * dx * h, y + dy * h, h * 0.94, t + i, 0.05, ROUPAS[c], { anda: 1 }));
+        pessoa(x, y, h, t, 0.05, SAULO, { anda: 1.1, manto: "#D9C6A0" });
+      },
+      // Saulo sem ver, guiado pela mão (Atos 9:8)
+      guiado(x, y, h, t, dir) {
+        pessoa(x + dir * h * 0.5, y, h * 0.96, t, 0.12, ROUPAS[1], { anda: 0.8 });
+        pessoa(x, y + 4, h, t * 0.8, 0.2, SAULO, { anda: 0.6, manto: "#D9C6A0" });
+        ctx.fillStyle = "rgba(30,18,30,.75)";
+        ctx.fillRect(x - h * 0.08, y - h * 0.91, h * 0.16, h * 0.04);
+      },
+      filipe(x, y, h, t) {
+        brilho(x, y - h * 0.5, h, "255,214,130", 0.45);
+        pessoa(x, y, h, t * 1.2, 0.05, FILIPE, { anda: 1.2, manto: "#E9DCC0" });
+      },
+      carro(x, y, h, t, dir) {
+        brilho(x, y - h * 0.5, h * 1.5, "255,214,130", 0.4);
+        carro(x, y, h, t, dir);
+      }
+    });
+    /** Braços que passam por trás do outro: `dir` é o lado do outro, `alto` a altura do ombro. */
+    function envolve(x, y, h, dir, cor, alcance, alto = 0.66) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir * h, h);
+      ctx.lineCap = ctx.lineJoin = "round";
+      ctx.strokeStyle = PELE;
+      ctx.lineWidth = 0.08;
+      ctx.beginPath();
+      ctx.moveTo(alcance * 0.8, -alto + 0.13);
+      ctx.lineTo(alcance, -alto + 0.08);
+      ctx.stroke();
+      ctx.strokeStyle = cor;
+      ctx.lineWidth = 0.125;
+      ctx.beginPath();
+      ctx.moveTo(-0.06, -alto + 0.02);
+      ctx.quadraticCurveTo(alcance * 0.4, -alto + 0.24, alcance * 0.82, -alto + 0.13);
+      ctx.stroke();
+      ctx.restore();
+    }
+    /** A escada de Jacó: os anjos sobem e descem (Gênesis 28:11-13). gloria: a escada aparece. */
+    function cenaEscada(t, e) {
+      const H = 1010, k = passo(t, e.gloria);
+      ctx.fillStyle = degrade(0, H, [[0, "#050A22"], [0.6, "#1A2A60"], [1, "#4A4E86"]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      estrelado(t, H - 60, 0.95, 210, 28);
+      morros(H - 4, 90, "#1D2148", 0.7, 230);
+      const px = (v) => mix(660, 560, v), py = (v) => mix(1120, 250, v), lg = (v) => mix(178, 46, v);
+      if (k > 0) {
+        ctx.save();
+        ctx.globalAlpha *= k;
+        // no alto só há luz: o Senhor não é desenhado
+        brilho(560, 240, 620, "255,238,196", 1);
+        brilho(600, 640, 520, "255,222,150", 0.5);
+        ctx.fillStyle = degrade(230, 1130, [[0, "rgba(255,250,230,.95)"], [0.5, "rgba(255,226,156,.50)"], [1, "rgba(240,190,100,.30)"]]);
+        ctx.beginPath();
+        ctx.moveTo(px(1) - lg(1), py(1));
+        ctx.lineTo(px(1) + lg(1), py(1));
+        ctx.lineTo(px(0) + lg(0), py(0));
+        ctx.lineTo(px(0) - lg(0), py(0));
+        ctx.fill();
+        for (let i = 0; i <= 26; i++) {
+          const v = 1 - Math.pow(1 - i / 26, 1.35);
+          if (v > k * 1.05) break;
+          ctx.fillStyle = `rgba(255,246,214,${mix(0.95, 0.6, v)})`;
+          ctx.fillRect(px(v) - lg(v), py(v), lg(v) * 2, mix(13, 3, v));
+        }
+        Array.from({ length: 8 }, (_, i) => {
+          const sobe = i % 2 === 0, u = (t * 0.055 + i / 8) % 1;
+          return { v: 0.03 + 0.9 * (sobe ? u : 1 - u), s: sobe ? -1 : 1, i };
+        }).sort((a, b) => b.v - a.v).forEach(({ v, s, i }) => {
+          const h = mix(250, 74, v), x = px(v) + s * lg(v) * 0.5, y = py(v) + 6, a = suave(faixa(v, 0.03, 0.12)) * (1 - suave(faixa(v, 0.82, 0.93)));
+          ctx.save();
+          ctx.globalAlpha *= a;
+          brilho(x, y - h * 0.5, h * 0.85, "255,246,214", 0.7);
+          pessoa(x, y, h, t * 0.6 + i, 0.06, "#FFFDF2", { pele: "#FFF0D0", manto: "#FFF6DF", barba: false, costas: s < 0, anda: 0.8 });
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+      ctx.fillStyle = degrade(1080, A, [[0, "#4A4260"], [0.3, "#231F38"], [1, "#07060F"]]);
+      ctx.beginPath();
+      ctx.moveTo(-10, 1130);
+      ctx.quadraticCurveTo(420, 1050, L + 10, 1126);
+      ctx.lineTo(L + 10, A);
+      ctx.lineTo(-10, A);
+      ctx.fill();
+      brilho(640, 1150, 420, "255,226,160", 0.4 * k);
+      // a pedra debaixo da cabeça
+      ctx.fillStyle = "#8C8496";
+      ctx.beginPath();
+      ctx.ellipse(168, 1228, 92, 40, -0.1, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,240,210,.28)";
+      ctx.beginPath();
+      ctx.ellipse(160, 1212, 66, 18, -0.1, 0, 7);
+      ctx.fill();
+      deitado(360, 1236, 540, JACO, t * 0.6, { dir: -1, almofada: null });
+      moldura(1);
+    }
+    /** A luta no vau do Jaboque, até o romper do dia (Gênesis 32:24-31). clareia: amanhece · vai: Jacó sai mancando. */
+    function cenaLuta(t, e) {
+      const H = 860, d = passo(t, e.clareia), v = passo(t, e.vai), some = suave(faixa(v, 0, 0.3));
+      const cor = (a, b) => `rgb(${a.map((n, i) => Math.round(mix(n, b[i], d))).join(",")})`;
+      ctx.fillStyle = degrade(0, H, [[0, cor([6, 10, 32], [70, 104, 168])], [0.6, cor([22, 34, 78], [232, 168, 128])], [1, cor([52, 60, 110], [255, 222, 160])]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      estrelado(t, H - 80, 0.9 * (1 - d), 170, 32);
+      brilho(790, mix(1010, 790, d), 560, "255,206,130", 0.95 * d);
+      morros(H, 130, cor([20, 24, 52], [122, 96, 88]), 2.2, 240);
+      ctx.fillStyle = degrade(H, H + 150, [[0, cor([38, 62, 118], [226, 178, 138])], [1, cor([14, 30, 66], [84, 110, 138])]]);
+      ctx.fillRect(0, H + 4, L, 160);
+      const r = acaso(24);
+      for (let i = 0; i < 46; i++) {
+        const y = H + 14 + r() * 126, x = r() * L;
+        ctx.fillStyle = `rgba(255,236,200,${(0.1 + 0.28 * r()) * (0.6 + 0.4 * Math.sin(t * 2 + i))})`;
+        ctx.fillRect(x + 12 * Math.sin(t + i), y, 30 + r() * 70, 3);
+      }
+      ctx.fillStyle = degrade(1000, A, [[0, cor([62, 54, 72], [176, 132, 88])], [0.35, cor([28, 24, 40], [88, 60, 42])], [1, "#0A0710"]]);
+      ctx.beginPath();
+      ctx.moveTo(-10, 1040);
+      ctx.quadraticCurveTo(500, 990, L + 10, 1050);
+      ctx.lineTo(L + 10, A);
+      ctx.lineTo(-10, A);
+      ctx.fill();
+      const y = 1232, o = 20 * Math.sin(t * 1.7) * (1 - some), g = 0.24 + 0.05 * Math.sin(t * 2.9);
+      brilho(540, y - 220, 470, "255,222,160", mix(0.42, 0.25, d));
+      if (v < 0.35) {
+        ctx.save();
+        ctx.globalAlpha *= 1 - some;
+        sombraNoChao(540 + o, y + 4, 240, 0.5);
+        pessoa(676 + o, y, 440, t * 0.9, 0.5, "#D9CBB0", { gira: -g, manto: "#EFE6D0", bracos: false });
+        pessoa(404 + o, y + 6, 430, t * 0.9 + 1, 0.46, JACO, { gira: g, bracos: false });
+        envolve(584 + o, y + 12, 440, -1, "#C4B594", 0.44, 0.63);
+        envolve(500 + o, y + 10, 430, 1, "#41607A", 0.46, 0.54);
+        ctx.restore();
+      }
+      if (v > 0) {
+        // coxeava de uma perna
+        const x = mix(470, 690, v), m = Math.abs(Math.sin(t * 3.2));
+        ctx.save();
+        ctx.globalAlpha *= some;
+        sombraNoChao(x, y + 4, 110, 0.4);
+        pessoa(x, y + m * 7, 430, t * 0.5, 0.05, JACO, { gira: 0.02 + 0.09 * m, anda: 0.6, manto: "#E3D3B2" });
+        cajado(x, y, 430, 1);
+        ctx.restore();
+      }
+      moldura(1);
+    }
+    /** Esaú corre e abraça o irmão (Gênesis 33:1-4). */
+    function cenaAbraco(t, e) {
+      const H = 820, p = passo(t, e.junta), y = 1236;
+      ctx.fillStyle = degrade(0, H, [[0, "#4A92CC"], [0.6, "#B4DAE8"], [1, "#FFF0CC"]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      brilho(540, 470, 480, "255,248,214", 0.7);
+      morros(H - 14, 170, "#93A07C", 0.6, 240);
+      morros(H + 30, 60, "#BCA468", 2.4, 300);
+      chaoDeDia(H + 34);
+      // os homens de Esaú, de um lado; a família de Jacó, do outro
+      for (let i = 0; i < 16; i++) pessoa(690 + i % 8 * 52 + (i > 7 ? 22 : 0), i > 7 ? 1010 : 966, i > 7 ? 190 : 168, t * 0.4 + i, 0.05, ROUPAS[(i * 3 + 1) % 8], { manto: i % 3 ? null : "#C98A5A" });
+      camelo(70, 980, 190, t * 0.15, 1);
+      [[170, "#7D5A7A", "#E9DCC0", 200], [240, "#A3574A", "#D8D2C4", 196], [304, "#5F8A86", null, 130], [352, "#C94F3D", null, 118]].forEach(([x, c, m, h], i) => pessoa(x, 1016, h, t * 0.4 + i, 0.05, c, { manto: m, mulher: i < 2, barba: false }));
+      const xj = mix(210, 440, p), xe = mix(1190, 640, p), fim = suave(faixa(p, 0.82, 1));
+      brilho(540, y - 220, 520, "255,232,176", 0.95 * fim);
+      sombraNoChao(xj, y + 4, 105);
+      sombraNoChao(xe, y + 4, 110);
+      pessoa(xj, y, 430, t, 0.1, JACO, { bracos: fim < 0.5, gira: 0.12 * fim, anda: 0.5 * (1 - fim), manto: "#E3D3B2" });
+      pessoa(xe, y + 4, 448, t * 1.5, 0.5, ESAU, { bracos: fim < 0.5, gira: mix(-0.1, -0.12, fim), anda: 1.4 * (1 - fim), manto: "#D08A4A" });
+      if (fim >= 0.5) {
+        envolve(xe - 46, y + 4, 448, -1, "#84402A", 0.46, 0.68);
+        envolve(xj + 42, y, 430, 1, "#41607A", 0.44, 0.56);
+      }
+      moldura(1);
+    }
+    /** Perto de Damasco: a luz do céu, e Saulo cai por terra (Atos 9:3-7). */
+    function cenaClarao(t, e) {
+      const H = 850, k = passo(t, e.gloria), q = passo(t, e.cai), y = 1230;
+      ctx.fillStyle = degrade(0, H, [[0, "#3A7FBC"], [0.6, "#A4CFE2"], [1, "#F6E6BE"]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      morros(H - 24, 120, "#A39A78", 1.1, 260);
+      cidade(610, 1030, H + 6, 104, "#EBD9AE", "#C9AE7C", t, { semente: 21 });
+      chaoDeDia(H + 4);
+      ctx.fillStyle = "rgba(255,238,196,.34)";
+      ctx.beginPath();
+      ctx.moveTo(770, H + 6);
+      ctx.lineTo(816, H + 6);
+      ctx.quadraticCurveTo(700, 1060, 860, A);
+      ctx.lineTo(160, A);
+      ctx.quadraticCurveTo(520, 1060, 770, H + 6);
+      ctx.fill();
+      // o resto da cena escurece, para a luz ser mais forte que o dia
+      ctx.fillStyle = `rgba(20,16,40,${0.5 * k})`;
+      ctx.fillRect(0, 0, L, A);
+      [[150, 1100, 300, 1, 0.1], [262, 1076, 290, 5, 0.3], [930, 1110, 306, 3, 0.25]].forEach(([x, yy, h, c, br], i) => {
+        sombraNoChao(x, yy + 3, h * 0.24);
+        pessoa(x, yy, h, t * (1 - 0.7 * k) + i, mix(0.05, br, k), ROUPAS[c], { manto: i ? "#CDB98E" : null, anda: 1 - k });
+      });
+      if (k > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha *= k * (0.92 + 0.08 * Math.sin(t * 5));
+        ctx.fillStyle = degrade(0, 1290, [[0, "rgba(255,252,236,.95)"], [0.6, "rgba(255,240,196,.5)"], [1, "rgba(255,226,160,.12)"]]);
+        ctx.beginPath();
+        ctx.moveTo(430, -10);
+        ctx.lineTo(650, -10);
+        ctx.lineTo(850, 1270);
+        ctx.quadraticCurveTo(540, 1330, 230, 1270);
+        ctx.fill();
+        ctx.restore();
+        brilho(540, 120, 760, "255,250,226", k);
+        brilho(540, y - 60, 480, "255,240,200", 0.7 * k);
+      }
+      sombraNoChao(540, y + 4, mix(104, 210, q), 0.4);
+      if (q < 0.55) pessoa(540 - 40 * q, y, 430 * (1 - 0.3 * q), t, mix(0.06, 0.85, k), SAULO, { gira: -0.7 * q, manto: "#D9C6A0", anda: 1 - k });
+      else prostrado(540, y, mix(330, 370, faixa(q, 0.55, 1)), SAULO, -1);
+      moldura(1);
+    }
+    /** Ananias põe as mãos sobre Saulo, e ele volta a ver (Atos 9:17-18). chega: entra · abre: caem como que escamas. */
+    function cenaAnanias(t, e) {
+      const chao = 1130, p = passo(t, e.chega), k = passo(t, e.abre), x = mix(1230, 690, p), y = chao + 96;
+      sala(t, chao);
+      brilho(430, y - 210, 560, "255,232,176", 0.25 + 0.75 * k);
+      sombraNoChao(400, y + 2, 170, 0.4);
+      ajoelhado(400, y, 470, SAULO, 1, { manto: null });
+      // a venda da cegueira é uma sombra que se desfaz
+      ctx.fillStyle = `rgba(30,18,30,${0.72 * (1 - k)})`;
+      ctx.beginPath();
+      ctx.ellipse(446, y - 314, 40, 13, 0, 0, 7);
+      ctx.fill();
+      const r = acaso(918);
+      for (let i = 0; i < 16; i++) {
+        const f = faixa(t, e.abre[0] + r() * 0.5, e.abre[0] + 1.1 + r() * 0.7), dx = (r() - 0.35) * 90, s = 8 + r() * 9, g = r() * 6;
+        if (f <= 0 || f >= 1) continue;
+        ctx.save();
+        ctx.translate(456 + dx * f, y - 310 + 300 * f * f);
+        ctx.rotate(g + t * 4);
+        ctx.fillStyle = `rgba(236,222,190,${1 - f * f})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s, s * 0.55, 0, 0, 7);
+        ctx.fill();
+        ctx.restore();
+      }
+      sombraNoChao(x, y + 4, 112, 0.4);
+      pessoa(x, y, 500, t * 0.7, 0.08, ANANIAS, { manto: "#E9DCC0", anda: p < 1 ? 1 : 0, bracos: p < 0.97 });
+      const m = suave(faixa(p, 0.9, 1));
+      if (p >= 0.97) {
+        // os braços estendidos até a cabeça dele
+        ctx.lineCap = "round";
+        for (const [dy, hx, hy] of [[0, 424, 374], [26, 446, 352]]) {
+          const tx = mix(x - 90, hx, m), ty = mix(y - 260, y - hy, m);
+          ctx.strokeStyle = PELE;
+          ctx.lineWidth = 34;
+          ctx.beginPath();
+          ctx.moveTo(x - 44, y - 330 + dy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.strokeStyle = "#54716B";
+          ctx.lineWidth = 54;
+          ctx.beginPath();
+          ctx.moveTo(x - 40, y - 330 + dy);
+          ctx.lineTo(mix(x - 40, tx, 0.62), mix(y - 330 + dy, ty, 0.62));
+          ctx.stroke();
+        }
+      }
+      moldura(1);
+    }
+    /** A estrada deserta, o carro e Filipe (Atos 8:26-35). chega: Filipe corre · junta: senta-se com ele. */
+    function cenaCarro(t, e) {
+      const H = 800, p = e.chega ? passo(t, e.chega) : 0, j = e.junta ? passo(t, e.junta) : 0, para = e.chega ? 1 - passo(t, e.chega) : 1, y = 1190;
+      ctx.fillStyle = degrade(0, H, [[0, "#4D93C6"], [0.6, "#BBDCE2"], [1, "#FFEBC0"]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      brilho(250, 450, 420, "255,248,214", 0.66);
+      morros(H - 6, 130, "#C2A678", 1.7 + t * 0.012, 260);
+      morros(H + 44, 60, "#CBAA6C", 0.3 + t * 0.03, 320);
+      chaoDeDia(H + 46, [[0, "#E2C188"], [0.4, "#BE9355"], [1, "#3B2614"]]);
+      ctx.fillStyle = "rgba(255,240,204,.30)";
+      ctx.beginPath();
+      ctx.ellipse(540, y + 16, 760, 74, 0, 0, 7);
+      ctx.fill();
+      const x = 372;
+      sombraNoChao(x + 190, y + 8, 440, 0.34);
+      brilho(x, y - 200, 400, "255,232,176", 0.3 + 0.55 * j);
+      carro(x, y, 300, t, 1, { junto: j, anda: para > 0.05 ? 1 : 0 });
+      if (e.chega && j < 1) {
+        const fx = mix(-130, 128, p);
+        ctx.save();
+        ctx.globalAlpha *= 1 - j;
+        sombraNoChao(fx, y + 54, 76, 0.36);
+        pessoa(fx, y + 50, 310, t * 1.5, mix(0.12, 0.34, p), FILIPE, { anda: p < 1 ? 1.5 : 0, gira: 0.07 * (1 - p), manto: "#E9DCC0" });
+        ctx.restore();
+      }
+      moldura(1);
+    }
+    /** Os dois desceram à água (Atos 8:38). desce: o batismo · gloria: a alegria dele. */
+    function cenaBatismo(t, e) {
+      const H = 800, ag = 1060, d = vida(t, e.desce[0], e.desce[1], 0.55, 0.6), k = passo(t, e.gloria);
+      ctx.fillStyle = degrade(0, H, [[0, "#4D93C6"], [0.6, "#BBDCE2"], [1, "#FFEBC0"]]);
+      ctx.fillRect(0, 0, L, H + 90);
+      brilho(560, 470, 460, "255,248,214", 0.6 + 0.35 * k);
+      morros(H - 6, 120, "#C2A678", 1.7, 260);
+      chaoDeDia(H + 20);
+      oliveira(960, 950, 420, t, "#6E4C2E", VERDES, 4);
+      carro(130, 930, 130, t, 1, { anda: 0 });
+      ctx.fillStyle = degrade(930, 1400, [[0, "#8FC6D6"], [0.35, "#3F8FB4"], [1, "#123E5E"]]);
+      ctx.beginPath();
+      ctx.moveTo(-10, 1000);
+      ctx.bezierCurveTo(260, 930, 760, 940, L + 10, 1010);
+      ctx.lineTo(L + 10, A);
+      ctx.lineTo(-10, A);
+      ctx.fill();
+      // da cintura para baixo, a água cobre
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, L, ag + 34);
+      ctx.clip();
+      pessoa(424, ag + 190, 440, t * 0.6, mix(0.2, 0.34, d), FILIPE, { manto: "#E9DCC0" });
+      pessoa(630, ag + 190 + 250 * d, 440, t * 0.6 + 1, mix(0.1, 0.9, k), "#F2E6CC", { pele: ETIOPE, barba: false, manto: "#2A1A12" });
+      ctx.restore();
+      ctx.fillStyle = degrade(ag + 30, 1500, [[0, "rgba(70,150,184,.90)"], [1, "rgba(18,62,94,1)"]]);
+      ctx.fillRect(0, ag + 30, L, A);
+      ctx.strokeStyle = "rgba(232,248,255,.62)";
+      ctx.lineWidth = 4;
+      for (const cx of [424, 630]) for (let i = 0; i < 3; i++) {
+        const f = (t * 0.45 + i / 3 + (cx > 500 ? 0.17 : 0)) % 1;
+        ctx.save();
+        ctx.globalAlpha *= (1 - f) * 0.8;
+        ctx.beginPath();
+        ctx.ellipse(cx, ag + 36, 90 + 150 * f, 16 + 26 * f, 0, 0, 7);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const r = acaso(838);
+      for (let i = 0; i < 40; i++) {
+        const y = ag + 60 + r() * 260;
+        ctx.fillStyle = `rgba(255,250,226,${(0.1 + 0.25 * r()) * (0.6 + 0.4 * Math.sin(t * 2.2 + i))})`;
+        ctx.fillRect(r() * L + 12 * Math.sin(t + i), y, 30 + r() * 80, 4);
+      }
+      brilho(630, ag - 180, 460, "255,240,190", 0.8 * k);
+      moldura(0.8);
+    }
+
     // ─────────────────────────────────────────────── o que cada linha da viagem desenha
     /** Nome de cidade com o ponto. Encostou na borda, some sozinho em vez de sair cortado. */
     /** Pedras do muro, em fiadas, dentro do recorte atual. */
@@ -25113,7 +25868,7 @@ void main(){
       }
     };
     // Cenas que tomam a tela toda: cada uma recebe o tempo e os próprios instantes.
-    Object.entries({ manjedoura: cenaManjedoura, pastores: cenaPastores, entrada: cenaEntrada, jardim: cenaJardim, calvario: cenaCalvario, sepulcro: cenaSepulcro, despedida: cenaDespedida, cevada: cenaCevada, gruta: cenaGruta, zimbro: cenaZimbro, horebe: cenaHorebe, muros: cenaMuros, cordao: cenaCordao, poco: cenaPoco, fonte: cenaFonte, cantaro: cenaCantaro, multidao: cenaMultidao, caminhada: cenaCaminhada, rolo: cenaRolo, mesa: cenaMesa, visao: cenaVisao, lidia: cenaLidia, carcere: cenaCarcere, feridas: cenaFeridas }).forEach(([nome, cena]) => {
+    Object.entries({ manjedoura: cenaManjedoura, pastores: cenaPastores, entrada: cenaEntrada, jardim: cenaJardim, calvario: cenaCalvario, sepulcro: cenaSepulcro, despedida: cenaDespedida, cevada: cenaCevada, gruta: cenaGruta, zimbro: cenaZimbro, horebe: cenaHorebe, muros: cenaMuros, cordao: cenaCordao, poco: cenaPoco, fonte: cenaFonte, cantaro: cenaCantaro, multidao: cenaMultidao, caminhada: cenaCaminhada, rolo: cenaRolo, mesa: cenaMesa, visao: cenaVisao, lidia: cenaLidia, carcere: cenaCarcere, feridas: cenaFeridas, escada: cenaEscada, luta: cenaLuta, abraco: cenaAbraco, clarao: cenaClarao, ananias: cenaAnanias, carro: cenaCarro, batismo: cenaBatismo }).forEach(([nome, cena]) => {
       ELEMENTOS[nome] = (e, t, R, a) => {
         ctx.save();
         ctx.globalAlpha = a;
