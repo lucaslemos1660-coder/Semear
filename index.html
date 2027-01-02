@@ -686,7 +686,7 @@ canvas { display: block; }
 .linha-versiculo__texto { font-family: var(--f-display); font-size: var(--t-sm); line-height: 1.55; }
 .linha-versiculo__meta { margin-top: 5px; font-size: var(--t-xs); color: var(--neutro); }
 .linha-versiculo__meta strong { color: var(--ouro); font-weight: 500; }
-.linha-versiculo__acoes { display: flex; gap: 8px; }
+.linha-versiculo__acoes { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ------------------------------ Vazios ------------------------------ */
 .vazio {
@@ -860,6 +860,7 @@ canvas { display: block; }
 /* Bíblia completa                                                     */
 /* ------------------------------------------------------------------ */
 
+.biblia-abertura[hidden] { display: none; }
 .biblia-abertura {
   max-width: 520px;
   display: flex; flex-direction: column; gap: 14px; align-items: flex-start;
@@ -877,6 +878,7 @@ canvas { display: block; }
 }
 .biblia-tema label { font-size: var(--t-xs); color: var(--neutro); }
 
+.barra-selecao[hidden] { display: none; }
 .barra-selecao {
   position: sticky; bottom: 0; z-index: 20;
   display: flex; flex-wrap: wrap; gap: 10px;
@@ -888,7 +890,7 @@ canvas { display: block; }
   backdrop-filter: blur(8px);
   font-size: var(--t-sm); color: var(--vellum);
 }
-.barra-selecao__acoes { display: flex; gap: 8px; margin-left: auto; }
+.barra-selecao__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
 .botao--ativo {
   border-color: var(--ouro);
   background: rgba(231, 184, 75, .16);
@@ -13470,7 +13472,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.30.1",
+    versao: "1.31.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -18697,7 +18699,7 @@ window.SEMEAR_LIVROS = {
     const escolhido = fundoEscolhido(), versiculos = dias.map((d) => d.versiculo), usadas = { abertura: /* @__PURE__ */ new Set(), fim: /* @__PURE__ */ new Set() };
     const fundos = escolhido ? dias.map(() => escolhido) : distribuirPorAfinidade(obterFundos(), versiculos);
     const itens = dias.map(({ versiculo, foto }, i) => {
-      const { duracao: _, ...resto } = p, config = { ...resto, foto: true, gancho: false, narracao: false, rotuloLote: p.modo === "aleatorio" ? "Versículo aleatório em foto" : PRESETS_FORMATO.foto.rotulo, largura: FOTO.largura, altura: FOTO.altura };
+      const { duracao: _, ...resto } = p, config = { ...resto, foto: true, gancho: false, narracao: false, rotuloLote: p.modo === "aleatorio" ? "Versículo aleatório em foto" : p.modo === "biblia" ? "Versículo escolhido em foto" : PRESETS_FORMATO.foto.rotulo, largura: FOTO.largura, altura: FOTO.altura };
       if (!["pergunta", "compartilhe", "amem"].includes(config.encerramento)) config.encerramento = "pergunta";
       variarFrases(config, versiculo, usadas);
       return { id: `foto-${versiculo.id}-${Date.now()}-${i}`, foto, versiculo, fundo: fundos[i], musica: null, config };
@@ -38809,7 +38811,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
   ];
   var REDES = { tiktok: "TikTok", youtube: "YouTube" };
   function rotuloDoFormato(item) {
-    if (item.foto) return item.config?.modo === "aleatorio" ? "Versículo aleatório em foto" : PRESETS_FORMATO.foto.rotulo;
+    if (item.foto) return item.config?.modo === "aleatorio" ? "Versículo aleatório em foto" : item.config?.modo === "biblia" ? "Versículo escolhido em foto" : PRESETS_FORMATO.foto.rotulo;
     if (item.versiculo?.serie) return item.versiculo.serie.nome;
     if (item.versiculo?.comparacao) return PRESETS_FORMATO.comparacao.rotulo;
     if (item.par) return "Profecia e cumprimento";
@@ -39443,7 +39445,35 @@ ${l.comentario}`).join("\n\n————————————\n\n");
   // js/ui/biblia.js
   var selecao = /* @__PURE__ */ new Map();
   var pronta = false;
-  var temaAtual = TEMAS[0];
+  // v1.31.0: vazio é automático, o tema que aquele versículo já tem no app.
+  var temaAtual = "";
+  function temaDaReferencia(ref) {
+    // "Prosperidade" por último: o Salmo 23 está lá, mas quem procura por ele quer confiança.
+    const temas = TEMAS.filter((t) => t !== "Prosperidade" && doTema(t).some((v) => v.referencia === ref));
+    return temas[0]
+      || CATEGORIAS.find((c) => !c.grupo && !c.sazonal && !/prosperidade/i.test(c.nome) && c.refs?.split("|").includes(ref))?.nome || "Bíblia";
+  }
+  function daBiblia(v) {
+    const pronto = paraVersiculo(v, temaAtual || temaDaReferencia(v.referencia));
+    pronto.texto = fecharFraseAA(pronto.texto);
+    // Sem tema não há abertura pronta: vale uma que serve a qualquer texto.
+    return pronto.tema === "Bíblia" ? { ...pronto, abertura: `Uma palavra de ${v.livro.replace(" de Jeremias", "")} para hoje` } : pronto;
+  }
+  /** Do versículo escolhido para o lote, em vídeo ou em foto. */
+  async function gerarDaBiblia(versiculos, saida, botao) {
+    if (!versiculos.length || botao.disabled) return false;
+    const p = { ...obter().preferencias, modo: "biblia", categorias: [], quantidade: versiculos.length };
+    try {
+      await garantirFundos(p, botao, versiculos);
+      if (saida === "foto") await criarLoteDeFotos(versiculos.map((versiculo) => ({ versiculo, foto: { data: diaISO(/* @__PURE__ */ new Date()), rotulo: "", selo: "UMA PALAVRA DA BÍBLIA" } })), p);
+      else criarLoteCom(versiculos, { modo: "biblia", rotuloLote: "Escolhidos na Bíblia" });
+      return true;
+    } catch (erro) {
+      console.error(erro);
+      avisar(`Não consegui gerar: ${erro.message}`, "erro", 6e3);
+      return false;
+    }
+  }
   function iniciarBiblia() {
     const raiz = document.getElementById("tela-biblia");
     if (!raiz) return;
@@ -39475,8 +39505,9 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       </div>
 
       <div class="biblia-tema">
-        <label for="biblia-tema-sel">Tema dos vídeos gerados daqui</label>
+        <label for="biblia-tema-sel">Tema do que for gerado daqui</label>
         <select id="biblia-tema-sel" class="seletor">
+          <option value="">Automático</option>
           ${TEMAS.map((t) => `<option value="${t}">${t}</option>`).join("")}
         </select>
       </div>
@@ -39493,9 +39524,8 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       </label>
       <div class="barra-selecao__acoes">
         <button type="button" class="botao botao--pequeno" id="biblia-limpar">Limpar</button>
-        <button type="button" class="botao botao--pequeno" id="biblia-gerar">
-          <span>1 por versículo</span>
-        </button>
+        <button type="button" class="botao botao--pequeno" id="biblia-gerar"><span>Vídeos</span></button>
+        <button type="button" class="botao botao--pequeno" id="biblia-fotos"><span>Fotos</span></button>
         <button type="button" class="botao botao--primario botao--pequeno" id="biblia-sequencia">
           ${icone("estudio", { tamanho: 16 })}<span>Em sequência</span>
         </button>
@@ -39508,16 +39538,16 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       atualizarBarra();
       marcarSelecionados();
     });
-    document.getElementById("biblia-gerar").addEventListener("click", () => {
-      if (!selecao.size) return;
-      criarLoteCom([...selecao.values()]);
+    [["biblia-gerar", "video"], ["biblia-fotos", "foto"]].forEach(([id, saida]) => document.getElementById(id).addEventListener("click", async (e) => {
+      if (!await gerarDaBiblia([...selecao.values()], saida, e.currentTarget)) return;
       selecao.clear();
       atualizarBarra();
-    });
+      marcarSelecionados();
+    }));
     // Leitura: todos os selecionados num vídeo só, em ordem (em partes se for longo).
     document.getElementById("biblia-sequencia").addEventListener("click", () => {
       if (!selecao.size) return;
-      gerarLoteDeLeitura([...selecao.values()], temaAtual, {
+      gerarLoteDeLeitura([...selecao.values()], temaAtual || TEMAS[0], {
         minuto: Boolean(document.getElementById("biblia-minuto")?.checked)
       });
       selecao.clear();
@@ -39583,7 +39613,7 @@ ${l.comentario}`).join("\n\n————————————\n\n");
       todos.className = "botao botao--pequeno biblia-todos";
       todos.textContent = `Selecionar os ${itens.length}`;
       todos.addEventListener("click", () => {
-        itens.forEach((v) => selecao.set(v.id, paraVersiculo(v, temaAtual)));
+        itens.forEach((v) => selecao.set(v.id, daBiblia(v)));
         atualizarBarra();
         marcarSelecionados();
       });
@@ -39604,24 +39634,29 @@ ${l.comentario}`).join("\n\n————————————\n\n");
         <button type="button" class="botao botao--icone" data-favoritar="${v.id}"
                 aria-label="Favoritar ${v.referencia}">${icone("coracao", { tamanho: 17 })}</button>
         <button type="button" class="botao botao--pequeno" data-selecionar="${v.id}">Selecionar</button>
+        <button type="button" class="botao botao--pequeno" data-sair="video" data-verso="${v.id}" aria-label="Gerar vídeo de ${v.referencia}">Vídeo</button>
+        <button type="button" class="botao botao--pequeno" data-sair="foto" data-verso="${v.id}" aria-label="Gerar foto de ${v.referencia}">Foto</button>
       </div>
     </article>
   `;
   }
   function ligarLinhas(itens) {
     const porId2 = new Map(itens.map((v) => [v.id, v]));
+    document.querySelectorAll("#biblia-resultados [data-sair]").forEach((botao) => {
+      botao.addEventListener("click", () => gerarDaBiblia([daBiblia(porId2.get(botao.dataset.verso))], botao.dataset.sair, botao));
+    });
     document.querySelectorAll("[data-selecionar]").forEach((botao) => {
       botao.addEventListener("click", () => {
         const id = botao.dataset.selecionar;
         if (selecao.has(id)) selecao.delete(id);
-        else selecao.set(id, paraVersiculo(porId2.get(id), temaAtual));
+        else selecao.set(id, daBiblia(porId2.get(id)));
         atualizarBarra();
         marcarSelecionados();
       });
     });
     document.querySelectorAll("[data-favoritar]").forEach((botao) => {
       botao.addEventListener("click", () => {
-        const v = paraVersiculo(porId2.get(botao.dataset.favoritar), temaAtual);
+        const v = daBiblia(porId2.get(botao.dataset.favoritar));
         alternarFavorito(v);
         avisar(`${v.referencia} salvo nos favoritos.`, "ok");
       });
