@@ -13472,7 +13472,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.31.0",
+    versao: "1.32.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -18640,18 +18640,53 @@ window.SEMEAR_LIVROS = {
     }
     return arquivos;
   }
-  /** Um versículo para cada dia, a partir de hoje: o de hoje é o mesmo do vídeo. */
-  function versiculosDosDias(pool, quantos) {
-    const ordenado = [...pool].sort((a, b) => a.referencia.localeCompare(b.referencia)), usados = new Set();
-    return Array.from({ length: Math.min(quantos, ordenado.length) }, (_, i) => {
+  /**
+   * v1.32.0 — a foto do dia sai só desta lista, aprovada pelo Lucas em 02/01/2027:
+   * versículos curtos e conhecidos, que se leem de relance. A frase é o título da
+   * publicação. A ordem alterna os assuntos e faz rodízio: 30 dias sem repetir.
+   */
+  var VERSICULOS_DA_FOTO = [
+    ["Salmos 23:1", "O salmo que todo mundo conhece"],
+    ["Mateus 11:28", "Para quem está cansado"],
+    ["Salmos 91:11", "Deus cuida dos teus caminhos"],
+    ["Filipenses 4:13", "De onde vem a tua força"],
+    ["Jeremias 33:3", "Clame, e Deus responde"],
+    ["1 Coríntios 13:13", "O maior de todos é o amor"],
+    ["Salmos 37:5", "Entregue o teu caminho a Deus"],
+    ["Salmos 34:18", "Deus está perto de quem sofre"],
+    ["Salmos 91:1", "Um lugar para descansar"],
+    ["Isaías 41:13", "Deus segura a tua mão"],
+    ["Mateus 7:7", "Peça, busque e bata"],
+    ["Salmos 118:24", "Este é o dia que o Senhor fez"],
+    ["Salmos 46:1", "Socorro na hora da angústia"],
+    ["João 14:1", "Para o coração que está aflito"],
+    ["Salmos 121:7", "O Senhor guarda a tua vida"],
+    ["Romanos 8:31", "Se Deus é por nós"],
+    ["Filipenses 4:19", "Deus conhece a tua necessidade"],
+    ["1 João 4:19", "Ele nos amou primeiro"],
+    ["Provérbios 3:5", "Confie de todo o coração"],
+    ["Salmos 55:22", "Entregue o teu fardo"],
+    ["Salmos 91:7", "Mil poderão cair ao teu lado"],
+    ["Isaías 40:29", "Força para quem está cansado"],
+    ["Hebreus 13:8", "Jesus não muda"],
+    ["Salmos 56:3", "Para o dia em que bater o medo"],
+    ["Salmos 126:5", "Quem semeia chorando"],
+    ["2 Timóteo 1:7", "O medo não vem de Deus"],
+    ["1 Coríntios 16:14", "Faça tudo com amor"],
+    ["Provérbios 16:3", "Entregue os teus planos a Deus"],
+    ["Salmos 121:2", "De onde vem o teu socorro"],
+    ["Naum 1:7", "O Senhor é bom"]
+  ];
+  /** Um versículo para cada dia, a partir de hoje. O mesmo dia dá sempre o mesmo. */
+  async function versiculosDosDias(quantos) {
+    const doc = await carregar2(), total = VERSICULOS_DA_FOTO.length;
+    return Array.from({ length: Math.min(quantos, total) }, (_, i) => {
       const dia = /* @__PURE__ */ new Date();
       dia.setHours(12, 0, 0, 0);
       dia.setDate(dia.getDate() + i);
-      let n = hashTexto(dia.toDateString()) % ordenado.length;
-      while (usados.has(n)) n = (n + 1) % ordenado.length;
-      usados.add(n);
-      const dois = (x) => String(x).padStart(2, "0");
-      return { versiculo: ordenado[n], foto: { data: `${dia.getFullYear()}-${dois(dia.getMonth() + 1)}-${dois(dia.getDate())}`, rotulo: dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) } };
+      const n = Math.round(Date.UTC(dia.getFullYear(), dia.getMonth(), dia.getDate()) / 864e5) % total, [ref, abertura] = VERSICULOS_DA_FOTO[n];
+      const { partes, ...v } = versiculoDaReferencia(doc, ref);
+      return { versiculo: { ...v, tema: temaDaReferencia(ref), abertura }, foto: { data: diaISO(dia), rotulo: dia.toLocaleDateString("pt-BR", { day: "numeric", month: "long" }) } };
     });
   }
   /** Dois versículos antes e dois depois, no mesmo capítulo: o contexto, sem interpretação. */
@@ -18675,7 +18710,7 @@ window.SEMEAR_LIVROS = {
    */
   var TITULO_DA_FOTO = 90;
   function textosDaFoto(item, tags) {
-    const v = item.versiculo, busca = tituloDeBusca(v), gancho = ganchoProprio(v) || v.abertura, c = item.foto.contexto;
+    const v = item.versiculo, busca = tituloDeBusca(v), gancho = v.abertura || ganchoProprio(v), c = item.foto.contexto;
     const trecho = (lista) => lista.map((l) => `${l.n}. ${l.texto}`);
     const antes = c?.linhas.filter((l) => l.antes) || [], depois = c?.linhas.filter((l) => !l.antes) || [];
     const descricao = [
@@ -19015,13 +19050,13 @@ window.SEMEAR_LIVROS = {
       const cats = p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
         : preset.categorias || p.categorias || [];
-      const pool = await montarPool(p.modo === "diario" || p.modo === "foto" ? CATEGORIAS.filter((c) => !c.grupo && (!c.sazonal || c.sazonal.includes((/* @__PURE__ */ new Date()).getMonth() + 1))).map((c) => c.id) : cats, p.tema);
-      if (!pool.length) return avisar("Nenhum versículo encontrado para essa seleção.", "erro");
       if (p.modo === "foto") {
-        const dias = versiculosDosDias(pool, p.quantidade);
+        const dias = await versiculosDosDias(p.quantidade);
         await garantirFundos({ ...p, categorias: [] }, botao, dias.map((d) => d.versiculo));
-        return criarLoteDeFotos(dias, p);
+        return await criarLoteDeFotos(dias, p);
       }
+      const pool = await montarPool(p.modo === "diario" ? CATEGORIAS.filter((c) => !c.grupo && (!c.sazonal || c.sazonal.includes((/* @__PURE__ */ new Date()).getMonth() + 1))).map((c) => c.id) : cats, p.tema);
+      if (!pool.length) return avisar("Nenhum versículo encontrado para essa seleção.", "erro");
       if (p.modo === "sequencia") {
         const quantos = Math.min(p.quantidade, 5);
         const usados = sortearInteligente(pool, quantos * 3, { evitarRecentes: p.evitarRepetidos });
@@ -32338,7 +32373,7 @@ void main(){
     passagem: "Uma história da Bíblia em três etapas, fechando com o versículo que a sustenta. De 25 a 45 segundos, pelo tamanho do texto.",
     curiosidade: "Um fato da Bíblia que pouca gente conhece, com o versículo que prova. Cada fato foi conferido contra o texto inteiro.",
     diario: "Um vídeo com o versículo do dia (o mesmo o dia inteiro), abertura com a data e pergunta no final.",
-    foto: "O versículo do dia em imagem, sem vídeo: a primeira foto é a mensagem, a segunda traz a pergunta e o convite. A quantidade é quantos dias gerar, a partir de hoje.",
+    foto: "Um versículo curto e conhecido por dia, em imagem: a primeira foto é a mensagem, a segunda traz a pergunta e o convite. A quantidade é quantos dias gerar, a partir de hoje.",
     aleatorio: "Um versículo sorteado na Bíblia inteira. Escolha se sai em vídeo ou em foto; no cartão, o botão Trocar sorteia outro.",
     reflexao: "Frase de reflexão, versículo revelado aos poucos no ritmo calmo e pergunta para comentar.",
     promessa: "Promessas e proteção de Deus, com abertura de promessa e chamada para o Amém.",
@@ -33155,7 +33190,7 @@ void main(){
       return;
     }
     if (dica && p.modo === "foto") {
-      dica.textContent = `${p.quantidade} dia(s), a partir de hoje · 2 fotos por dia, em 1080×1920 · o de hoje é o mesmo versículo do vídeo do dia.`;
+      dica.textContent = `${p.quantidade} dia(s), a partir de hoje · 2 fotos por dia, em 1080×1920 · ${VERSICULOS_DA_FOTO.length} versículos curtos em rodízio.`;
       return;
     }
     if (dica && (MODOS_CRIATIVOS.includes(p.modo) || p.modo === "versiculo" && p.categorias?.length)) {
