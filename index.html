@@ -11515,7 +11515,7 @@ window.SEMEAR_ROTAS = {
    "busca": "A viagem de Jacó no mapa",
    "capa": ["Jacó fugiu do irmão.", "E teve de voltar."],
    "livro": "Gênesis",
-   "tag": "#jaco",
+   "tag": "#jacoeesau",
    "mapa": ["oriente", "terrasanta"],
    "resumo": "De Berseba a Harã, fugindo de Esaú. 20 anos depois, o caminho de volta, a luta no Jaboque e o abraço do irmão.",
    "aviso": "O caminho e as distâncias são aproximados. O lugar exato da luta, no vau do Jaboque, não é conhecido.",
@@ -11850,7 +11850,7 @@ window.SEMEAR_ROTAS = {
    "busca": "Josué atravessa o Jordão no mapa",
    "capa": ["O rio estava cheio.", "E o caminho era por ali."],
    "livro": "Josué",
-   "tag": "#josue",
+   "tag": "#muralhasdejerico",
    "mapa": ["terrasanta", "jerusalem"],
    "resumo": "Depois de 40 anos no deserto, Israel atravessa o Jordão a pé enxuto e rodeia Jericó por sete dias, até o muro cair.",
    "aviso": "Os lugares de Sitim, Gilgal e Adã e a distância são aproximados.",
@@ -11960,7 +11960,7 @@ window.SEMEAR_ROTAS = {
    "busca": "A viagem de Rute no mapa",
    "capa": ["Rute podia voltar para casa.", "Ela escolheu ficar."],
    "livro": "Rute",
-   "tag": "#rute",
+   "tag": "#livroderute",
    "mapa": ["terrasanta", "jerusalem"],
    "resumo": "Viúva, longe de casa e sem obrigação nenhuma, Rute segue a sogra de Moabe até Belém. Dessa escolha veio o rei Davi.",
    "aviso": "A Bíblia não diz em que lugar de Moabe elas moravam: o caminho e a distância são aproximados.",
@@ -12180,7 +12180,7 @@ window.SEMEAR_ROTAS = {
    "busca": "A viagem de Elias no mapa",
    "capa": ["Elias fugiu para o deserto.", "E Deus o encontrou lá."],
    "livro": "1 Reis",
-   "tag": "#elias",
+   "tag": "#profetaelias",
    "mapa": ["oriente", "terrasanta"],
    "resumo": "Do monte Carmelo ao monte Horebe: ameaçado de morte, Elias foge, dorme no deserto e ouve Deus onde menos esperava.",
    "aviso": "O caminho é aproximado, em linha quase reta, e o Horebe está no lugar da tradição, no sul do Sinai.",
@@ -12284,7 +12284,7 @@ window.SEMEAR_ROTAS = {
    "busca": "A viagem de Jonas no mapa",
    "capa": ["Jonas fugiu para o", "lado contrário"],
    "livro": "Jonas",
-   "tag": "#jonas",
+   "tag": "#profetajonas",
    "mapa": "oriente",
    "resumo": "Deus mandou Jonas para Nínive, a leste. Ele embarcou para Társis, a oeste.",
    "aviso": "O lugar de Társis é hipótese, e o caminho por terra é o mais provável: a Bíblia não descreve.",
@@ -12514,7 +12514,7 @@ window.SEMEAR_ROTAS = {
    "busca": "Filipe e o etíope no mapa",
    "capa": ["Uma estrada deserta.", "E um homem lendo."],
    "livro": "Atos",
-   "tag": "#filipe",
+   "tag": "#atosdosapostolos",
    "mapa": ["oriente", "terrasanta"],
    "resumo": "Filipe deixa as multidões de Samaria e vai para uma estrada deserta, por causa de um homem só.",
    "aviso": "O caminho e as distâncias são aproximados. O lugar da água é incerto, e a Etiópia da Bíblia ficava ao sul do Egito, no atual Sudão.",
@@ -13472,7 +13472,7 @@ window.SEMEAR_LIVROS = {
     nome: "Semear",
     assinatura: "SemeiaFé",
     // marca d'água do vídeo
-    versao: "1.32.0",
+    versao: "1.33.0",
     // Prefixo usado em todas as chaves do localStorage.
     prefixoStorage: "semear:",
     // Quantos versículos ficam bloqueados no rodízio anti-repetição.
@@ -13959,7 +13959,29 @@ window.SEMEAR_LIVROS = {
     return cache;
   }
   var todos = () => cache?.versiculos || [];
+  /**
+   * v1.33.0 — revisão das referências: versículos que entraram num tema pela
+   * palavra ("por amor do teu nome", "herança", "benignidade") e não falam dele, e
+   * pedaços que dependem do versículo de antes. Saem só do sorteio daquele tema;
+   * continuam na Biblioteca, na Bíblia completa e nos favoritos.
+   */
+  var FORA_DO_TEMA = Object.fromEntries(Object.entries({
+    "Amor": "Salmos 101:1|Salmos 44:26|Salmos 109:26|Salmos 48:9|Salmos 109:4|Salmos 90:13|Salmos 25:11|Salmos 6:4|Salmos 30:10|Salmos 108:6|Salmos 119:64|Salmos 119:124|Salmos 26:3|Salmos 89:14|Salmos 26:11|Salmos 119:88|Salmos 119:159|Provérbios 19:22|Salmos 62:12|Salmos 119:76|Salmos 119:149|Salmos 119:41|Salmos 143:11|Salmos 31:3|Provérbios 16:6|Provérbios 28:13|Salmos 25:10|Salmos 9:13|Salmos 31:23|Salmos 79:8|Salmos 4:1|Salmos 69:16|Salmos 40:11|Salmos 139:13|Salmos 115:1|Salmos 25:16|2 João 1:3|Salmos 85:7|Salmos 66:20|Salmos 36:10|Salmos 108:4|Tiago 5:11",
+    "Ansiedade": "Provérbios 11:8|Provérbios 12:13|Provérbios 3:25|Provérbios 19:23|Salmos 119:143|Salmos 119:153|Salmos 119:92|Salmos 3:6|Salmos 22:11|Salmos 138:7|Provérbios 15:16|Romanos 8:6",
+    "Cura": "Jeremias 30:17|Salmos 18:19|Salmos 54:4|Salmos 119:117|Salmos 51:10|Salmos 51:12|Salmos 71:9|Salmos 18:35|Provérbios 4:22",
+    "Esperança": "Salmos 119:123|Salmos 119:38|Salmos 119:49|Salmos 18:17|Salmos 94:14|Salmos 37:18|Salmos 73:24|Salmos 37:37",
+    "Família": "Provérbios 31:28|Mateus 12:50|2 João 1:4|Provérbios 1:10|Provérbios 7:1|Provérbios 8:32|Provérbios 23:19|Provérbios 23:26|Provérbios 13:1|Provérbios 28:7|Provérbios 4:1|Hebreus 12:7|1 João 3:1|Isaías 65:23|Salmos 102:28|Salmos 34:11|Salmos 68:5|Provérbios 3:12",
+    "Fé": "Isaías 7:9|Salmos 119:140|Salmos 119:30|Salmos 119:75|Salmos 119:90|Salmos 89:5|Salmos 89:8|Salmos 36:5|Salmos 33:4|Salmos 19:7|Salmos 21:7|Salmos 138:2|Salmos 40:10|Salmos 89:1|Salmos 69:13|Salmos 100:5|Provérbios 11:28",
+    "Gratidão": "1 Crônicas 16:34|Salmos 107:1|Salmos 118:1|Filipenses 4:6|Salmos 97:6|Salmos 96:6|Salmos 111:3|Salmos 26:12|Salmos 26:8|Salmos 57:5|Salmos 62:7|Salmos 29:3|Salmos 85:9|Salmos 112:1|Salmos 61:5|Salmos 149:5|Salmos 148:2|Salmos 148:3|Salmos 148:4|Salmos 150:3|Salmos 150:4|Salmos 150:5|Salmos 33:2|Salmos 98:5|Salmos 29:1|Salmos 29:2|Salmos 96:7|Salmos 96:8|Salmos 96:3|Salmos 118:19|Salmos 18:49|Salmos 113:4|Salmos 22:25|Salmos 72:19|Salmos 48:10|Salmos 119:62|Salmos 119:171|Salmos 18:3|Salmos 34:2|Isaías 42:12|Salmos 106:2|Salmos 107:22|Salmos 116:17|Salmos 54:6|Hebreus 12:28|Salmos 8:1|Salmos 19:1|Salmos 51:15",
+    "Paz": "Salmos 85:8|Salmos 55:18|Salmos 122:7|Salmos 23:3|Provérbios 12:20|Provérbios 3:17|Efésios 2:14|Salmos 85:10",
+    "Prosperidade": "Salmos 49:16|Salmos 132:15|Salmos 3:8|Salmos 119:14|Provérbios 11:4|Provérbios 10:6|Salmos 39:6|Salmos 62:10|Provérbios 28:22|Provérbios 23:5|Salmos 115:13|Provérbios 20:21|Provérbios 3:10",
+    "Sabedoria": "Provérbios 21:22|Provérbios 20:6|Provérbios 25:19|Provérbios 29:9|Provérbios 20:28|Provérbios 25:2|Provérbios 20:29|Provérbios 23:17|Provérbios 3:19|Provérbios 8:1|Provérbios 8:5|Provérbios 8:14|Provérbios 8:12|Salmos 49:3|Provérbios 28:11|Provérbios 17:16|Provérbios 10:13|Jeremias 51:15|Salmos 33:10|Provérbios 14:3|Provérbios 10:31|Provérbios 24:7|Provérbios 21:20|Provérbios 1:20|Provérbios 9:12|Provérbios 26:16|Provérbios 17:18|Provérbios 18:1|Provérbios 10:21|Provérbios 12:11|Provérbios 17:24|Provérbios 29:7|Provérbios 6:32|Salmos 119:108|Salmos 119:26|Salmos 119:169|Salmos 27:11|Colossenses 2:3|Salmos 119:135|Salmos 119:144|Salmos 119:125|Salmos 119:73"
+  }).map(([tema, refs]) => [tema, new Set(refs.split("|"))]));
   var doTema = (tema) => {
+    const fora = FORA_DO_TEMA[tema], lista = versiculosDoTema(tema);
+    return fora ? lista.filter((v) => !fora.has(v.referencia)) : lista;
+  };
+  var versiculosDoTema = (tema) => {
     const proprios = versiculosDe(tema);
     if (proprios.length) return proprios;
     return porTema.get(tema) || [];
@@ -17176,30 +17198,30 @@ window.SEMEAR_LIVROS = {
     { id: "natal", nome: "Natal", sazonal: [12], paisagem: ["ceu", "campos"], refs: "Isaías 7:14|Isaías 9:2|Isaías 9:6|Miquéias 5:2|Mateus 1:20|Mateus 1:21|Mateus 1:22-23|Mateus 2:1-2|Mateus 2:9|Mateus 2:10|Lucas 1:30-31|Lucas 1:32|Lucas 1:35|Lucas 1:37|Lucas 1:46-47|Lucas 2:4-5|Lucas 2:6-7|Lucas 2:8-9|Lucas 2:10-11|Lucas 2:12|Lucas 2:13-14|Lucas 2:15|Lucas 2:16|Lucas 2:19|Lucas 2:20|Lucas 2:30-32|João 1:9|João 1:14|João 3:16|Gálatas 4:4-5|1 João 4:9|1 João 4:14|2 Coríntios 8:9|2 Coríntios 9:15|1 Timóteo 1:15|Tito 2:11" },
     { id: "anonovo", nome: "Ano Novo", sazonal: [12, 1], paisagem: ["sol", "ceu"], refs: "1 Samuel 7:12|Salmos 90:12|Salmos 90:14|Salmos 90:17|Lamentações 3:22-23|Isaías 43:18-19|2 Coríntios 5:17|Ezequiel 36:26|Filipenses 3:13-14|Provérbios 16:9|Provérbios 16:3|Provérbios 19:21|Provérbios 3:5-6|Jeremias 29:11|Josué 1:9|Deuteronômio 31:8|Salmos 121:7-8|Êxodo 33:14|Números 6:24-26|Salmos 37:5|Mateus 6:33|Mateus 6:34|Tiago 4:14-15|Efésios 5:15-16|Salmos 32:8|Salmos 23:6|Filipenses 1:6|Salmos 103:2|Salmos 126:3|Isaías 41:10|Salmos 143:8|Salmos 119:105|Isaías 58:11|Isaías 40:31|Eclesiastes 3:1|Gálatas 6:9|1 Tessalonicenses 5:18|Hebreus 13:8|Salmos 31:15|Salmos 118:24" },
     { id: "fe", nome: "Fé e confiança", base: "Fé", paisagem: ["montanhas", "sol"], refs: "Provérbios 3:5-6|Salmos 37:5|Isaías 26:3|Hebreus 11:6|Romanos 10:17|2 Coríntios 5:7|Jeremias 17:7|Salmos 125:1|Mateus 21:22" },
-    { id: "esperanca", nome: "Esperança", base: "Esperança", paisagem: ["sol", "campos"], refs: "Romanos 15:13|Lamentações 3:22-23|Jeremias 29:11|Salmos 42:11|Romanos 5:5|Isaías 40:31|Hebreus 6:19|Salmos 130:5|1 Pedro 1:3" },
-    { id: "paz", nome: "Paz", base: "Paz", paisagem: ["aguas", "campos"], refs: "João 16:33|Isaías 26:3|Romanos 5:1|Números 6:26|Salmos 29:11|Colossenses 3:15|João 14:27" },
+    { id: "esperanca", nome: "Esperança", base: "Esperança", paisagem: ["sol", "campos"], refs: "Romanos 15:13|Lamentações 3:22-23|Jeremias 29:11|Salmos 42:11|Romanos 5:5|Isaías 40:31|Hebreus 10:23|Salmos 130:5|1 Pedro 1:3" },
+    { id: "paz", nome: "Paz", base: "Paz", paisagem: ["aguas", "campos"], refs: "João 16:33|Isaías 26:3|Romanos 5:1|Números 6:24-26|Salmos 29:11|Colossenses 3:15|João 14:27" },
     { id: "amor", nome: "Amor e perdão", base: "Amor", paisagem: ["sol", "campos"], refs: "1 Coríntios 13:4|1 João 4:8|João 3:16|Efésios 4:32|Colossenses 3:13|Mateus 6:14-15|1 Pedro 4:8|Romanos 5:8|1 João 4:19|Lucas 6:37|Romanos 13:10" },
     { id: "familia", nome: "Família e casamento", base: "Família", paisagem: ["campos", "sol"], refs: "Josué 24:15|Gênesis 2:24|Efésios 5:25|Provérbios 22:6|Salmos 127:1|Colossenses 3:20|Eclesiastes 4:9|Provérbios 31:10|Efésios 6:4|Atos 16:31" },
     { id: "sabedoria", nome: "Sabedoria", base: "Sabedoria", paisagem: ["ceu", "montanhas"], refs: "Tiago 1:5|Provérbios 2:6|Salmos 90:12|Provérbios 4:7|Provérbios 16:16|Eclesiastes 7:12|Salmos 111:10|Provérbios 1:7" },
     { id: "provisao", nome: "Prosperidade e provisão", base: "Prosperidade", paisagem: ["campos", "aguas"], refs: "Filipenses 4:19|Salmos 23:1|Mateus 6:33|Deuteronômio 8:18|Malaquias 3:10|Salmos 34:10|2 Coríntios 9:8|Provérbios 10:22|Salmos 37:25|Mateus 6:26" },
     { id: "ansiedade", nome: "Ansiedade e preocupações", base: "Ansiedade", paisagem: ["aguas", "ceu"], refs: "Filipenses 4:6-7|1 Pedro 5:7|Mateus 6:34|Salmos 55:22|Salmos 94:19|Salmos 4:8|Mateus 6:27" },
-    { id: "cura", nome: "Cura", base: "Cura", paisagem: ["florestas", "aguas"], refs: "Jeremias 17:14|Êxodo 15:26|Salmos 103:2-3|Salmos 147:3|Isaías 53:5|Tiago 5:15" },
+    { id: "cura", nome: "Cura", base: "Cura", paisagem: ["florestas", "aguas"], refs: "Jeremias 17:14|Salmos 30:2|Salmos 103:2-3|Salmos 147:3|Isaías 53:5|Tiago 5:15" },
     { id: "coragem", nome: "Medo e coragem", paisagem: ["montanhas", "aguas"], refs: "Josué 1:9|Isaías 41:10|Salmos 27:1|2 Timóteo 1:7|Deuteronômio 31:6|Salmos 23:4|Isaías 43:1|Salmos 118:6|Hebreus 13:6|Salmos 46:1-3|Mateus 14:27" },
     { id: "oracao", nome: "Oração", paisagem: ["sol", "ceu"], refs: "Jeremias 33:3|Mateus 7:7|Filipenses 4:6-7|1 Tessalonicenses 5:17|Tiago 5:16|Mateus 6:6|Marcos 11:24|1 João 5:14|Salmos 145:18|Romanos 8:26|Mateus 18:20" },
-    { id: "gratidao", nome: "Gratidão", base: "Gratidão", paisagem: ["campos", "sol"], refs: "1 Tessalonicenses 5:18|Salmos 100:4|Salmos 107:1|Colossenses 3:17|Salmos 103:2|Salmos 9:1|Efésios 5:20|Salmos 118:24|Colossenses 4:2|Salmos 136:1" },
-    { id: "obediencia", nome: "Obediência", paisagem: ["montanhas", "campos"], refs: "João 14:15|Tiago 1:22|1 Samuel 15:22|Josué 1:8|Lucas 11:28|Romanos 12:2|Salmos 119:105|João 15:10|1 João 5:3|Mateus 7:24|Atos 5:29" },
+    { id: "gratidao", nome: "Gratidão", base: "Gratidão", paisagem: ["campos", "sol"], refs: "1 Tessalonicenses 5:18|Salmos 100:4|Colossenses 3:17|Salmos 103:2|Salmos 9:1|Efésios 5:20|Salmos 118:24|Colossenses 4:2|Salmos 136:1" },
+    { id: "obediencia", nome: "Obediência", paisagem: ["montanhas", "campos"], refs: "João 14:15|Tiago 1:22|Salmos 119:2|Josué 1:8|Lucas 11:28|Romanos 12:2|Salmos 119:105|João 15:10|1 João 5:3|Mateus 7:24|Atos 5:29" },
     { id: "arrependimento", nome: "Arrependimento", paisagem: ["sol", "desertos"], refs: "Atos 3:19|1 João 1:9|2 Crônicas 7:14|Salmos 51:10|Lucas 15:7|Isaías 55:7|Joel 2:13|Salmos 51:17|Provérbios 28:13|2 Pedro 3:9|Isaías 1:18" },
     { id: "salvacao", nome: "Salvação", paisagem: ["sol", "ceu"], refs: "Efésios 2:8-9|Romanos 10:9-10|João 14:6|Atos 4:12|Romanos 6:23|João 3:16|Tito 3:5|João 1:12|2 Coríntios 5:17|João 10:28" },
     { id: "promessas", nome: "Promessas de Deus", paisagem: ["sol", "montanhas"], refs: "Josué 1:5|Isaías 43:2|Mateus 28:20|João 14:2|Romanos 8:28|Isaías 54:10|Salmos 91:15|2 Coríntios 1:20|Hebreus 13:5|Jeremias 31:3|Salmos 32:8" },
     { id: "protecao", nome: "Proteção divina", paisagem: ["montanhas", "ceu"], refs: "Salmos 91:1-2|Salmos 91:11|Salmos 121:7-8|Salmos 34:7|2 Tessalonicenses 3:3|Provérbios 18:10|Salmos 46:1|Isaías 54:17|Salmos 121:1-2" },
     { id: "proposito", nome: "Propósito de vida", paisagem: ["montanhas", "sol"], refs: "Efésios 2:10|Provérbios 19:21|Salmos 138:8|Eclesiastes 3:1|Filipenses 1:6|Colossenses 3:23-24|1 Pedro 2:9|Mateus 5:16|Provérbios 16:3|Salmos 139:14|Jeremias 1:5" },
-    { id: "perseveranca", nome: "Perseverança", paisagem: ["montanhas", "desertos"], refs: "Gálatas 6:9|Tiago 1:12|Hebreus 12:1|Romanos 5:3-5|Filipenses 3:14|1 Coríntios 15:58|2 Timóteo 4:7|Hebreus 10:36|Tiago 1:2-4|Romanos 12:12" },
+    { id: "perseveranca", nome: "Perseverança", paisagem: ["montanhas", "desertos"], refs: "Gálatas 6:9|Tiago 1:12|Hebreus 12:1|Romanos 5:3-5|Filipenses 3:13-14|1 Coríntios 15:58|2 Timóteo 4:7|Hebreus 10:36|Tiago 1:2-4|Romanos 12:12" },
     { id: "batalhas", nome: "Batalhas espirituais", paisagem: ["montanhas", "ceu"], refs: "Efésios 6:11|2 Coríntios 10:4|Tiago 4:7|1 Pedro 5:8-9|1 João 4:4|Romanos 8:37|2 Crônicas 20:15|Êxodo 14:14|Romanos 12:21|Zacarias 4:6" },
     { id: "justica", nome: "Justiça", paisagem: ["montanhas", "cidades"], refs: "Miquéias 6:8|Amós 5:24|Mateus 5:6|Salmos 89:14|Isaías 1:17|Provérbios 21:3|Romanos 12:19|Salmos 37:6|Salmos 11:7" },
     { id: "misericordia", nome: "Misericórdia", paisagem: ["sol", "aguas"], refs: "Mateus 5:7|Salmos 103:8|Miquéias 7:18|Efésios 2:4-5|Lucas 6:36|Hebreus 4:16|Salmos 86:5|Salmos 145:9|Lamentações 3:22-23" },
     { id: "jesus", nome: "Vida de Jesus", paisagem: ["aguas", "cidades"], refs: "Lucas 2:11|Mateus 3:16-17|João 1:14|Lucas 2:52|Mateus 4:23|Marcos 10:45|João 11:35|Lucas 19:10|João 19:30|Lucas 24:6|Atos 1:9|Filipenses 2:8|Lucas 2:40|Lucas 2:46-47|Lucas 2:49|Mateus 4:4|Mateus 4:19|Lucas 4:18-19|Marcos 1:35|Mateus 9:36|Mateus 11:28|Marcos 10:14|Lucas 19:5|João 13:5|João 13:14-15|Mateus 21:9|Lucas 22:19|Atos 10:38|João 21:25|Hebreus 4:15" },
     { id: "filho", nome: "Jesus, o Filho de Deus", paisagem: ["sol", "ceu"], refs: "João 6:48|João 8:12|João 10:11|João 11:25|João 14:6|João 15:5|João 8:58|João 4:25-26|João 4:14|Mateus 16:15-16|João 14:9|João 10:30|João 1:1|João 1:29|João 6:68|João 20:28|Colossenses 1:17|Filipenses 2:9-10|Hebreus 13:8|Atos 4:12" },
-    { id: "cruz", nome: "Cruz e ressurreição", paisagem: ["sol", "montanhas"], refs: "João 19:17-18|Lucas 23:34|Lucas 23:43|João 19:26-27|João 19:30|Lucas 23:46|Mateus 28:5-6|Lucas 24:6|João 20:19|João 20:29|Lucas 24:32|Atos 1:9|Isaías 53:5|Romanos 5:8|Romanos 6:9|1 Coríntios 15:3-4|1 Coríntios 15:20|1 Pedro 2:24|João 15:13|Apocalipse 1:18" },
+    { id: "cruz", nome: "Cruz e ressurreição", paisagem: ["sol", "montanhas"], refs: "João 19:17-18|Lucas 23:34|Lucas 23:43|João 19:26-27|João 19:30|Lucas 23:46|Mateus 28:5-6|Lucas 24:6|João 20:19|João 20:29|Lucas 24:32|Isaías 53:5|Romanos 5:8|Romanos 6:9|1 Coríntios 15:3-4|1 Coríntios 15:20|1 Pedro 2:24|João 15:13|Apocalipse 1:18" },
     { id: "parabolas", nome: "Parábolas", paisagem: ["campos", "cidades"], refs: "Lucas 15:4|Lucas 15:20|Mateus 13:31|Mateus 13:44|Mateus 13:45-46|Lucas 10:33-34|Lucas 15:8|Mateus 13:3|Mateus 25:21|Lucas 18:13|Mateus 13:33" },
     { id: "milagres", nome: "Milagres", paisagem: ["aguas", "desertos"], refs: "Marcos 4:39|Mateus 14:29|Marcos 10:52|João 6:11|Mateus 8:3|Marcos 5:34|Lucas 5:6|João 9:25|Mateus 14:20|Êxodo 14:21|1 Reis 18:38|Daniel 6:22|João 2:11|João 4:50|João 5:8-9|João 11:43-44|Mateus 8:13|Mateus 11:5|Mateus 14:31|Mateus 15:30|Marcos 5:41-42|Marcos 7:37|Lucas 5:5|Lucas 7:14-15|Lucas 17:15-16" },
     { id: "profecias", nome: "Profecias", paisagem: ["desertos", "cidades"], refs: "Isaías 7:14|Miquéias 5:2|Isaías 53:5|Isaías 9:6|Zacarias 9:9|Salmos 22:18|Isaías 53:7|Salmos 16:10|Jeremias 31:33|Isaías 40:3|Malaquias 3:1|Daniel 7:14" },
@@ -17212,6 +17234,14 @@ window.SEMEAR_LIVROS = {
     { id: "pv-ira", grupo: "proverbios", nome: "Ira e paciência", paisagem: ["aguas", "montanhas"], refs: "Provérbios 15:18|Provérbios 16:32|Provérbios 14:29|Provérbios 19:11|Provérbios 29:11|Provérbios 12:16|Provérbios 25:28|Provérbios 29:22|Provérbios 17:14" },
     { id: "pv-familia", grupo: "proverbios", nome: "Família e filhos", paisagem: ["campos", "sol"], refs: "Provérbios 22:6|Provérbios 17:6|Provérbios 18:22|Provérbios 19:14|Provérbios 23:22|Provérbios 29:17|Provérbios 14:1|Provérbios 20:7" },
     { id: "pv-sabedoria", grupo: "proverbios", nome: "Sabedoria e tolice", paisagem: ["montanhas", "ceu"], refs: "Provérbios 1:7|Provérbios 4:7|Provérbios 12:15|Provérbios 19:20|Provérbios 14:12|Provérbios 16:16|Provérbios 3:5-6|Provérbios 28:26|Provérbios 21:30" },
+    // v1.33.0: ditados de Eclesiastes e de Tiago, conferidos um a um na Almeida.
+    { id: "ec-tempo", grupo: "ditados", livro: "Eclesiastes", nome: "Tempo e propósito", paisagem: ["ceu", "sol"], refs: "Eclesiastes 3:1|Eclesiastes 3:2|Eclesiastes 3:4|Eclesiastes 3:7|Eclesiastes 3:11|Eclesiastes 7:8|Eclesiastes 7:14|Eclesiastes 11:6" },
+    { id: "ec-trabalho", grupo: "ditados", livro: "Eclesiastes", nome: "Trabalho e contentamento", paisagem: ["campos", "sol"], refs: "Eclesiastes 5:10|Eclesiastes 5:12|Eclesiastes 4:6|Eclesiastes 5:15|Eclesiastes 10:18|Eclesiastes 11:4|Eclesiastes 5:19|Eclesiastes 3:13|Eclesiastes 6:9" },
+    { id: "ec-amizade", grupo: "ditados", livro: "Eclesiastes", nome: "Companhia e palavras", paisagem: ["aguas", "campos"], refs: "Eclesiastes 4:9-10|Eclesiastes 4:12|Eclesiastes 7:9|Eclesiastes 5:2|Eclesiastes 5:5|Eclesiastes 7:5|Eclesiastes 10:12|Eclesiastes 9:17" },
+    { id: "ec-vida", grupo: "ditados", livro: "Eclesiastes", nome: "O sentido da vida", paisagem: ["montanhas", "ceu"], refs: "Eclesiastes 1:9|Eclesiastes 1:4|Eclesiastes 7:1|Eclesiastes 7:20|Eclesiastes 9:4|Eclesiastes 11:1|Eclesiastes 11:7|Eclesiastes 12:1|Eclesiastes 12:13|Eclesiastes 3:12" },
+    { id: "tg-fe", grupo: "ditados", livro: "Tiago", nome: "Fé e atitude", paisagem: ["montanhas", "sol"], refs: "Tiago 1:22|Tiago 2:17|Tiago 2:18|Tiago 1:5|Tiago 1:6|Tiago 1:12|Tiago 1:2-3|Tiago 2:26|Tiago 4:17" },
+    { id: "tg-lingua", grupo: "ditados", livro: "Tiago", nome: "O poder da língua", paisagem: ["aguas", "florestas"], refs: "Tiago 1:19|Tiago 1:20|Tiago 1:26|Tiago 3:2|Tiago 3:4|Tiago 3:5|Tiago 3:10|Tiago 3:11" },
+    { id: "tg-humildade", grupo: "ditados", livro: "Tiago", nome: "Humildade e oração", paisagem: ["sol", "montanhas"], refs: "Tiago 4:6|Tiago 4:7|Tiago 4:8|Tiago 4:10|Tiago 4:14|Tiago 4:15|Tiago 5:13|Tiago 5:16|Tiago 5:8|Tiago 3:13|Tiago 3:18|Tiago 1:17" },
     { id: "apocalipse", nome: "Apocalipse", paisagem: ["ceu", "sol"], refs: "Apocalipse 21:4|Apocalipse 21:5|Apocalipse 3:20|Apocalipse 1:8|Apocalipse 22:13|Apocalipse 21:1|Apocalipse 2:10|Apocalipse 22:20|Apocalipse 7:17|Apocalipse 4:8|Apocalipse 1:3" }
   ];
 
@@ -17409,6 +17439,84 @@ window.SEMEAR_LIVROS = {
   // trecho em volta dele) e conferida na Almeida. A chave é a categoria: o
   // mesmo versículo pode sair no Natal e em Profecias com aberturas diferentes.
   var GANCHOS_PROPRIOS = {
+    "ec-tempo": {
+      "Eclesiastes 3:1": "Tudo tem a sua hora",
+      "Eclesiastes 3:2": "Há tempo de plantar e de colher",
+      "Eclesiastes 3:4": "Chorar também tem o seu tempo",
+      "Eclesiastes 3:7": "A hora de falar e a de calar",
+      "Eclesiastes 3:11": "Tudo fica bonito no tempo certo",
+      "Eclesiastes 7:8": "O fim vale mais do que o começo",
+      "Eclesiastes 7:14": "Para o dia bom e para o dia ruim",
+      "Eclesiastes 11:6": "Semeie de manhã e à tarde"
+    },
+    "ec-trabalho": {
+      "Eclesiastes 5:10": "Por que o dinheiro nunca basta",
+      "Eclesiastes 5:12": "Quem dorme melhor: o rico ou o trabalhador?",
+      "Eclesiastes 4:6": "Um punhado com paz",
+      "Eclesiastes 5:15": "O que você leva desta vida",
+      "Eclesiastes 10:18": "O que a preguiça faz com a casa",
+      "Eclesiastes 11:4": "Quem espera o momento perfeito não planta",
+      "Eclesiastes 5:19": "Aproveitar também é presente de Deus",
+      "Eclesiastes 3:13": "O fruto do teu trabalho é dom de Deus",
+      "Eclesiastes 6:9": "O que você tem ou o que você cobiça?"
+    },
+    "ec-amizade": {
+      "Eclesiastes 4:9-10": "Por que dois é melhor do que um",
+      "Eclesiastes 4:12": "O cordão de três dobras",
+      "Eclesiastes 7:9": "Antes de perder a paciência",
+      "Eclesiastes 5:2": "Fale menos diante de Deus",
+      "Eclesiastes 5:5": "Antes de fazer uma promessa a Deus",
+      "Eclesiastes 7:5": "Melhor uma bronca do sábio",
+      "Eclesiastes 10:12": "O que sai da boca do sábio",
+      "Eclesiastes 9:17": "Quem fala baixo também é ouvido"
+    },
+    "ec-vida": {
+      "Eclesiastes 1:9": "Não há nada novo debaixo do sol",
+      "Eclesiastes 1:4": "Uma geração vai, outra vem",
+      "Eclesiastes 7:1": "Vale mais do que perfume caro",
+      "Eclesiastes 7:20": "Ninguém acerta sempre",
+      "Eclesiastes 9:4": "Enquanto há vida, há esperança",
+      "Eclesiastes 11:1": "Faça o bem e espere",
+      "Eclesiastes 11:7": "A alegria de ver mais um dia",
+      "Eclesiastes 12:1": "Não deixe Deus para depois",
+      "Eclesiastes 12:13": "Como termina o Eclesiastes",
+      "Eclesiastes 3:12": "O que fazer enquanto vivemos"
+    },
+    "tg-fe": {
+      "Tiago 1:22": "Não basta ouvir",
+      "Tiago 2:17": "A fé que não faz nada",
+      "Tiago 2:18": "Como se mostra a fé?",
+      "Tiago 1:5": "Para quem não sabe o que decidir",
+      "Tiago 1:6": "Como pedir a Deus",
+      "Tiago 1:12": "Para quem está sendo provado",
+      "Tiago 1:2-3": "Alegria no meio da provação?",
+      "Tiago 2:26": "Fé sem obras",
+      "Tiago 4:17": "O pecado de não fazer o bem"
+    },
+    "tg-lingua": {
+      "Tiago 1:19": "Ouça primeiro, fale depois",
+      "Tiago 1:20": "O que a raiva não consegue fazer",
+      "Tiago 1:26": "Fé que não segura a língua",
+      "Tiago 3:2": "Quem nunca tropeçou nas palavras?",
+      "Tiago 3:4": "Um leme pequeno vira um navio",
+      "Tiago 3:5": "Uma palavra pode incendiar tudo",
+      "Tiago 3:10": "Bênção e maldição na mesma boca",
+      "Tiago 3:11": "Água doce e amarga na mesma fonte?"
+    },
+    "tg-humildade": {
+      "Tiago 4:6": "A quem Deus dá graça",
+      "Tiago 4:7": "Como resistir ao mal",
+      "Tiago 4:8": "Dê um passo para perto de Deus",
+      "Tiago 4:10": "O caminho para ser exaltado",
+      "Tiago 4:14": "Ninguém sabe o dia de amanhã",
+      "Tiago 4:15": "Antes de fazer planos, diga isto",
+      "Tiago 5:13": "Está triste? Está alegre?",
+      "Tiago 5:16": "O poder de uma oração",
+      "Tiago 5:8": "Para quem está cansado de esperar",
+      "Tiago 3:13": "Como se reconhece um sábio",
+      "Tiago 3:18": "Quem planta paz",
+      "Tiago 1:17": "De onde vem tudo o que é bom"
+    },
     natal: {
       "Isaías 7:14": "O sinal seria um menino",
       "Isaías 9:2": "Luz para quem andava no escuro",
@@ -17904,6 +18012,13 @@ window.SEMEAR_LIVROS = {
     batalhas: ["Qual batalha você está entregando a Deus?", "Você já venceu uma luta com a ajuda de Deus?", "O que te fortalece na luta?", "Qual versículo te firma na batalha?", "Por qual batalha podemos orar?"],
     justica: ["Como você pode praticar a justiça hoje?", "Você já viu Deus fazer justiça?", "O que é ser justo para você?", "Quem precisa de justiça hoje?", "Onde você queria ver mais justiça?"],
     misericordia: ["Você já experimentou a misericórdia de Deus?", "Com quem você pode ser misericordioso hoje?", "Quem já teve paciência com você?", "Quando você recebeu uma nova chance?", "A quem você quer dar outra chance?"],
+    "ec-tempo": ["Que tempo você está vivendo agora?", "O que você está esperando a hora certa para fazer?", "Qual desses tempos é o seu hoje?"],
+    "ec-trabalho": ["Você tem conseguido descansar?", "O que vale mais: paz ou dinheiro?", "O que você tem adiado?"],
+    "ec-amizade": ["Quem levanta você quando você cai?", "Marque alguém que caminha com você.", "Que conselho você precisava ouvir?"],
+    "ec-vida": ["O que dá sentido à sua vida?", "O que você quer deixar para quem vem depois?", "O que este conselho muda no seu dia?"],
+    "tg-fe": ["Que atitude mostra a sua fé hoje?", "O que você já sabe e ainda não fez?", "Qual passo de fé você vai dar?"],
+    "tg-lingua": ["Qual palavra você precisa segurar hoje?", "Você ouve mais ou fala mais?", "Que palavra boa você pode dizer hoje?"],
+    "tg-humildade": ["Por quem você pode orar hoje?", "O que você precisa entregar a Deus?", "Escreva um nome para orarmos."],
     "pv-palavras": ["Qual palavra você precisa segurar hoje?", "Você conhece alguém assim?"],
     "pv-trabalho": ["Qual dos dois você tem sido?", "Concorda? Comente."],
     "pv-dinheiro": ["Esse conselho vale para hoje?", "Concorda? Comente."],
@@ -18940,6 +19055,7 @@ window.SEMEAR_LIVROS = {
     encorajamento: { rotulo: "Encorajamento", categorias: ["coragem", "esperanca", "perseveranca", "ansiedade"], config: { gancho: true, estiloAbertura: "situacao", encerramento: "compartilhe" } },
     sequencia: { rotulo: "Sequência temática", config: {} },
     comparacao: { rotulo: "Comparação de passagens", config: {} },
+    ditados: { rotulo: "Eclesiastes e Tiago", config: { gancho: true, estiloAbertura: "situacao", revelarEmPartes: true, corteNaVirada: true, encerramento: "pergunta" } },
     proverbios: { rotulo: "Provérbios", config: { gancho: true, estiloAbertura: "proverbio", revelarEmPartes: true, corteNaVirada: true, encerramento: "pergunta" } },
     oracao: { rotulo: "Orações da Bíblia", config: {} }
   };
@@ -19047,7 +19163,9 @@ window.SEMEAR_LIVROS = {
         irPara("videos");
         return;
       }
-      const cats = p.modo === "proverbios"
+      const cats = p.modo === "ditados"
+        ? p.assuntosDitados?.length ? p.assuntosDitados : CATEGORIAS.filter((c) => c.grupo === "ditados").map((c) => c.id)
+        : p.modo === "proverbios"
         ? p.assuntosProverbios?.length ? p.assuntosProverbios : CATEGORIAS.filter((c) => c.grupo === "proverbios").map((c) => c.id)
         : preset.categorias || p.categorias || [];
       if (p.modo === "foto") {
@@ -32381,6 +32499,7 @@ void main(){
     sequencia: "Três versículos do mesmo assunto, de livros diferentes, num vídeo só.",
     oracao: "Orações que estão na própria Bíblia (Pai Nosso, bênção de Arão, Salmos…), lidas verso a verso.",
     comparacao: "Um texto do Antigo e um do Novo Testamento na mesma tela, quando o Novo cita o Antigo. As palavras em comum ficam em dourado.",
+    ditados: "Conselhos curtos de Eclesiastes e de Tiago, cada um com a sua abertura. Escolha assuntos ou deixe todos.",
     proverbios: "Ditados de Provérbios. A primeira parte aparece, e a virada (\"mas…\") entra depois. Escolha assuntos ou deixe todos."
   };
   var ROTULOS_GERAR = {
@@ -32402,6 +32521,7 @@ void main(){
     sequencia: "Gerar sequências",
     oracao: "Gerar orações",
     comparacao: "Gerar comparações",
+    ditados: "Gerar ditados",
     proverbios: "Gerar provérbios"
   };
   var rotuloGerar = (modo) => {
@@ -32409,7 +32529,7 @@ void main(){
     return `${icone("raio", { tamanho: 20 })}<span>${n ? `Gerar ${n} da lista` : ROTULOS_GERAR[modo] || "Gerar vídeos"}</span>`;
   };
   // Modos com seletor próprio: o tema geral não vale para eles.
-  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "foto", "aleatorio", "promessa", "encorajamento", "oracao", "comparacao", "proverbios", "serie31", "semana", "rotas", "livros"];
+  var MODOS_SEM_TEMA = ["pares", "pergunta", "lugar", "passagem", "curiosidade", "diario", "foto", "aleatorio", "promessa", "encorajamento", "oracao", "comparacao", "ditados", "proverbios", "serie31", "semana", "rotas", "livros"];
   // v1.28.0: a mesma opção aparece nas histórias e na Direção criativa.
   var opcaoDoConvite = (p) => `<label class="opcao"><input type="checkbox" data-pref="rotaConvite" ${p.rotaConvite ? "checked" : ""}><span>Convite no fim: “Segue o SemeiaFé, comenta e compartilha!”</span></label>
             <p class="auto-fundos__nota">Vale para todos os formatos. São uns 4 segundos a mais e, com a narração ligada, ${textoFalado(CONVITE_DA_ROTA.t).length} letras da ElevenLabs.</p>`;
@@ -32506,6 +32626,14 @@ void main(){
         <div id="bloco-serie" ${p.modo === "serie31" ? "" : "hidden"}>
           ${bloco("Começar no dia", "O app lembra onde você parou.", `
             <select class="seletor" id="campo-serie" aria-label="Dia em que a série começa">${opcoesDaSerie()}</select>`)}
+        </div>
+
+        <div id="bloco-ditados" ${p.modo === "ditados" ? "" : "hidden"}>
+          ${bloco("Assuntos", "Toque em vários para combinar. Nenhum marcado = todos.", ["Eclesiastes", "Tiago"].map((livro) => `
+            <p class="campo__sub">${livro}</p>
+            <div class="chips">
+              ${CATEGORIAS.filter((c) => c.livro === livro).map((c) => `<button type="button" class="chip ${(p.assuntosDitados || []).includes(c.id) ? "chip--ativo" : ""}" data-assunto-dit="${c.id}">${c.nome}</button>`).join("")}
+            </div>`).join(""))}
         </div>
 
         <div id="bloco-proverbios" ${p.modo === "proverbios" ? "" : "hidden"}>
@@ -32814,13 +32942,14 @@ void main(){
         atualizarDica();
         return;
       }
-      const provEl = e.target.closest("[data-assunto-prov]");
+      const provEl = e.target.closest("[data-assunto-prov], [data-assunto-dit]");
       if (provEl) {
-        const atuais = new Set(obter().preferencias.assuntosProverbios || []);
-        const id = provEl.dataset.assuntoProv;
+        const lista = provEl.dataset.assuntoDit ? "assuntosDitados" : "assuntosProverbios";
+        const atuais = new Set(obter().preferencias[lista] || []);
+        const id = provEl.dataset.assuntoDit || provEl.dataset.assuntoProv;
         if (atuais.has(id)) atuais.delete(id);
         else atuais.add(id);
-        atualizarPreferencias({ assuntosProverbios: [...atuais] });
+        atualizarPreferencias({ [lista]: [...atuais] });
         provEl.classList.toggle("chip--ativo", atuais.has(id));
         atualizarDica();
         return;
@@ -32851,6 +32980,7 @@ void main(){
           document.getElementById("bloco-continente").hidden = valor !== "lugar";
           document.getElementById("bloco-tema-passagem").hidden = valor !== "passagem";
           document.getElementById("bloco-proverbios").hidden = valor !== "proverbios";
+          document.getElementById("bloco-ditados").hidden = valor !== "ditados";
           document.getElementById("bloco-serie").hidden = valor !== "serie31";
           document.getElementById("bloco-aleatorio").hidden = valor !== "aleatorio";
           document.getElementById("bloco-semana").hidden = valor !== "semana";
@@ -33195,8 +33325,8 @@ void main(){
     }
     if (dica && (MODOS_CRIATIVOS.includes(p.modo) || p.modo === "versiculo" && p.categorias?.length)) {
       const preset = PRESETS_FORMATO[p.modo];
-      const cats = (p.modo === "proverbios" ? p.assuntosProverbios || [] : preset?.categorias || p.categorias || []).map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
-      const origem = p.modo === "diario" ? "um por dia, de todas as categorias" : p.modo === "oracao" ? `${ORACOES.length} orações da Bíblia` : p.modo === "comparacao" ? `${COMPARACOES.length} pares em que o Novo Testamento cita o Antigo` : p.modo === "proverbios" && !cats.length ? "todos os assuntos" : cats.length ? `combinando ${cats.join(" + ")}` : `tema ${p.tema}`;
+      const cats = (p.modo === "ditados" ? p.assuntosDitados || [] : p.modo === "proverbios" ? p.assuntosProverbios || [] : preset?.categorias || p.categorias || []).map((id) => CATEGORIAS.find((c) => c.id === id)?.nome).filter(Boolean);
+      const origem = p.modo === "diario" ? "um por dia, de todas as categorias" : p.modo === "oracao" ? `${ORACOES.length} orações da Bíblia` : p.modo === "comparacao" ? `${COMPARACOES.length} pares em que o Novo Testamento cita o Antigo` : ["proverbios", "ditados"].includes(p.modo) && !cats.length ? "todos os assuntos" : cats.length ? `combinando ${cats.join(" + ")}` : `tema ${p.tema}`;
       dica.textContent = `${p.modo === "diario" ? 1 : p.quantidade} vídeo(s) · ${preset?.rotulo || "Versículo"} · ${origem} · prioriza versículos nunca usados e livros diferentes.`;
       return;
     }
@@ -37548,12 +37678,12 @@ If you want to offset all timestamps of a track such that the first one is zero,
   // procurar por isso. Não é a mais bonita, é a mais procurada.
   var INTENCAO_POR_TEMA = {
     "Provérbios em 31 dias": "#proverbios",
-    "Fé": "#tenhafé",
-    "Esperança": "#esperança",
+    "Fé": "#tenhafe",
+    "Esperança": "#esperanca",
     "Paz": "#pazdedeus",
-    "Gratidão": "#gratidão",
+    "Gratidão": "#gratidao",
     "Amor": "#amordedeus",
-    "Família": "#famíliaabençoada",
+    "Família": "#familiaabencoada",
     "Cura": "#curadivina",
     "Ansiedade": "#ansiedade",
     "Prosperidade": "#prosperidade",
@@ -37572,11 +37702,21 @@ If you want to offset all timestamps of a track such that the first one is zero,
     jesus: "#jesus", parabolas: "#parabolas", milagres: "#milagres", profecias: "#profeciabiblica",
     segunda: "#voltadejesus", apocalipse: "#apocalipse"
   };
+  // v1.33.0 — hashtags revistas: tudo sem acento, num padrão só; saiu o #fyp, que não
+  // diz do que é o vídeo (mediana de 452 com ele e 429 com #gospel, em 231 posts); e
+  // livro com nome de pessoa ganhou o "livro de", porque #tiago e #rute são gente.
+  var LIVROS_COM_NOME = { "João": "#evangelhodejoao", "Mateus": "#evangelhodemateus", "Marcos": "#evangelhodemarcos", "Lucas": "#evangelhodelucas" };
+  function tagDoLivro(livro) {
+    if (LIVROS_COM_NOME[livro]) return LIVROS_COM_NOME[livro];
+    const nome = livro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase();
+    return /^(Tiago|Rute|Ester|Daniel|Samuel|Josué|Esdras|Neemias|Isaías|Jeremias|Ezequiel|Joel|Jonas|Miquéias|Judas|Tito|Oséias|Amós|Naum|Jó)$/.test(livro) ? `#livrode${nome}` : `#${nome}`;
+  }
   function intencaoDoTema(tema) {
     if (INTENCAO_POR_TEMA[tema]) return INTENCAO_POR_TEMA[tema];
     const cat = categoriaDeTema(tema);
     if (!cat) return "#biblia";
     if (cat.grupo === "proverbios") return "#proverbios";
+    if (cat.grupo === "ditados") return tagDoLivro(cat.livro);
     return INTENCAO_POR_CATEGORIA_VERSO[cat.id] || INTENCAO_POR_TEMA[cat.base] || "#biblia";
   }
 
@@ -37586,7 +37726,7 @@ If you want to offset all timestamps of a track such that the first one is zero,
     personagens: "#personagensbiblicos",
     "números": "#curiosidadesbiblicas",
     ensino: "#ensinamentos",
-    "começo": "#gênesis"
+    "começo": "#genesis"
   };
 
   // Paisagem é outro público: quem busca isso procura viagem e natureza, não
@@ -37607,18 +37747,17 @@ If you want to offset all timestamps of a track such that the first one is zero,
   function hashtags(versiculo, opcoes = {}) {
     const { limite = 5, formato = "versiculo", categoria = null } = opcoes;
     // História no mapa ou em livro: a segunda é o personagem ou o livro, que é o que se busca.
-    if (opcoes.rota) return ["#historiasbiblicas", opcoes.rota.tag, opcoes.rota.ilustrado ? "#bibliailustrada" : "#estudobiblico", sortear2(["#gospel", "#fyp"]), MARCA_TAG].slice(0, limite);
+    if (opcoes.rota) return ["#historiasbiblicas", opcoes.rota.tag, opcoes.rota.ilustrado ? "#bibliailustrada" : "#estudobiblico", "#gospel", MARCA_TAG].slice(0, limite);
     if (formato === "lugar") {
       return [
         "#maravilhasdedeus",
-        "#criaçãodedeus",
+        "#criacaodedeus",
         tagDaPaisagem(opcoes),
         "#paisagens",
         MARCA_TAG
       ].slice(0, limite);
     }
 
-    const amplas = ["#gospel", "#fyp"];
     const nicho = {
       versiculo: "#versiculododia",
       pares: "#profeciabiblica",
@@ -37639,17 +37778,19 @@ If you want to offset all timestamps of a track such that the first one is zero,
 
     // Leitura: o livro é a intenção ("#salmos", "#joao").
     const tagLivro = formato === "leitura" && opcoes.livro
-      ? "#" + opcoes.livro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase()
+      ? tagDoLivro(opcoes.livro)
       : null;
     const intencao = tagLivro ? tagLivro : formato === "pergunta"
       ? INTENCAO_POR_CATEGORIA[categoria] || "#biblia"
       : intencaoDoTema(versiculo?.tema);
 
+    // Provérbio e ditado: quem procura digita o livro e "sabedoria".
+    if (formato === "versiculo" && (categoriaDeTema(versiculo?.tema)?.grupo || versiculo?.serie)) return [intencao, "#sabedoria", "#versiculododia", "#gospel", MARCA_TAG].slice(0, limite);
     const escolhidas = [
       nicho[formato] || nicho.versiculo,   // nicho primeiro: relevância pesa mais que volume
       intencao,
       doFormato[formato] || doFormato.versiculo,
-      amplas[Math.floor(Math.random() * amplas.length)],
+      "#gospel",
       MARCA_TAG
     ];
 
@@ -37816,6 +37957,7 @@ ${tags.join(" ")}`
     const cat = categoriaDeTema(tema);
     if (!cat) return "Versículo do dia";
     if (cat.grupo === "proverbios") return `Provérbio sobre ${cat.nome.toLowerCase()}`;
+    if (cat.grupo === "ditados") return `O que ${cat.livro} diz sobre ${cat.nome.toLowerCase()}`;
     return TITULO_POR_CATEGORIA[cat.id] || TITULO_POR_TEMA[cat.base] || "Versículo do dia";
   }
   /**
@@ -37863,10 +38005,10 @@ ${tags.join(" ")}`
     const formato = opcoes.formato || "versiculo";
     if (opcoes.rota) return [opcoes.rota.tag, NICHO_YOUTUBE.passagem, MARCA_TAG];
     if (formato === "lugar") {
-      return [tagDaPaisagem(opcoes), "#criaçãodedeus", MARCA_TAG];
+      return [tagDaPaisagem(opcoes), "#criacaodedeus", MARCA_TAG];
     }
     const tagLivro = formato === "leitura" && opcoes.livro
-      ? "#" + opcoes.livro.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase()
+      ? tagDoLivro(opcoes.livro)
       : null;
     // Na curiosidade o "tema" é a categoria interna (naodiz, numeros…), que
     // ninguém busca: vai o #vocesabia, que é o que puxa comentário.
